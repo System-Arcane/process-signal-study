@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fbfbfc"><meta name="description" content="RG3 사출성형 공정 데이터로 외관 불량을 예측하는 90가지 분류 실험.">
+<title>공정신호 — 사출 불량 예측 연구</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="evaluation.css">
+</head>
+<body>
+<a href="#overview" class="skip">본문으로 이동</a>
+<header class="mast"><div class="head-inner">
+<a class="brand" href="#intro" aria-label="공정신호 처음으로"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>공정신호<span class="brand-en" lang="en">Signal Study</span></a>
+<nav aria-label="주요 장"><a href="#overview">데이터</a><a href="#missing">실험 설계</a><a href="#performance">성능 평가</a></nav>
+<button id="menu-open" class="menu-open" aria-controls="contents" aria-expanded="false">목차 <span aria-hidden="true" class="hamb"></span></button>
+</div><div class="scroll-line"></div></header>
+<dialog id="contents" aria-labelledby="menu-title"><div class="dialog-top"><h2 id="menu-title">발표 목차</h2><button id="menu-close" aria-label="목차 닫기">닫기</button></div><div id="menu-links"></div></dialog>
+<main>
+<div id="story">
+<div class="stage" aria-hidden="true"><div class="stage-art"><canvas id="sculpture"></canvas></div></div>
+<section class="hero shell" id="intro" data-title="표지">
+<div class="hero-top"><div class="hero-copy">
+<p class="kicker"><span class="signal-dot"></span> 데이터기반제조 <span class="slash">/</span> 사출성형</p>
+<h1>공정 신호로<br>불량을 읽다<span class="violet">.</span></h1>
+<p class="hero-desc">사출이 끝난 순간의 센서 기록으로<br>제품의 외관 불량을 예측할 수 있을까?</p>
+<a class="primary" href="#overview">발표 시작 <span class="down" aria-hidden="true"></span></a>
+</div><div class="hero-figure-label"><span>Fig. 01</span> 공정 신호의 3D 형상화</div></div>
+<div class="hero-stats">
+<div><span class="num">728</span><span>분석 대상 제품</span></div>
+<div><span class="num">29</span><span>공정 변수</span></div>
+<div><span class="num">90</span><span>분류 실험</span></div>
+<button class="motion" id="motion" aria-pressed="true"><span class="pause-icon" aria-hidden="true"></span><span id="motion-label">모션 정지</span></button>
+</div>
+</section>
+<section class="chapter shell" id="overview" data-title="데이터와 이상치"><div class="copy">
+<p class="kicker">01 <i></i> 데이터와 이상치</p>
+<h2>한 제품에 한 행.<br>센서 기록 <em>728건.</em></h2>
+<p class="lead">RG3 우측 몰딩의 사출 시간·압력·온도 등을 입력으로, 외관검사의 양품·불량 판정을 정답으로 사용했다.</p>
+<div class="data-ledger"><div><span>원본 기록</span><strong>728</strong></div><div><span>이상치 제외</span><strong>−38</strong></div><div><span>분석 대상</span><strong>690</strong></div></div>
+<p class="fine">변수별 1.5 × IQR 범위 밖의 값이 4개 이상인 행을 제외했다. 남은 제품은 양품 566개, 불량 124개다.</p>
+</div></section>
+<section class="profile shell" id="signals" data-title="공정 변수의 분포">
+<div class="profile-copy"><p class="kicker">01 <i></i> 센서 분포</p>
+<h2>어떤 신호가<br><em>달랐을까?</em></h2>
+<p class="lead">양불 판정과 피어슨 상관계수의 절댓값이 가장 큰 세 공정 변수를 살펴봤다.</p>
+<p class="fine">불량은 1, 양품은 0으로 두고 관측값끼리 비교했다. 기록값이 일정하거나 차이가 부동소수점 정밀도 수준인 변수는 분포 순위에서 제외했다. 모델에는 기존 29개 변수를 사용했다.</p></div>
+<div class="profile-chart"><div class="choices" id="profile-options" aria-label="공정 변수 선택"></div>
+<div class="chart-head"><h3 id="profile-name"></h3><span id="profile-r"></span></div>
+<div class="chart-legend"><span>양품</span><span>불량</span></div>
+<span class="hist-scale" id="hist-scale"></span><div id="hist" class="hist" role="img"></div><div class="hist-range"><span id="hist-low"></span><span id="hist-high"></span></div>
+<p id="hist-note" class="fine"></p></div>
+</section>
+<section class="chapter shell" id="missing" data-title="결측치 처리"><div class="copy">
+<p class="kicker">02 <i></i> 결측치 처리</p>
+<h2>비어 있는 값,<br><em>다섯 가지</em> 추정.</h2>
+<p class="lead">26개 변수에 남은 결측값 867개. 같은 시험 제품의 빈 사이클 시간을 방법마다 어떻게 채웠을까?</p>
+<div class="choices" id="impute-options" aria-label="결측치 처리 방법"></div>
+<div class="readout"><span id="impute-value"></span><small>초</small></div>
+<p class="method-desc" id="impute-desc"></p><p class="fine">계통추출 학습 표본으로 대치한 예시. 이 제품의 실제 사이클 시간은 미관측이다.</p>
+</div></section>
+<section class="chapter shell" id="sampling" data-title="데이터 추출"><div class="copy">
+<p class="kicker">03 <i></i> 데이터 추출</p><h2>같은 시험 세트,<br><em>세 가지</em> 추출.</h2>
+<p class="lead">690개 중 207개를 양불 비율에 맞춰 시험용으로 고정했다. 남은 483개에서 각 방법으로 386개씩 뽑았다.</p>
+<div class="choices" id="extract-options" aria-label="추출 방식"></div><p class="method-desc" id="extract-desc"></p>
+<div class="proportion" aria-hidden="true"><i id="extract-bar"></i></div>
+<div class="pair-labels"><span>양품 <b id="extract-good"></b>개</span><span>불량 <b id="extract-bad"></b>개</span></div>
+</div></section>
+<section class="chapter shell" id="smote" data-title="SMOTE 적용 여부"><div class="copy">
+<p class="kicker">04 <i></i> 불균형 데이터</p><h2>불량 표본을<br><em>늘리면?</em></h2>
+<p class="lead">SMOTE는 학습 데이터에서 가까운 불량 표본 두 개 사이의 센서값을 보간해 새 학습 표본을 만든다.</p>
+<div class="choices" id="smote-options" aria-label="SMOTE 적용 여부"></div>
+<div class="smote-bars"><div><span>양품</span><div><i></i></div><b>316</b></div><div><span>불량</span><div><i id="smote-bar"></i></div><b id="smote-bad"></b></div></div>
+<p class="fine">층화추출 학습 표본 예시. 거리 계산 전에 센서값을 표준화했다. 시험 제품 207개는 모든 조건에서 동일하다.</p>
+</div></section>
+<section class="chapter shell" id="models" data-title="분류 모델"><div class="copy">
+<p class="kicker">05 <i></i> 분류 모델</p><h2>판정을 내리는<br><em>세 가지</em> 방법.</h2>
+<div class="choices" id="model-options" aria-label="분류 모델"></div>
+<p class="lead model-explain" id="model-desc"></p>
+<div class="equation"><span>5 × 3 × 2 × 3</span><span>=</span><b>90</b></div>
+<p class="fine">결측치 처리 × 데이터 추출 × SMOTE 여부 × 분류 모델</p>
+</div></section>
+</div>
+<section class="results shell" id="performance" data-title="성능 평가">
+<p class="kicker">06 <i></i> 성능 평가</p><h2>90가지 실험의 <em>성적표.</em></h2>
+<p class="lead">공통 시험 세트는 양품 170개, 불량 37개다. 조합을 선택해 불량을 얼마나 잡았고 양품을 얼마나 잘못 분류했는지 비교해 보자.</p>
+<div id="evaluation"></div>
+</section>
+<section class="conclusion shell" id="conclusion" data-title="결론과 활용">
+<p class="kicker">07 <i></i> 결론과 활용</p><h2>불량 37개 중<br><em>28개</em>를 검출했다.</h2>
+<div class="closing-grid"><div><strong>0.836</strong><span>최고 불량 F1</span></div><p>선형회귀 대치 · 층화추출 · SMOTE · 랜덤포레스트 조합의 결과다. 양품 170개 중 2개를 불량으로 판정했고, 불량 9개를 놓쳤다.</p></div>
+<p class="lead">현장에서는 불량 예측 제품의 검사 순서를 앞당기는 데 활용할 수 있다. 같은 시험 세트에서 90개 조합을 비교해 고른 결과이므로, 실제 적용 전에는 다른 생산일의 제품으로 재검증할 필요가 있다.</p>
+<div class="end-actions"><a href="#performance" class="text-link">실험 다시 비교하기 ↗</a><button class="text-link" id="appendix-open" aria-expanded="false" aria-controls="appendices">예비 페이지 3개 열기</button></div>
+</section>
+<div id="appendices" hidden>
+<section class="appendix shell" id="extra-1" data-title="예비 페이지 1"><p class="kicker">부록 <i></i> 01 / 03</p><h2>예비 페이지 1</h2></section>
+<section class="appendix shell" id="extra-2" data-title="예비 페이지 2"><p class="kicker">부록 <i></i> 02 / 03</p><h2>예비 페이지 2</h2></section>
+<section class="appendix shell" id="extra-3" data-title="예비 페이지 3"><p class="kicker">부록 <i></i> 03 / 03</p><h2>예비 페이지 3</h2></section>
+</div></main>
+<footer class="shell"><span>공정신호 · 데이터기반제조</span><a href="#intro">처음으로 ↑</a></footer>
+<script src="results.js"></script><script src="sculpture.js"></script><script src="evaluation.js"></script><script src="app.js"></script>
+</body></html>
