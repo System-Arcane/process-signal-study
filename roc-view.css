@@ -1,0 +1,40 @@
+#roc-view { margin-top: clamp(18px, 2.5vw, 42px); font-variant-numeric: tabular-nums; }
+.roc-controls { display:flex; flex-wrap:wrap; align-items:end; gap:12px; padding-block:14px 19px; border-top:1px solid var(--hair); }
+.roc-controls label { display:grid; gap:5px; font-size:13px; color:var(--muted); }
+.roc-controls select { width:100%; min-height:38px; padding:6px 24px 6px 9px; border:1px solid #b9c0bc; border-radius:4px; background:var(--paper); color:var(--ink); font:inherit; font-weight:600; }
+.roc-layout { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:clamp(24px,5vw,80px); align-items:center; }
+.roc-figure { margin:0; color:var(--ink); }
+.roc-figure svg { width:100%; max-height:clamp(290px,48svh,470px); display:block; overflow:visible; }
+.roc-plot-label,.roc-x-label { color:var(--muted); font-size:13px; font-weight:570; }
+.roc-x-label { text-align:right; }
+.roc-tick { font-family:StudySans,sans-serif; font-size:12px; fill:var(--muted); }
+.roc-gridline { fill:none; stroke:#d5dad7; stroke-width:.7; }
+.roc-area { fill:#e98740; opacity:.13; }
+.roc-baseline { stroke:#657983; stroke-width:1.6; stroke-dasharray:5 4; fill:none; }
+.roc-line { fill:none; stroke:var(--accent); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+.roc-point { fill:var(--ink); stroke:white; stroke-width:1.5; }
+.roc-figure figcaption { display:flex; flex-wrap:wrap; align-items:center; gap:4px 15px; margin:9px 0 2px; color:var(--muted); font-size:12px; }
+.roc-figure figcaption span { display:inline-flex; align-items:center; gap:5px; }
+.roc-key-curve::before,.roc-key-base::before { content:""; width:18px; border-top:2px solid var(--accent); }
+.roc-key-base::before { border-color:#657983; border-top-style:dashed; }
+.roc-key-point::before { content:""; width:7px; height:7px; background:var(--ink); border-radius:50%; }
+.roc-reading { border-top:2px solid var(--ink); padding:18px 0; color:var(--ink); }
+.roc-reading h3,.roc-reading h4 { margin:0; line-height:1.3; font-size:16px; font-weight:630; }
+.roc-auc { display:block; color:var(--accent); font-size:clamp(47px,6vw,90px); line-height:1.09; letter-spacing:-.07em; font-weight:565; }
+.roc-reading p { margin:7px 0 19px; color:var(--muted); font-size:15px; line-height:1.65; }
+.roc-reading dl { margin:6px 0 0; }
+.roc-reading dl div { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:4px; border-top:1px solid var(--hair); padding:7px 0; }
+.roc-reading dt { color:var(--muted); font-size:14px; }
+.roc-reading dd { margin:0; font-size:15px; font-weight:660; }
+@media(max-width:790px) {
+  .roc-layout { grid-template-columns:1fr; gap:20px; }
+  .roc-figure svg { max-height:330px; }
+}
+@media(max-width:540px) {
+  .roc-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .roc-controls label,.roc-reading dt { font-size:12px; }
+  .roc-controls select { padding:5px; }
+  .roc-figure figcaption { gap:2px 8px; font-size:10px; }
+  .roc-plot-label,.roc-x-label { font-size:12px; }
+  .roc-reading p,.roc-reading dd { font-size:14px; }
+}

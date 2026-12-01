@@ -3,8 +3,6 @@
   const byId = id => document.getElementById(id);
   const meta = window.STUDY.meta;
   const sections = [...document.querySelectorAll("section[data-title]")];
-  const appendices = byId("appendices");
-  const more = byId("appendix-open");
   const prefersReduced = matchMedia("(prefers-reduced-motion: reduce)");
   let motion = !prefersReduced.matches;
   let destination = null;
@@ -54,8 +52,9 @@
     byId("hist").setAttribute("aria-label", name + " 히스토그램. " + bars.map(b => b.title).join(". "));
     byId("hist-low").textContent = profile.edges[0].toFixed(2) + " " + profileUnits[key];
     byId("hist-high").textContent = profile.edges.at(-1).toFixed(2) + " " + profileUnits[key];
-    byId("hist-note").textContent = "관측된 양품 " + profile.goodCount + "개와 불량 " + profile.failCount
-      + "개를 집단별로 각각 100%로 두고, 같은 구간에 속한 비율을 비교했다.";
+    byId("hist-note").textContent = "평균은 양품 " + profile.meanGood.toFixed(2) + " " + profileUnits[key]
+      + ", 불량 " + profile.meanFail.toFixed(2) + " " + profileUnits[key]
+      + "다. 관측된 양품 " + profile.goodCount + "개와 불량 " + profile.failCount + "개를 집단별 100%로 두고 비교했다.";
   });
 
   const imputationText = {
@@ -87,51 +86,75 @@
     byId("smote-bar").style.width = (100 * count / good) + "%";
     byId("smote-bad").textContent = count;
   });
-  const models = {
-    tree: "센서값을 기준으로 양품과 불량이 잘 갈라지는 질문을 차례로 선택한다. 제품이 도달한 마지막 잎에서 더 많은 범주로 판정한다.",
-    forest: "복원추출한 학습 표본과 무작위 변수 후보로 결정나무 100개를 만든다. 나무들의 예측 확률을 평균해 양불을 판정한다.",
-    knn: "센서값을 표준화한 뒤 가장 가까운 학습 제품 5개를 찾는다. 그중 더 많은 범주로 양품 또는 불량을 판정한다."
+  const groups = [
+    {name:"시작", pages:["process","product","dataset"]},
+    {name:"데이터 전처리", pages:["cleaning","overview","missing","signals"]},
+    {name:"데이터 학습", pages:["sampling","smote"]},
+    {name:"데이터 모델", pages:["models","forest","knn"]},
+    {name:"성능평가 및 한계", pages:["performance","metrics","roc","limits"]},
+    {name:"Explore Alternatives", short:"대안 탐색", pages:["alternatives"]},
+    {name:"Comparison & Final Decision", short:"최종 선택", pages:["decision"]},
+    {name:"Conclusion & Insights", short:"결론", pages:["conclusion"]}
+  ];
+  const short = {
+    intro:"표지", agenda:"발표 순서", process:"사출성형", product:"제품 소개", dataset:"자료 가공",
+    cleaning:"기본 정리", overview:"이상치", missing:"결측치", signals:"센서 분포",
+    sampling:"추출 방식", smote:"샘플링", models:"결정나무", forest:"랜덤포레스트", knn:"KNN",
+    performance:"혼동행렬", metrics:"네 가지 지표", roc:"ROC · AUC", limits:"한계"
   };
-  choices("model-options", [["tree","결정나무"],["forest","랜덤포레스트"],["knn","KNN"]], "tree", key => {
-    byId("model-desc").textContent = models[key];
-  });
-
-  function showExtras(open) {
-    appendices.hidden = !open;
-    more.setAttribute("aria-expanded", open);
-    more.textContent = open ? "예비 페이지 접기" : "예비 페이지 3개 열기";
-  }
-  more.addEventListener("click", () => {
-    const open = appendices.hidden;
-    showExtras(open);
-    if (open) location.hash = "extra-1";
-    else location.hash = "conclusion";
-  });
-  function unhideLinkedPage() {
-    if (/^#extra-[123]$/.test(location.hash)) {
-      showExtras(true);
-      byId(location.hash.slice(1)).scrollIntoView();
-    }
-  }
-  const shortTitles = {
-    overview: "데이터", signals: "센서 분포", missing: "결측치", sampling: "추출 방식",
-    smote: "SMOTE", models: "분류 모델", performance: "성능 평가", conclusion: "결론"
-  };
-  sections.filter(section => !appendices.contains(section)).forEach(section => {
+  function pageLink(id, text) {
     const link = document.createElement("a");
-    link.setAttribute("href", "#" + section.id);
-    link.textContent = shortTitles[section.id] || section.dataset.title;
-    link.setAttribute("aria-label", section.dataset.title);
-    byId("section-links").append(link);
+    link.href = "#" + id;
+    link.textContent = text;
+    return link;
+  }
+  const rail = byId("section-links");
+  rail.append(pageLink("intro","표지"),pageLink("agenda","발표 순서"));
+  groups.forEach((group, i) => {
+    const first = group.pages[0];
+    const chapter = document.createElement("div");
+    chapter.className = "toc-group";
+    const entry = pageLink(first, group.short || group.name);
+    entry.className = "toc-major";
+    entry.title = group.name;
+    chapter.append(entry);
+    if (group.pages.length > 1) {
+      const children = document.createElement("div");
+      children.className = "toc-children";
+      group.pages.forEach(id => children.append(pageLink(id,short[id])));
+      chapter.append(children);
+    }
+    rail.append(chapter);
+    group.element = chapter;
+
+    const indexLink = pageLink(first,"");
+    const number = document.createElement("small");
+    number.textContent = String(i+1).padStart(2,"0");
+    const title = document.createElement("strong");
+    title.textContent = group.name;
+    indexLink.append(number,title);
+    if (group.pages.length > 1) {
+      const detail = document.createElement("span");
+      detail.textContent = group.pages.map(id => short[id]).join(" · ");
+      indexLink.append(detail);
+    }
+    byId("agenda-list").append(indexLink);
   });
-  const tocLinks = [...document.querySelectorAll("#section-links a, .reserve-links a")];
+  const tocLinks = [...rail.querySelectorAll("a")];
+  const treeGrid = document.querySelector(".forest-grid");
+  for (let i=0; i<100; i++) treeGrid.append(document.createElement("i"));
+  document.querySelectorAll("[data-model-score]").forEach(label => {
+    const run = window.STUDY.runs.find(r => r.imputer === "linear" && r.sampling === "stratified" &&
+      r.smote && r.model === label.dataset.modelScore);
+    label.textContent = "선형회귀 대치 · 층화 · SMOTE 적용 시 불량 F1 " + run.f1.toFixed(3)
+      + " / 시험 불량 37개 중 " + run.tp + "개 검출";
+  });
   document.addEventListener("click", event => {
     const link = event.target.closest("a[href^='#']");
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const target = byId(link.hash.slice(1));
     if (!sections.includes(target)) return;
     event.preventDefault();
-    if (appendices.contains(target)) showExtras(true);
     destination = target;
     updateNavigation(target);
     if (location.hash !== "#" + target.id) history.pushState(null, "", "#" + target.id);
@@ -146,7 +169,6 @@
   window.addEventListener("popstate", () => {
     const target = byId(location.hash.slice(1));
     destination = sections.includes(target) ? target : sections[0];
-    if (appendices.contains(destination)) showExtras(true);
     updateNavigation(destination);
   });
   function setMotion(enabled) {
@@ -158,7 +180,6 @@
   }
   byId("motion").addEventListener("click", () => setMotion(!motion));
   prefersReduced.addEventListener("change", event => setMotion(!event.matches));
-  setMotion(motion);
   function currentSection() {
     const threshold = Math.min(180, innerHeight * .28);
     const visible = sections.filter(section => !section.closest("[hidden]"));
@@ -167,8 +188,9 @@
   }
   function updateNavigation(active) {
     const index = sections.indexOf(active);
+    groups.forEach(group => group.element.classList.toggle("is-current", group.pages.includes(active.id)));
     tocLinks.forEach(link => {
-      if (link.hash === "#" + active.id) link.setAttribute("aria-current","location");
+      if (link.hash === "#" + active.id && !(link.classList.contains("toc-major") && link.nextElementSibling)) link.setAttribute("aria-current","location");
       else link.removeAttribute("aria-current");
     });
     byId("page-turn").hidden = index === 0;
@@ -193,32 +215,136 @@
     const index = sections.indexOf(destination || currentSection()) + (event.key === "ArrowRight" ? 1 : -1);
     if (sections[index]) {
       destination = sections[index];
-      if (appendices.contains(destination)) showExtras(true);
-      updateNavigation(destination);
+        updateNavigation(destination);
       if (location.hash !== "#" + destination.id) history.pushState(null, "", "#" + destination.id);
       destination.scrollIntoView();
     }
   });
-  window.addEventListener("hashchange", unhideLinkedPage);
-  if (location.hash) unhideLinkedPage();
   let pending = false;
   const story = byId("story");
-  const sceneStages = [
-    [0, "보라색 · RG3 앞유리 우측 몰딩의 장착 위치 (개념도)"],
-    [.15, "앞유리 가장자리에서 분리한 우측 몰딩"],
-    [.37, "금형과 몰딩 캐비티의 위치"],
-    [.56, "닫힌 금형 안으로 수지 충전"],
-    [.78, "금형 개방 · 몰딩 이형 및 검사"]
+  const shots = [
+    {at:0, title:"호퍼에 PP 펠릿 투입", sensor:"Hopper_Temperature"},
+    {at:.17, title:"펠릿을 스크루로 이송", sensor:"Max_Screw_RPM"},
+    {at:.33, title:"회전하는 스크루에서 가소화", sensor:"Barrel_Temperature_2"},
+    {at:.50, title:"용융 수지를 스크루 앞에 계량", sensor:"Plasticizing_Time"},
+    {at:.67, title:"스크루 전진 · 노즐에서 사출", sensor:"Max_Injection_Pressure"},
+    {at:.83, title:"금형 속 몰딩 형상을 따라 충전", sensor:"Filling_Time"},
+    {at:1, title:"냉각 후 앞유리 몰딩 이형", sensor:"Mold_Temperature_3"}
   ];
+  const storyStops = [
+    ["intro",0], ["process",.17], ["dataset",.33], ["cleaning",.40], ["overview",.50],
+    ["missing",.67], ["sampling",.83], ["smote",1]
+  ].map(([id, at]) => ({section:byId(id), at}));
+  const caption = byId("scene-caption");
+  const previews = [...document.querySelectorAll("[data-cycle-preview]")];
+  function previewLabel(text, pressed) {
+    previews.forEach(button => {
+      button.textContent = text;
+      button.setAttribute("aria-pressed", String(pressed));
+    });
+  }
+  let shotIndex = -1;
+  let previewValue = null;
+  let previewFrame = 0;
+  let scrollValue = 0;
+
+  function showScene(fraction) {
+    window.dispatchEvent(new CustomEvent("scene-progress", {detail:fraction}));
+    const index = shots.reduce((last, shot, i) => fraction >= shot.at - .065 ? i : last, 0);
+    if (index === shotIndex) return;
+    shotIndex = index;
+    const shot = shots[index];
+    const signal = window.PROCESS_SIGNALS[shot.sensor];
+    caption.querySelector(".scene-step").textContent = String(index + 1).padStart(2, "0") + " / 07 · 공정 모식도";
+    caption.querySelector(".scene-title").textContent = shot.title;
+    caption.querySelector(".scene-sensor").textContent = signal.label + " 중앙값 · 양품 " + signal.good.median
+      + " / 불량 " + signal.fail.median + " " + signal.unit;
+    caption.title = "이상치 처리 후 센서 관측값 기준 · 양품 " + signal.good.n + "개, 불량 " + signal.fail.n + "개";
+  }
+  function resetPreview() {
+    cancelAnimationFrame(previewFrame);
+    previewFrame = 0;
+    previewValue = null;
+    previewLabel(motion ? "공정 연속 재생" : "공정 한 단계 보기", false);
+  }
+  function playCycle() {
+    if (!motion) {
+      previewValue = shots[(shotIndex + 1) % shots.length].at;
+      showScene(previewValue);
+      return;
+    }
+    if (previewFrame) {
+      resetPreview();
+      showScene(scrollValue);
+      return;
+    }
+    previewLabel("재생 종료", true);
+    let elapsed = 0, previous = null;
+    function tick(now) {
+      if (previous !== null) elapsed += Math.min(now - previous, 100);
+      previous = now;
+      const beat = elapsed / 2800;
+      const index = Math.min(shots.length - 1, Math.floor(beat));
+      const t = Math.min(1, Math.max(0, (beat - index - .25) / .75));
+      const next = shots[Math.min(shots.length - 1, index + 1)];
+      previewValue = shots[index].at + (next.at - shots[index].at) * t * t * (3 - 2 * t);
+      showScene(previewValue);
+      if (beat < shots.length) previewFrame = requestAnimationFrame(tick);
+      else {
+        previewFrame = 0;
+        previewLabel("공정 다시 재생", false);
+      }
+    }
+    previewFrame = requestAnimationFrame(tick);
+  }
+  previews.forEach(button => button.addEventListener("click", playCycle));
+  window.addEventListener("scene-motion", () => {
+    const held = previewValue;
+    resetPreview();
+    previewValue = held;
+    showScene(held ?? scrollValue);
+  });
+  setMotion(motion);
+
+  function processPosition() {
+    const origin = document.querySelector(".mast").getBoundingClientRect().bottom;
+    for (let i = 1; i < storyStops.length; i++) {
+      const next = storyStops[i], to = next.section.getBoundingClientRect().top;
+      if (to > origin) {
+        const prev = storyStops[i - 1], from = prev.section.getBoundingClientRect().top;
+        const t = Math.max(0, Math.min(1, (origin - from) / Math.max(1, to - from)));
+        return prev.at + (next.at - prev.at) * t;
+      }
+    }
+    return 1;
+  }
+  const bestRun = window.STUDY.runs.reduce((best, r) => r.f1 > best.f1 ? r : best);
+  const dots = document.querySelector(".detection-dots");
+  for (let i = 0; i < bestRun.tp + bestRun.fn; i++) {
+    const dot = document.createElement("i");
+    dot.className = i < bestRun.tp ? "found" : "missed";
+    dot.style.setProperty("--delay", (i * 16) + "ms");
+    dots.append(dot);
+  }
+  const reveal = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("on-screen");
+        reveal.unobserve(entry.target);
+      }
+    });
+  }, {threshold:.25});
+  reveal.observe(dots);
+
   function updateScroll() {
     pending = false;
     const y = window.scrollY;
     const full = document.documentElement.scrollHeight - innerHeight;
     document.documentElement.style.setProperty("--progress", full > 0 ? y / full : 0);
-    const fraction = Math.min(1, Math.max(0, y / Math.max(1, story.offsetHeight - innerHeight)));
-    window.dispatchEvent(new CustomEvent("scene-progress", {detail:fraction}));
-    const caption = sceneStages.filter(([start]) => fraction >= start).at(-1)[1];
-    if (byId("scene-caption").textContent !== caption) byId("scene-caption").textContent = caption;
+    const newValue = processPosition();
+    if (previewValue !== null && Math.abs(scrollValue - newValue) > .0002) resetPreview();
+    scrollValue = newValue;
+    if (previewValue === null) showScene(scrollValue);
     const visible = currentSection();
     story.toggleAttribute("data-past-cover", visible.id !== "intro");
     if (visible === destination) destination = null;
@@ -229,5 +355,14 @@
   }
   window.addEventListener("scroll", scheduleScroll, {passive:true});
   window.addEventListener("resize", scheduleScroll);
+  function followLegacyAppendix() {
+    const target = {"#extra-1":"alternatives","#extra-2":"decision","#extra-3":"conclusion"}[location.hash];
+    if (target) {
+      history.replaceState(null,"","#"+target);
+      byId(target).scrollIntoView();
+    }
+  }
+  window.addEventListener("hashchange", followLegacyAppendix);
+  followLegacyAppendix();
   updateScroll();
 })();

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 465" role="img" aria-labelledby="title desc">
+  <title id="title">앞유리 우측 몰딩의 장착 위치</title>
+  <desc id="desc">차량을 앞에서 비스듬히 바라본 개념도. 앞유리와 차량 우측 A필러 사이의 좁고 긴 몰딩을 주황색으로 표시했다.</desc>
+  <defs>
+    <linearGradient id="paint" x1="0" y1="0" x2=".92" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f7f7f3"/><stop offset=".22" stop-color="#d6dadd"/><stop offset=".43" stop-color="#fbfbf7"/><stop offset=".76" stop-color="#afb7bb"/><stop offset="1" stop-color="#e1e4e4"/>
+    </linearGradient>
+    <linearGradient id="pillar" x1="0" y1=".4" x2="1" y2=".66" gradientUnits="objectBoundingBox">
+      <stop stop-color="#b4bdc0"/><stop offset=".21" stop-color="#dce0e0"/><stop offset=".53" stop-color="#fbfbf7"/><stop offset=".78" stop-color="#cbd0d1"/><stop offset="1" stop-color="#8b969c"/>
+    </linearGradient>
+    <linearGradient id="wind" x1="0" y1=".94" x2=".94" y2=".13" gradientUnits="objectBoundingBox">
+      <stop stop-color="#586b72"/><stop offset=".21" stop-color="#7c8e91"/><stop offset=".48" stop-color="#a6b0ac"/><stop offset=".71" stop-color="#bac7c6"/><stop offset="1" stop-color="#84989a"/>
+    </linearGradient>
+    <linearGradient id="reflect" x1="0" y1="0" x2="1" y2=".85" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff" stop-opacity=".03"/><stop offset=".48" stop-color="#fdfdf7" stop-opacity=".42"/><stop offset=".64" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="dash" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#526167"/><stop offset=".25" stop-color="#899795"/><stop offset="1" stop-color="#4e6065"/>
+    </linearGradient>
+    <linearGradient id="scuttle" x1="0" y1="0" x2=".3" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#4d5b5f"/><stop offset=".35" stop-color="#6e7b7e"/><stop offset=".68" stop-color="#49565b"/><stop offset="1" stop-color="#7d898b"/>
+    </linearGradient>
+    <linearGradient id="resin" x1=".13" y1="0" x2=".9" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#eeb453"/><stop offset=".28" stop-color="#df780d"/><stop offset=".53" stop-color="#ffab35"/><stop offset=".82" stop-color="#e78010"/><stop offset="1" stop-color="#b45c0a"/>
+    </linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#566067" stop-opacity=".23"/><stop offset=".50" stop-color="#697580" stop-opacity=".10"/><stop offset="1" stop-color="#697580" stop-opacity="0"/></radialGradient>
+    <pattern id="frit" x="0" y="0" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".83" fill="#3f4b4e"/><circle cx="3" cy="3" r=".65" fill="#3f4b4e"/>
+    </pattern>
+    <pattern id="vent" width="7.2" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-22)">
+      <rect x="1" y=".8" width="3.1" height="5" rx=".9" fill="#283638"/><path d="M4.8 1v4" stroke="#aeb6b4" stroke-opacity=".43" stroke-width=".6"/>
+    </pattern>
+    <path id="opening" d="M244 114Q349 89 488 85Q502 84 508 94C548 147 584 204 613 260Q616 266 611 271C463 295 275 338 123 360Q117 361 120 352C150 280 185 198 227 126Q233 117 244 114Z"/>
+    <clipPath id="glass-clip"><use href="#opening"/></clipPath>
+  </defs>
+
+  <ellipse cx="363" cy="355" rx="296" ry="37" transform="rotate(-10 363 355)" fill="url(#shadow)"/>
+
+  <!-- The roof lip and cut A-pillars supply vehicle context without rendering an entire car. -->
+  <path d="M197 126Q210 111 220 94Q236 78 265 72C341 52 428 47 483 53Q501 55 514 71L528 91L503 104Q491 90 478 89Q348 89 240 124L204 143Z" fill="url(#paint)" stroke="#aeb7b9" stroke-width="1.1"/>
+  <path d="M227 96Q267 72 363 60Q441 51 483 56" fill="none" stroke="#fff" opacity=".8" stroke-width="2.2"/>
+  <path d="M216 108Q349 70 493 66L500 70Q344 77 224 112Z" fill="#a6b0b2" opacity=".30"/>
+  <path d="M491 82Q509 76 523 88C567 140 603 201 637 260L628 269L608 274Q562 171 494 99Z" fill="url(#pillar)" stroke="#a6afb2" stroke-width="1"/>
+  <path d="M521 90C567 149 605 215 629 260" fill="none" stroke="#f1f2ef" stroke-width="2.4"/>
+  <path d="M207 116Q220 104 239 104L246 116Q230 126 224 141C185 215 146 303 123 365L107 376L76 361C104 288 154 191 207 116Z" fill="url(#pillar)" stroke="#9ba6aa" stroke-width="1.2"/>
+  <path d="M85 356C120 269 160 193 207 125" fill="none" stroke="#fbfbf6" stroke-width="3.5"/>
+  <path d="M85 362L106 371L120 362L107 375L77 362Z" fill="#859195"/>
+
+  <!-- Bonded glazing: black frit edge, shallow curved highlights and an interior mirror. -->
+  <path d="M231 110Q343 78 491 77Q508 76 518 93C559 149 594 207 623 261Q627 270 617 278C470 306 274 347 119 371Q107 372 111 357C138 280 180 193 221 122Q226 114 231 110Z" fill="#354247" stroke="#626e70" stroke-width="1.3"/>
+  <use href="#opening" fill="url(#wind)"/>
+  <g clip-path="url(#glass-clip)">
+    <path d="M97 332Q259 258 404 248Q550 238 626 217L638 286L105 385Z" fill="url(#dash)" opacity=".64"/>
+    <path d="M111 338Q283 268 444 253Q553 243 620 224" fill="none" stroke="#e0e8e5" opacity=".40" stroke-width="1.4"/>
+    <path d="M464 255Q475 215 504 213Q537 210 544 239" fill="none" stroke="#58676a" opacity=".42" stroke-width="6.3"/>
+    <path d="M470 246Q482 220 505 218Q529 216 538 234" fill="none" stroke="#b4bfbc" opacity=".46" stroke-width="1.7"/>
+    <path d="M36 172L294 44L469 37L166 337L72 363Z" fill="url(#reflect)"/>
+    <path d="M185 355C313 265 404 148 463 64L493 61C433 174 331 286 239 341Z" fill="#eef3ef" opacity=".20"/>
+    <path d="M336 325C446 244 508 164 544 95L558 120C517 197 466 255 398 307Z" fill="#f5f6f1" opacity=".08"/>
+    <path d="M235 137Q361 103 520 99L520 77L230 104Z" fill="url(#frit)" opacity=".62"/>
+    <path d="M381 90l-2 17 10 3 5-24Z" fill="#59686a" opacity=".75"/>
+    <path d="M357 112q2-4 8-5l36-6q8-1 10 3l-1 7q-1 3-6 4l-40 6q-7 1-7-4Z" fill="#4d5c5e" opacity=".73"/>
+    <path d="M361 115l44-8" stroke="#b9c5c2" stroke-width="1.3" opacity=".65"/>
+  </g>
+  <use href="#opening" fill="none" stroke="#425257" stroke-width="2"/>
+  <path d="M240 116Q350 86 487 83Q501 82 507 91" fill="none" stroke="#eef2ec" opacity=".85" stroke-width="2.1"/>
+
+  <!-- Lower windshield edge and two wiper blades follow the bow of the cowl. -->
+  <path d="M119 360C280 337 469 294 615 269L630 278Q625 285 609 288C450 319 280 357 121 380L106 373Z" fill="url(#scuttle)" stroke="#697477" stroke-width="1"/>
+  <path d="M155 361C307 337 453 304 588 279L591 282C449 309 298 343 155 367Z" fill="url(#vent)"/>
+  <path d="M119 376C304 348 466 309 622 282L642 293Q462 328 290 369L127 395L100 384Z" fill="url(#paint)" stroke="#abb5b8" stroke-width="1"/>
+  <path d="M132 380Q251 363 384 334Q520 304 622 286" fill="none" stroke="#fcfcf8" stroke-width="2.6"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M159 352l39-11 46-24M343 316l44-12 31-19" stroke="#344348" stroke-width="4"/>
+    <path d="M205 330q60-18 118-28M383 293q57-16 115-23" stroke="#314045" stroke-width="4"/>
+    <path d="M205 329q60-18 118-28M383 292q57-16 115-23" stroke="#c0c9c7" stroke-width="1"/>
+  </g>
+  <circle cx="159" cy="352" r="3.1" fill="#2c3a3e"/><circle cx="343" cy="316" r="2.8" fill="#2c3a3e"/>
+
+  <!-- Only the RH reveal molding is highlighted. The near edge is the vehicle's right. -->
+  <path d="M231 111Q234 107 242 106L246 111Q238 115 233 122C197 180 148 282 118 360L108 369L106 365C129 301 179 187 220 126Z" fill="#855221" stroke="#6d5235" stroke-width=".8"/>
+  <path d="M230 111Q234 106 241 106L244 109Q235 115 230 122C194 180 146 284 116 360L109 366C131 302 180 190 221 125Z" fill="url(#resin)"/>
+  <path d="M237 110Q230 114 222 128C183 196 141 287 112 359" fill="none" stroke="#ffd796" stroke-width="2.0"/>
+  <path d="M153 259Q192 170 231 117" fill="none" stroke="#ffbd66" stroke-width=".7"/>
+
+  <g fill="none" stroke="#936037" stroke-width="1.35">
+    <path d="M63 204h57l37 22"/>
+    <circle cx="165" cy="230" r="6" fill="#fffdf9" stroke-opacity=".8"/>
+    <circle cx="165" cy="230" r="2.5" fill="#e38922" stroke="none"/>
+  </g>
+  <text x="63" y="195" fill="#644524" font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif" font-weight="600" font-size="15">우측 몰딩</text>
+</svg>

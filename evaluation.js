@@ -62,7 +62,7 @@
     const shade = value => {
       const t = Math.min(1, Math.max(0, value));
       const channel = (start, end) => Math.round(start + (end - start) * t);
-      return `rgb(${channel(250, 80)}, ${channel(248, 47)}, ${channel(255, 163)})`;
+      return `rgb(${channel(255, 147)}, ${channel(247, 54)}, ${channel(233, 25)})`;
     };
 
     buttons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.imp === current.imputer)));
@@ -72,7 +72,7 @@
       cell.setAttribute('aria-pressed', String(r === current));
       cell.setAttribute('aria-label', `${describe(r)}, ${models[r.model]}, ${metrics[metric]} ${score(r[metric])}`);
       cell.style.backgroundColor = shade(r[metric]);
-      cell.style.color = r[metric] >= 0.66 ? '#fff' : '#181123';
+      cell.style.color = r[metric] >= 0.77 ? '#fff' : '#090909';
     }
     const { tn, fp, fn, tp } = current;
     detail.innerHTML = `
@@ -89,7 +89,8 @@
           </tbody>
         </table>
         <div class="ev-metrics">${Object.entries(metrics).filter(([key]) => key !== metric).map(([key,name]) => `<div><span>${name}</span><strong>${score(current[key])}</strong></div>`).join('')}</div>
-      </div>`;
+      </div>
+      <p class="ev-verdict">공정 신호로 불량을 예측한 제품은 <b>${tp+fp}개</b>. 그중 외관검사에서도 불량으로 확인된 제품은 <b>${tp}개</b>다.</p>`;
 
     const pair = group.filter(r => r.sampling === current.sampling && r.model === current.model);
     const before = pair.find(r => !r.smote)[metric];
@@ -101,6 +102,17 @@
         <span>${name}</span><i><b style="width:${value * 100}%"></b></i><strong>${score(value)}</strong>
       </div>`).join('')}</div>`;
     root.querySelector('.ev-announcement').textContent = `${imputers[current.imputer]} 대치, ${describe(current)}, ${models[current.model]}, ${metrics[metric]} ${score(current[metric])}`;
+    document.getElementById('metric-condition').textContent =
+      [imputers[current.imputer] + ' 대치', describe(current), models[current.model]].join(' · ');
+    const cards = [
+      ['정확도', current.accuracy, '전체 제품 중 정답 비율', `(${tn} + ${tp}) / ${tn+fp+fn+tp}`],
+      ['불량 정밀도', current.precision, '불량 예측 중 실제 불량 비율', `${tp} / (${tp} + ${fp})`],
+      ['불량 재현율', current.recall, '실제 불량 중 검출한 비율', `${tp} / (${tp} + ${fn})`],
+      ['불량 F1', current.f1, '정밀도와 재현율의 조화평균', `2 × ${tp} / (2 × ${tp} + ${fp} + ${fn})`]
+    ];
+    document.getElementById('scorecards').innerHTML = cards.map(([label,value,meaning,formula]) =>
+      `<article><h3>${label}</h3><strong>${score(value)}</strong><p>${meaning}</p><small>${formula}</small></article>`).join('');
+    window.mountRocChart(document.getElementById('roc-view'), current);
   }
 
   root.querySelector('.ev-tabs').addEventListener('click', event => {
@@ -118,6 +130,12 @@
   root.querySelector('select').addEventListener('change', event => {
     metric = event.target.value;
     render();
+  });
+  window.addEventListener('select-run', event => {
+    if (runs.includes(event.detail)) {
+      current = event.detail;
+      render();
+    }
   });
   render();
 })();

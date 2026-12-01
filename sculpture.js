@@ -1,436 +1,444 @@
-/* Browser-native 3D product diagram of a windshield reveal molding and its tool. */
+/* Injection unit cutaway. The material travels along the machine's X axis.
+   Dimensions and part profiles are illustrative, not a machine or RG3 CAD model. */
 (() => {
   "use strict";
   const canvas = document.getElementById("sculpture");
   if (!canvas) return;
-  const TAU = 2 * Math.PI, PI = Math.PI;
-  const add = (a,b) => a.map((n,i) => n+b[i]);
-  const sub = (a,b) => a.map((n,i) => n-b[i]);
-  const mul = (a,s) => a.map(n => n*s);
-  const dot = (a,b) => a.reduce((sum,n,i) => sum+n*b[i],0);
-  const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-  const unit = a => mul(a,1/(Math.hypot(...a)||1));
-  const mix = (a,b,t) => a+(b-a)*t;
-  const blend = (a,b,t) => a.map((n,i)=>mix(n,b[i],t));
-  const clamp = t => Math.max(0,Math.min(1,t));
-  function ease(lo,hi,t) { t=clamp((t-lo)/(hi-lo)); return t*t*(3-2*t); }
-  const zero=[0,0,0], xAxis=[1,0,0], yAxis=[0,1,0], zAxis=[0,0,1];
-  function hex(c) { return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255); }
-  const mat=(color,shine=0) => ({color:hex(color),shine});
-  const pearl=mat("#cad2de",.8), bright=mat("#e2e6ec",.75), steel=mat("#a1acbc",.82),
-    dark=mat("#343b48",.36), glass=mat("#385367",1.65), ink=mat("#18212c",.30),
-    silver=mat("#aebac8",1.0), tire=mat("#272b33",.09), chrome=mat("#e6f0fa",1.12),
-    led=mat("#e0f5ff",.67), purple=mat("#783af0",.83), lilac=mat("#b095fa",.88),
-    die=mat("#a8b4c5",.68), cavity=mat("#55546e",.62), gloss=mat("#7b9ba8",1.35);
-  const batches=new Map();
-  function batch(group,material) {
-    let map=batches.get(group);
-    if(!map) {map=new Map();batches.set(group,map);}
-    if(!map.has(material)) map.set(material,{vertices:[],indices:[],material,group});
-    return map.get(material);
-  }
-  function patch(group,material,along,across,fn) {
-    const b=batch(group,material), base=b.vertices.length/7, eps=.0002;
-    for(let j=0;j<=across;j++) for(let i=0;i<=along;i++) {
-      const u=i/along,v=j/across,p=fn(u,v);
-      const du=sub(fn(Math.min(1,u+eps),v),fn(Math.max(0,u-eps),v));
-      const dv=sub(fn(u,Math.min(1,v+eps)),fn(u,Math.max(0,v-eps)));
-      b.vertices.push(...p,...unit(cross(du,dv)),u);
+  const T = window.THREE;
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, f) => a + (b - a) * f;
+  const smooth = (a, b, v) => { const t = clamp((v-a)/(b-a)); return t*t*(3-2*t); };
+  const tau = 2 * Math.PI;
+  const fract = x => x - Math.floor(x);
+  let renderer;
+  try {
+    if (T) renderer = new T.WebGLRenderer({ canvas, alpha:true, antialias:true, powerPreference:"low-power" });
+  } catch (_) { /* Use the sectional illustration below. */ }
+
+  function buildStudio() {
+    const scene = new T.Scene();
+    renderer.setClearColor(0xffffff, 0);
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.04;
+    renderer.setPixelRatio(Math.min(1.65, window.devicePixelRatio || 1));
+    const camera = new T.OrthographicCamera(-4,4,3,-3,.05,55);
+    const vec = (x,y,z) => new T.Vector3(x,y,z);
+    const group = (parent = scene) => { const g = new T.Group(); parent.add(g); return g; };
+
+    // An offline HDR studio rig, with strip lights reflected in turned and milled metal.
+    const ew=384, eh=192, texels=new Uint16Array(ew*eh*4);
+    const half=T.DataUtils.toHalfFloat;
+    for (let y=0;y<eh;y++) for(let x=0;x<ew;x++){
+      const u=x/ew, v=y/eh;
+      let light=.16+.4*v;
+      if(v>.53&&v<.86&&u>.095&&u<.215) light+=5.2;
+      if(v>.37&&v<.79&&u>.57&&u<.59) light+=5;
+      if(v>.69&&v<.82&&u>.27&&u<.51) light+=4;
+      if(v>.72&&v<.77&&u>.72&&u<.94) light+=7;
+      if(v>.32&&v<.64&&u>.78&&u<.91) light*=.18;
+      const k=(y*ew+x)*4;
+      texels[k]=half(light); texels[k+1]=half(light*.982); texels[k+2]=half(light*1.015); texels[k+3]=half(1);
     }
-    const stride=along+1;
-    for(let j=0;j<across;j++) for(let i=0;i<along;i++) {
-      const a=base+i+j*stride;
-      b.indices.push(a,a+1,a+stride,a+1,a+stride+1,a+stride);
+    const env = new T.DataTexture(texels,ew,eh,T.RGBAFormat,T.HalfFloatType);
+    env.mapping=T.EquirectangularReflectionMapping;env.needsUpdate=true;
+    const generator=new T.PMREMGenerator(renderer);
+    const studioMap=generator.fromEquirectangular(env);
+    scene.environment=studioMap.texture; env.dispose(); generator.dispose();
+    scene.add(new T.HemisphereLight(0xf1f5ff,0x5a5150,1.25));
+    for(const [x,y,z,color,intensity] of [[-3,8,6,0xfff7e9,2.3],[5,3,-4,0xc6d9ff,2.1]]){
+      const light=new T.DirectionalLight(color,intensity); light.position.set(x,y,z);scene.add(light);
     }
-  }
-  function tube(group,material,path,radius,steps=30,sides=8) {
-    patch(group,material,steps,sides,(t,k)=>{
-      const p=path(t), tang=unit(sub(path(Math.min(1,t+.0002)),path(Math.max(0,t-.0002))));
-      const n=unit(cross(tang,Math.abs(tang[0])>.86?yAxis:xAxis)), v=unit(cross(tang,n));
-      return add(p,add(mul(n,radius*Math.cos(TAU*k)),mul(v,radius*Math.sin(TAU*k))));
+    const mat=(color,metalness,roughness,extra={})=>new T.MeshStandardMaterial({
+      color,metalness,roughness,side:T.DoubleSide,...extra
     });
-  }
-  function rod(group,material,a,b,r) {tube(group,material,t=>blend(a,b,t),r,1,8);}
-  function ball(group,material,center,radii) {
-    patch(group,material,20,10,(u,v)=>{
-      const a=TAU*u,b=PI*(v-.5);
-      return add(center,[radii[0]*Math.cos(a)*Math.cos(b),radii[1]*Math.sin(b),radii[2]*Math.sin(a)*Math.cos(b)]);
+    const chrome=mat(0xe4e9ee,.97,.16), brushed=mat(0xaebac4,.91,.26);
+    const steel=mat(0x64727e,.91,.26), dark=mat(0x323e48,.76,.30);
+    const black=mat(0x18252e,.52,.36), porcelain=mat(0xe2e4dd,.41,.28);
+    const copper=mat(0xb97139,.85,.25);
+    const amber=mat(0xe9730c,.08,.19,{emissive:0xde3b00,emissiveIntensity:.23});
+    const gold=mat(0xffaa2a,.11,.22,{emissive:0xff6904,emissiveIntensity:.25});
+    const solid=mat(0x41312a,.48,.24);
+    const glass=mat(0x91a8b7,.36,.17,{transparent:true,opacity:.10,depthWrite:false});
+    const gasket=mat(0x293941,.4,.48), blue=mat(0x007fa2,.39,.19);
+    const ice=mat(0x4ae4ff,.10,.20,{emissive:0x0ab8de,emissiveIntensity:.6});
+    function mesh(geo,material,parent=scene,x=0,y=0,z=0){
+      const m=new T.Mesh(geo,material);m.position.set(x,y,z);parent.add(m);return m;
+    }
+    function box(parent,sx,sy,sz,x,y,z,m){
+      return mesh(new T.BoxGeometry(sx,sy,sz),m,parent,x,y,z);
+    }
+    function cylinder(parent,r1,r2,len,x,y,z,m,axis="x",segments=48){
+      const o=mesh(new T.CylinderGeometry(r1,r2,len,segments),m,parent,x,y,z);
+      if(axis==="x")o.rotation.z=-Math.PI/2;
+      if(axis==="z")o.rotation.x=Math.PI/2;
+      return o;
+    }
+    function torus(parent,x,y,z,r,thick,m,axis="x"){
+      const o=mesh(new T.TorusGeometry(r,thick,9,72),m,parent,x,y,z);
+      if(axis==="x")o.rotation.y=Math.PI/2;
+      if(axis==="y")o.rotation.x=Math.PI/2;
+      return o;
+    }
+    function tube(parent,points,r,m,count=44){
+      const curve = new T.CatmullRomCurve3(points.map(p=>vec(...p)),false,"centripetal");
+      return mesh(new T.TubeGeometry(curve,count,r,8,false),m,parent);
+    }
+    function profileY(parent,points,m,rotation=0,arc=tau){
+      return mesh(new T.LatheGeometry(points.map(([r,y])=>new T.Vector2(r,y)),80,rotation,arc),m,parent);
+    }
+    // Solid annular sectors expose the screw while retaining the cut faces of the barrel.
+    function sleeve(parent,x0,x1,inner,outer,m,start=2.75,arc=3.85){
+      const sh=new T.Shape();
+      sh.absarc(0,0,outer,start,start+arc,false);
+      sh.absarc(0,0,inner,start+arc,start,true);sh.closePath();
+      const g=new T.ExtrudeGeometry(sh,{depth:x1-x0,bevelEnabled:false,curveSegments:32});
+      g.rotateY(Math.PI/2);g.rotateX(-Math.PI/2);
+      // local polar (u,v) now maps to (y,z)=(-u,-v), reverse to expose front.
+      g.rotateX(Math.PI);
+      return mesh(g,m,parent,x0,0,0);
+    }
+    const unit=group(), motor=group(unit), hopper=group(unit), barrel=group(unit), screw=group(unit);
+    const tool=group(), moldBase=group(tool), frontHalf=group(tool), partGroup=group(tool);
+    const axleY=0;
+    const hopperX=-1.83;
+    hopper.position.x=hopperX;
+    // Cut-away stainless feed hopper. The exposed front reveals descending pellets.
+    const outer=[[.135,.38],[.16,.56],[.19,.68],[.69,1.23],[.82,1.38],[.82,1.84],[.81,1.91]];
+    profileY(hopper,outer,brushed,.83,4.6);
+    profileY(hopper,outer,glass,5.43,1.68);
+    torus(hopper,0,1.88,0,.818,.032,chrome,"y");
+    torus(hopper,0,1.42,0,.817,.020,chrome,"y");
+    torus(hopper,0,.58,0,.164,.027,chrome,"y");
+    for(const a of [.83,5.43]){
+      tube(hopper,outer.map(([r,y])=>[r*Math.sin(a),y,r*Math.cos(a)]),.013,chrome,26);
+    }
+    cylinder(hopper,.245,.245,.10,0,.46,0,steel,"y");
+    cylinder(hopper,.19,.19,.11,0,.53,0,brushed,"y");
+    for(let k=0;k<4;k++){
+      const a=.75+k*Math.PI/2;
+      cylinder(hopper,.032,.033,.046,.205*Math.cos(a),.525,.205*Math.sin(a),dark,"y",6);
+    }
+    // Rear drive, gear housing, and rails for the reciprocating injection unit.
+    cylinder(motor,.37,.37,.75,-3.16,0,0,dark);
+    for(let i=0;i<12;i++)cylinder(motor,.404,.404,.022,-3.51+i*.062,0,0,steel);
+    cylinder(motor,.33,.39,.13,-3.59,0,0,porcelain);
+    cylinder(motor,.45,.45,.17,-2.72,0,0,brushed);
+    cylinder(motor,.39,.46,.19,-2.54,0,0,dark);
+    for (const x of [-2.72,-.64,1.10]){
+      box(unit,.24,.36,.60,x,-.55,0,black);
+      box(unit,.47,.085,.81,x,-.76,0,brushed);
+    }
+    for(const z of [-.35,.35]){
+      box(unit,4.58,.17,.12,-.73,-.86,z,steel);
+      box(unit,4.62,.035,.17,-.73,-.76,z,chrome);
+    }
+    cylinder(barrel,.45,.45,.74,-2.15,0,0,brushed);
+    for(const x of [-2.46,-2.40,-1.88])torus(barrel,x,0,0,.45,.023,dark);
+    // Barrel shells and band heaters, with separate thermocouple terminals and wiring.
+    sleeve(barrel,-1.78,1.54,.397,.455,brushed);
+    const bands=[-1.56,-.89,-.22,.45,1.12];
+    bands.forEach((x,i)=>{
+      sleeve(barrel,x-.16,x+.16,.455,.487,i%2===0?copper:steel);
+      for(const edge of [x-.16,x+.16])sleeve(barrel,edge-.012,edge+.012,.456,.50,chrome);
+      box(barrel,.115,.105,.16,x,-.31,.38,black);
+      cylinder(barrel,.033,.033,.105,x,-.29,.475,brushed,"z",6);
+      tube(barrel,[[x,-.34,.43],[x+.03,-.57,.48],[x+.20,-.65,.30]],.016,gasket,12);
     });
-  }
-  const car="vehicle", frontGlass=mat("#385367",1.85), shadow=mat("#b6b5bd",-1);
-  function windowPoint(s,t) {
-    return [s*(1.025-.182*t+.017*Math.sin(PI*t)),
-      .265+.77*t+.036*(1-s*s)-.044*s*s*t,
-      1.02-1.11*t+.185*(1-s*s)+.028*Math.sin(PI*t)];
-  }
-  const trimPath=t=>windowPoint(-1,t);
-  // Windshield, ceramic frit perimeter, wiper arms and cowl.
-  patch(car,frontGlass,42,24,(u,v)=>windowPoint(2*u-1,v));
-  for(const side of [-1,1]) {
-    patch(car,ink,32,3,(t,v)=>add(windowPoint(side*(1-.035*v),t),[0,.004,.005]));
-    patch(car,bright,28,8,(t,v)=>{
-      const p=windowPoint(side,t);
-      return add(p,[side*(.019+.061*v),.009-.045*v+.019*Math.sin(v*PI),-.026*v]);
-    });
-    if(side===1) tube(car,dark,t=>windowPoint(side,t),.017);
-  }
-  for(const t of [0,1]) patch(car,ink,40,3,(u,v)=>add(windowPoint(2*u-1,t===0?.061*v:1-.035*v),[0,.005,.006]));
-  for(const k of [0,1]){
-    const blade=t=>add(windowPoint(mix(k===0?-.85:-.03,k===0?-.10:.78,t),.065+.047*Math.sin(.7*PI*t)),[0,.017,.025]);
-    tube(car,dark,blade,.012,18);
-    rod(car,ink,add(windowPoint(k===0?-.40:.60,.015),[0,.02,.02]),blade(.50),.008);
-  }
-  const shape=[
-    [-2.68,.84,-.03],[-2.48,1.00,.12],[-1.86,1.095,.23],[-.8,1.115,.27],
-    [.68,1.12,.265],[1.45,1.085,.222],[2.05,1.045,.173],[2.47,.97,.045],[2.64,.855,-.055]
-  ];
-  function interpolate(table,z,column) {
-    if(z<=table[0][0])return table[0][column];
-    let i=0;while(i<table.length-2 && z>table[i+1][0])i++;
-    const a=table[i],b=table[i+1];
-    return mix(a[column],b[column],clamp((z-a[0])/(b[0]-a[0])));
-  }
-  const bodyWidth=z=>interpolate(shape,z,1), shoulder=z=>interpolate(shape,z,2);
-  const wheelZ=[-1.68,1.60], wheelY=-.465, wheelR=.405;
-  function sill(z){
-    const d=Math.min(...wheelZ.map(w=>Math.abs(z-w)));
-    return d<.46 ? Math.max(-.67,wheelY+Math.sqrt(Math.max(0,.46*.46-d*d))) : -.67;
-  }
-  // Stamped panels wrap around the wheel openings.
-  for(const s of [-1,1]){
-    patch(car,pearl,132,10,(u,v)=>{
-      const baseZ=mix(-2.68,2.64,u),z=baseZ-.068*v*v*ease(2.2,2.64,baseZ),y=mix(shoulder(baseZ),sill(baseZ),v);
-      return [s*(bodyWidth(baseZ)+.048*Math.sin(v*PI)-.05*v**3),y,z];
-    });
-    for(const wz of wheelZ) tube(car,steel,t=>{
-      const a=mix(-.23,PI+.23,t),z=wz+.455*Math.cos(a);
-      return [s*(bodyWidth(z)+.017),wheelY+.455*Math.sin(a),z];
-    },.016,42);
-    for(const dz of [-1.28,-.08,.90]) tube(car,steel,t=>[
-      s*(bodyWidth(dz)+.024*Math.sin(t*PI)),mix(.253,-.59,t),dz+.045*Math.sin(t*PI)
-    ],.006,10);
-    for(const dz of [-.90,.14]) rod(car,dark,[s*1.138,.125,dz],[s*1.136,.13,dz+.135],.014);
-    // Side glazing, bright roof rail and black B pillar.
-    const sideGlass=(u,v)=>{
-      const bottom=[s*1.056,.274,mix(-1.86,.995,u)];
-      const top=[s*.865,1.006+.035*Math.sin(PI*u),mix(-1.10,-.10,u)];
-      return blend(bottom,top,v);
+    sleeve(barrel,1.52,1.68,.34,.48,dark);
+    function taperedSleeve(points,material){
+      const section=points.concat(points.slice().reverse().map(([r,x])=>[r-.026,x]));
+      section.push(points[0]);
+      const lathe=profileY(barrel,section,material,1.05,4.18);
+      lathe.rotation.z=-Math.PI/2;
+    }
+    taperedSleeve([[.40,1.64],[.34,1.79],[.31,1.89]],steel);
+    taperedSleeve([[.31,1.89],[.292,1.95],[.093,2.38]],chrome);
+    taperedSleeve([[.093,2.38],[.080,2.50]],copper);
+    const meltPool=profileY(barrel,[[.29,1.23],[.308,1.45],[.22,1.68],[.085,1.90],[.046,2.41],[.041,2.52]],amber);
+    meltPool.rotation.z=-Math.PI/2;
+    const meltTracer=mesh(new T.SphereGeometry(1,14,8),gold,barrel);
+    // Screw flights are continuous ruled helicoids, with actual leading and trailing faces.
+    cylinder(screw,.193,.147,3.24,-.20,axleY,0,dark);
+    const flight={pos:[],indices:[]}, steps=326, turns=7.25;
+    for(let i=0;i<=steps;i++){
+      const f=i/steps, theta=f*turns*tau, x=-1.84+3.36*f;
+      const root=.16+.07*f;
+      for(const [radius,dx] of [[root,-.040],[.383,-.025],[.393,.011],[root,.050]]){
+        flight.pos.push(x+dx,radius*Math.cos(theta),radius*Math.sin(theta));
+      }
+      if(i<steps)for(let j=0;j<4;j++){
+        const a=i*4+j,b=i*4+(j+1)%4;flight.indices.push(a,b,b+4,a,b+4,a+4);
+      }
+    }
+    const flightGeo=new T.BufferGeometry();
+    flightGeo.setAttribute("position",new T.Float32BufferAttribute(flight.pos,3));
+    flightGeo.setIndex(flight.indices);flightGeo.computeVertexNormals();mesh(flightGeo,chrome,screw);
+    cylinder(screw,.12,.21,.18,1.55,0,0,steel);
+    // A bed of polymer and a recirculating stream entering from above.
+    let randState=2881;
+    function random(){randState=(Math.imul(randState,1664525)+1013904223)>>>0;return randState/4294967296;}
+    const pelletGeo=new T.CapsuleGeometry(.045,.042,3,7);
+    const pelletMat=mat(0xff9d35,.06,.30,{vertexColors:false});
+    const grains=new T.InstancedMesh(pelletGeo,pelletMat,236);grains.frustumCulled=false;hopper.add(grains);
+    const grainSeed=Array.from({length:236},()=>[random(),random(),random(),random()]);
+    const dummy=new T.Object3D();
+    grainSeed.forEach((s,i)=>grains.setColorAt(i,new T.Color().setHSL(.063+.045*s[0],.75+.23*s[1],.56+.24*s[2])));
+    const spiralDrops=new T.InstancedMesh(new T.SphereGeometry(1,10,7),amber,110);
+    spiralDrops.frustumCulled=false;screw.add(spiralDrops);
+    // An expanding annular film represents the transition from granules to melt.
+    const meltGeo=new T.BufferGeometry(),meltPos=[],meltIdx=[];
+    const rows=86, cols=11;
+    for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++){
+      const f=i/rows, x=-1.13+2.58*f, channel=clamp((x+1.84)/3.36);
+      const a=channel*turns*tau+.55+(1.5+2.50*f)*j/cols;
+      const r=lerp(.205,.345,f)+.026*Math.sin(j/cols*Math.PI);
+      meltPos.push(x,r*Math.cos(a),r*Math.sin(a));
+      if(i<rows&&j<cols){const n=i*(cols+1)+j;meltIdx.push(n,n+1,n+cols+1,n+1,n+cols+2,n+cols+1);}
+    }
+    meltGeo.setAttribute("position",new T.Float32BufferAttribute(meltPos,3));meltGeo.setIndex(meltIdx);
+    meltGeo.computeVertexNormals();mesh(meltGeo,amber,screw);
+    // Mold coordinates: local X spans the windshield trim, local Z is opening motion.
+    tool.position.set(2.52,0,0);tool.rotation.y=Math.PI/2;
+    const outline=(a,b,r)=>{
+      const shape=new T.Shape();shape.moveTo(-a+r,-b);shape.lineTo(a-r,-b);shape.quadraticCurveTo(a,-b,a,-b+r);
+      shape.lineTo(a,b-r);shape.quadraticCurveTo(a,b,a-r,b);shape.lineTo(-a+r,b);shape.quadraticCurveTo(-a,b,-a,b-r);
+      shape.lineTo(-a,-b+r);shape.quadraticCurveTo(-a,-b,-a+r,-b);return shape;
     };
-    patch(car,glass,30,12,sideGlass);
-    for(const v of [0,1])tube(car,silver,t=>sideGlass(t,v),.019,24);
-    patch(car,ink,4,12,(u,v)=>sideGlass(.432+.041*u,v));
-    patch(car,pearl,9,12,(u,v)=>add(sideGlass(.064*u,v),[s*.006,0,0]));
-    rod(car,dark,[s*1.02,.34,.73],[s*1.19,.38,.80],.027);
-    ball(car,pearl,[s*1.21,.416,.81],[.125,.063,.134]);
-  }
-  const nose=(s,v)=>2.64+.17*(1-s*s)-.068*v*v;
-  patch(car,bright,40,28,(u,v)=>{
-    const s=2*u-1,z=mix(1.01+.19*(1-s*s),nose(s,0),v);
-    return [s*bodyWidth(z),shoulder(z)+.075*(1-s*s)+.026*(1-v)*(1-s*s),z];
-  });
-  for(const s of [-1,1]) tube(car,steel,t=>{
-    const z=mix(1.19,2.50,t);
-    return [s*(bodyWidth(z)*mix(.83,.72,t)),shoulder(z)+.031,z];
-  },.006,20);
-  patch(car,bright,30,24,(u,v)=>{
-    const s=2*u-1;return [s*(.863+.012*Math.sin(PI*v)),1.005+.052*(1-s*s)+.040*Math.sin(PI*v),mix(-1.11,-.09+.185*(1-s*s),v)];
-  });
-  patch(car,glass,32,12,(u,v)=>{
-    const s=2*u-1;return [s*mix(.855,1.036,v),mix(1.006+.052*(1-s*s),.284+.038*(1-s*s),v),mix(-1.11,-1.95-.09*(1-s*s),v)];
-  });
-  patch(car,pearl,25,12,(u,v)=>{const s=u*2-1,z=mix(-1.94-.09*(1-s*s),-2.68,v);return [s*bodyWidth(z),shoulder(z)+.085*(1-s*s),z];});
-  for(const z of [-2.675,2.636])patch(car,pearl,32,12,(u,v)=>{
-    const s=u*2-1;
-    return [s*(bodyWidth(z)+.048*Math.sin(v*PI)-.05*v**3),mix(shoulder(z)+.075*(1-s*s),-.67,v),z>0?nose(s,v):z-.044*Math.sin(PI*v)*(1-.3*s*s)];
-  });
-  // Front intake and two horizontal headlamp elements.
-  const facePoint=(x,y,pad=0)=>{
-    const s=x/.865, top=-.055+.075*(1-s*s), v=clamp((top-y)/(top+.67));
-    return [x,y,nose(s,v)+pad];
-  };
-  const grille=(u,v)=>facePoint((2*u-1)*mix(.47,.66,Math.sqrt(v)),mix(-.565,-.104,v),.022);
-  patch(car,ink,28,8,grille);
-  for(let i=0;i<7;i++)tube(car,steel,t=>add(grille(t,(i+.50)/7),[0,0,.010]),.006,25);
-  for(const t of [0,1])tube(car,chrome,u=>grille(u,t),.009,22);
-  for(const t of [0,1])tube(car,steel,v=>grille(t,v),.009,10);
-  for(const s of [-1,1])for(let tier=0;tier<2;tier++){
-    const lens=t=>facePoint(s*mix(.588,.844,t),-.14+.047*t+tier*.057,.027);
-    tube(car,dark,lens,.023,15);
-    tube(car,led,t=>add(lens(t),[0,.002,.011]),.012,15);
-    tube(car,dark,t=>[s*mix(.85,1.02,t),-.091+.080*t+tier*.055,mix(2.66,2.38,t)],.021,12);
-    tube(car,led,t=>[s*mix(.854,1.025,t),-.09+.080*t+tier*.055,mix(2.67,2.38,t)],.010,12);
-  }
-  patch(car,dark,36,4,(u,v)=>facePoint((2*u-1)*.78,-.621+.040*v,.019));
-  // Contact shadow on the studio floor.
-  patch("floor",shadow,12,18,(u,v)=>[(u-.5)*4.2,-.877,(v-.5)*7.7]);
-  for(const s of [-1,1])for(const wz of wheelZ){
-    const center=[s*1.06,wheelY,wz];
-    const at=(rad,a,offset)=>add(center,[s*offset,rad*Math.cos(a),rad*Math.sin(a)]);
-    patch(car,tire,48,12,(u,v)=>{
-      const a=v*TAU;return at(.329+.074*Math.cos(a),u*TAU,.007+.087*Math.sin(a));
-    });
-    patch(car,dark,40,3,(u,v)=>at(.30*v,TAU*u,.079));
-    tube(car,silver,t=>at(.302,t*TAU,.095),.020,40);
-    for(let i=0;i<10;i++)patch(car,silver,5,2,(u,v)=>{
-      return at(mix(.067,.292,u),TAU*i/10+.19*u+.15*(v-.5),.097+.012*Math.sin(PI*u));
-    });
-    patch(car,steel,18,2,(u,v)=>at(v*.080,TAU*u,.11));
+    function plate(parent,w,h,depth,z,m){
+      const profile=outline(w/2,h/2,.075);
+      for(const x of [-w*.40,w*.40])for(const y of [-h*.34,h*.34]){
+        const hole=new T.Path();hole.absarc(x,y,.071,0,tau,true);profile.holes.push(hole);
+      }
+      return mesh(new T.ExtrudeGeometry(profile,{depth,bevelEnabled:true,bevelThickness:.017,bevelSize:.017,bevelSegments:2,curveSegments:9}),m,parent,0,0,z);
+    }
+    plate(moldBase,2.48,1.25,.27,.015,brushed);
+    plate(moldBase,2.50,1.27,.075,-.08,steel);
+    const face=plate(frontHalf,2.43,1.23,.20,0,steel);
+    const frontBack=plate(frontHalf,2.48,1.26,.06,.2,brushed);
+    // Fixed die insert and its socket-head fasteners remain visible in the cutaway.
+    const insert=outline(1.116,.469,.055);
+    const insertEdge=insert.getPoints(60).map(pt=>[pt.x,pt.y,.292]);
+    tube(moldBase,insertEdge,.0038,dark,90);
+    for(const x of [-1.10,1.10])for(const y of [-.225,.225]){
+      cylinder(moldBase,.039,.041,.012,x,y,.296,dark,"z",24);
+      cylinder(moldBase,.020,.020,.004,x,y,.304,black,"z",6);
+    }
+    torus(moldBase,0,0,.304,.051,.010,copper,"z");
+    for(const x of [-1,.99])for(const y of [-.431,.431]){
+      cylinder(moldBase,.047,.059,.43,x,y,.41,chrome,"z",20);
+      torus(moldBase,x,y,.291,.068,.012,dark,"z");
+    }
+    const trimPoints = [[-1.06,-.24,.316],[-.88,-.18,.316],[-.53,-.065,.316],[-.05,.065,.316],[.40,.167,.316],[.78,.227,.316],[1.025,.24,.316]];
+    const trimCurve=new T.CatmullRomCurve3(trimPoints.map(p=>vec(...p)),false,"centripetal");
+    // Extruded asymmetric reveal molding with two ridges and tapered ends.
+    function moldingGeometry(extra=0) {
+      const profile=[[-.058,-.014],[-.061,.006],[-.046,.036],[-.020,.047],[.024,.047],[.046,.031],[.055,.007],[.050,-.015],[.010,-.014],[.006,-.035],[-.013,-.035],[-.015,-.014]];
+      const g=new T.BufferGeometry(), pos=[], ind=[], n=94, stride=profile.length;
+      for(let i=0;i<=n;i++){
+        const f=i/n, center=trimCurve.getPoint(f), tangent=trimCurve.getTangent(f), width=.55+.45*Math.sin(Math.PI*f)**.22;
+        for(let j=0;j<stride;j++){
+          const [across,depth]=profile[j], offset=across*width+Math.sign(across)*extra;
+          pos.push(center.x-tangent.y*offset,center.y+tangent.x*offset,center.z+depth+extra*.18);
+          if(i<n){const a=i*stride+j,b=i*stride+(j+1)%stride;ind.push(a,b,b+stride,a,b+stride,a+stride);}
+        }
+      }
+      g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setIndex(ind);g.computeVertexNormals();return g;
+    }
+    const recess=mesh(moldingGeometry(.015),gasket,moldBase);recess.position.z=-.012;
+    const trimGeometry=moldingGeometry();
+    const finished=mesh(trimGeometry,amber.clone(),partGroup);
+    const meltFront=mesh(new T.SphereGeometry(1,16,10),gold,partGroup);
+    const feedCurve=new T.CatmullRomCurve3([[0,0,.31],[-.12,-.26,.31],[-.54,-.36,.31],[-.99,-.36,.31],[-1.05,-.24,.31]].map(p=>vec(...p)));
+    mesh(new T.TubeGeometry(feedCurve,36,.019,8,false),dark,moldBase);
+    const runnerGeo=new T.TubeGeometry(feedCurve,36,.013,8,false);const runner=mesh(runnerGeo,gold,moldBase);runner.position.z=.014;
+    const circuitPoints=[[-1.25,.36,.305],[-.99,.36,.305],[-.48,.46,.305],[.45,.46,.305],[.80,.38,.305],[.86,.18,.305],[.77,-.29,.305],[.4,-.42,.305],[-.40,-.43,.305],[-.80,-.46,.305],[-1.25,-.46,.305]];
+    const circuit=new T.CatmullRomCurve3(circuitPoints.map(p=>vec(...p)),false,"centripetal");
+    const cooling=group(moldBase);
+    mesh(new T.TubeGeometry(circuit,96,.022,10,false),blue,cooling);
+    const water=new T.InstancedMesh(new T.SphereGeometry(.027,10,6),ice,16);cooling.add(water);
+    for(const y of [.36,-.46]){
+      cylinder(cooling,.066,.066,.14,-1.24,y,.305,brushed,"x",6);
+      cylinder(cooling,.043,.046,.10,-1.34,y,.305,blue);
+    }
+    const clampGroup=group(tool);
+    for(const x of [-1.14,1.14])for(const y of [-.58,.58])cylinder(clampGroup,.045,.045,1.30,x,y,.56,chrome,"z",20);
+    plate(clampGroup,2.55,1.33,.13,1.21,dark);
+    for(const x of [-1.1,1.10])for(const y of [-.53,.53])cylinder(clampGroup,.075,.075,.12,x,y,1.35,brushed,"z",6);
+
+    // A small, soft contact pool visually anchors the floating sectional assembly.
+    const shadowCanvas=document.createElement("canvas");shadowCanvas.width=shadowCanvas.height=128;
+    const sh=shadowCanvas.getContext("2d"), gr=sh.createRadialGradient(64,64,0,64,64,63);
+    gr.addColorStop(0,"rgba(25,30,39,.22)");gr.addColorStop(.48,"rgba(25,30,39,.13)");gr.addColorStop(1,"rgba(25,30,39,0)");sh.fillStyle=gr;sh.fillRect(0,0,128,128);
+    const shadow=mesh(new T.PlaneGeometry(8.9,3.8),new T.MeshBasicMaterial({map:new T.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false}),scene,0,-.99,0);
+    shadow.rotation.x=-Math.PI/2;
+
+    // Lens tracks follow the polymer instead of orbiting around an unrelated object.
+    const cameras=[
+      [0,[-.03,.54,0],[-3.2,2.4,7.2],8.40,4.30],
+      [.16,[-1.70,.86,0],[-2.0,1.60,7.65],4.55,3.62],
+      [.34,[-.61,.13,0],[-.95,1.50,7.80],4.70,2.95],
+      [.50,[.52,.04,0],[1.35,1.70,7.50],4.25,2.75],
+      [.66,[2.16,.02,0],[4.55,1.91,6.45],4.12,2.55],
+      [.83,[2.76,.02,0],[7.70,1.50,2.45],3.61,2.38],
+      [1,[3.17,.035,0],[7.35,2.50,3.70],3.96,2.74]
+    ];
+    const goal=new T.Vector3(), view=new T.Vector3();
+    let width=1,height=1;
+    const startOnCover=!location.hash||location.hash==="#intro";
+    function setCamera(p,t){
+      let i=0;while(i<cameras.length-2&&p>cameras[i+1][0])i++;
+      const a=cameras[i],b=cameras[i+1],f=smooth(a[0],b[0],p);
+      goal.set(...a[1]).lerp(vec(...b[1]),f);
+      const intro=startOnCover&&running?(1-smooth(.05,2.30,t))*(1-smooth(0,.09,p)):0;
+      goal.x-=.93*intro;goal.y+=.19*intro;
+      view.set(...a[2]).lerp(vec(...b[2]),f);
+      view.x+=.16*Math.sin(t*.20);view.y+=.09*Math.sin(t*.24);
+      camera.position.copy(goal).add(view);camera.lookAt(goal);
+      const aspect=width/height;
+      const size=Math.max(lerp(a[3],b[3],f)/aspect, lerp(a[4],b[4],f))*(1-.15*intro);
+      camera.left=-size*aspect/2;camera.right=size*aspect/2;
+      camera.top=size/2;camera.bottom=-size/2;camera.updateProjectionMatrix();
+    }
+    const liquidWarm=new T.Color(0xed790c), coolGray=new T.Color(0x343e44);
+    let screwAngle=0,lastTick=0;
+    return {
+      resize(w,h){width=w;height=h;renderer.setSize(w,h,false);},
+      draw(p,t){
+        // A running feed and screw remain visible even when the presenter pauses scrolling.
+        const injection=smooth(.49,.68,p)*(1-smooth(.87,1,p));
+        const tick=clamp(t-lastTick,0,.15);lastTick=t;
+        screwAngle-=tick*lerp(1.52,.12,injection);screw.rotation.x=screwAngle;
+        const stroke=fract(t*.23+.22);
+        screw.position.x=injection*(-.12+.31*smooth(.05,.58,stroke)*(1-smooth(.71,.98,stroke)));
+        for(let i=0;i<grainSeed.length;i++){
+          const [a,b,c,d]=grainSeed[i];
+          if(i<78){
+            const q=fract(t*(.60+c*.11)+a),spread=.18+.12*b;
+            dummy.position.set(-.33*(1-q)+spread*Math.cos(b*tau),2.81-1.68*q*q,.15*Math.sin(d*tau)+.025*Math.sin(t*1.5+a));
+            dummy.rotation.set(t*(.7+b)+b*9,t*a+d,c*6);
+          }else{
+            const q=fract(a-t*.105),rad=(.12+.52*Math.pow(q,.80))*Math.sqrt(b);
+            dummy.position.set(rad*Math.cos(c*tau+t*.18),.61+.77*q,rad*Math.sin(c*tau+t*.18));
+            dummy.rotation.set(b*7,c*3+q,d*tau);
+          }
+          dummy.scale.setScalar(.65+.42*d);dummy.updateMatrix();grains.setMatrixAt(i,dummy.matrix);
+        }
+        grains.instanceMatrix.needsUpdate=true;
+        for(let i=0;i<110;i++){
+          const f=fract(i/110+t*.10), theta=f*turns*tau+2.75+.25*Math.sin(i*12.3), r=.29+.025*Math.sin(i*7.8);
+          dummy.position.set(-1.76+3.2*f,r*Math.cos(theta),r*Math.sin(theta));
+          dummy.rotation.set(i,.35,0);const size=.022+.014*(1-f);
+          const granule=size*(1-smooth(.47,.90,f));
+          dummy.scale.set(granule*(1+2*f),granule,granule);dummy.updateMatrix();spiralDrops.setMatrixAt(i,dummy.matrix);
+        }
+        spiralDrops.instanceMatrix.needsUpdate=true;
+        const cycle=fract(t*.20+.52);
+        const afterFill=smooth(.85,.94,p);
+        const runnerFill=lerp(smooth(.58,.69,p)*smooth(0,.17,cycle),1,afterFill);
+        const cavityFill=lerp(smooth(.64,.74,p)*smooth(.12,.76,cycle),1,afterFill);
+        const flow=fract(t*.63+.25);
+        const flowRadius=lerp(.23,.038,smooth(0,.83,flow));
+        meltTracer.position.set(1.50+.99*flow,flowRadius*.44,flowRadius*.93);
+        meltTracer.scale.set(.072,flowRadius*.095,flowRadius*.090);
+        runnerGeo.setDrawRange(0,Math.floor(runnerGeo.index.count*runnerFill/3)*3);
+        trimGeometry.setDrawRange(0,Math.floor(trimGeometry.index.count*cavityFill/3)*3);
+        meltFront.visible=cavityFill>.004&&cavityFill<.996;
+        if(meltFront.visible){
+          meltFront.position.copy(trimCurve.getPoint(cavityFill));
+          meltFront.position.z+=.026;
+          meltFront.scale.set(.019,.047,.026);
+        }
+        runner.visible=p>.55;
+        finished.material.color.copy(liquidWarm).lerp(coolGray,smooth(.84,.99,p));
+        finished.material.emissiveIntensity=.28*(1-afterFill);
+        finished.material.metalness=lerp(.10,.31,afterFill);
+        const opening=smooth(.87,.99,p)*(.72+.07*Math.sin(t*.8));
+        frontHalf.position.z=.32+opening;
+        frontHalf.visible=p<.65||p>.87;
+        // As the cutaway camera approaches, only the near half becomes transparent.
+        const frontOpacity=1-smooth(.45,.65,p)*.87;
+        [face,frontBack].forEach((o,index)=>{
+          if(!o.userData.own){o.material=o.material.clone();o.userData.own=true;}
+          o.material.transparent=frontOpacity<.99;o.material.opacity=frontOpacity*(index===0?1:.7);o.material.depthWrite=frontOpacity>.98;
+        });
+        clampGroup.visible=p<.48;
+        partGroup.position.z=opening*.54;
+        cooling.visible=p>.80;
+        cooling.scale.setScalar(1);
+        for(let i=0;i<16;i++){
+          dummy.position.copy(circuit.getPoint(fract(i/16+t*.25)));dummy.scale.setScalar(1);dummy.updateMatrix();water.setMatrixAt(i,dummy.matrix);
+        }
+        water.instanceMatrix.needsUpdate=true;
+        setCamera(p,t);renderer.render(scene,camera);
+      }
+    };
   }
 
-  const bottom=trimPath(0),top=trimPath(1),origin=blend(bottom,top,.5);
-  const U=unit(sub(top,bottom)),V=unit(sub(xAxis,mul(U,dot(U,xAxis)))),W=unit(cross(V,U));
-  const length=Math.hypot(...sub(top,bottom));
-  const local=(a,b,c)=>add(origin,add(mul(U,a),add(mul(V,b),mul(W,c))));
-  function coord(t){const d=sub(trimPath(t),origin);return [dot(d,U),dot(d,V),dot(d,W)];}
-  // Thin reveal molding with a wide finishing cap and two return lips.
-  const section=[[-.036,-.010],[-.041,.001],[-.033,.019],[-.012,.029],[.020,.025],[.037,.014],[.038,.001],[.020,-.007],[.008,-.008],[.003,-.034],[-.006,-.036],[-.010,-.009]];
-  function contour(t,v,h){
-    const p=coord(t),taper=.79+.21*Math.sin(t*PI);
-    return local(p[0],p[1]+v*taper,p[2]+h);
-  }
-  for(let i=0;i<section.length;i++){
-    const j=(i+1)%section.length;
-    patch("part",i===3?lilac:purple,42,2,(u,v)=>contour(u,mix(section[i][0],section[j][0],v),mix(section[i][1],section[j][1],v)));
-  }
-  for(const end of [0,1])for(let i=0;i<section.length;i++){
-    const j=(i+1)%section.length;
-    patch("part",purple,1,1,(u,v)=>contour(end,mix(section[i][0],section[j][0],u)*v,mix(section[i][1],section[j][1],u)*v));
-  }
-  // Both tool inserts share a parting surface and the groove follows the part centerline.
-  for(const sign of [-1,1]){
-    const group=sign>0?"upper":"lower",half=length*.60,wide=.174,thick=.115;
-    const surf=(u,v)=>{
-      const a=mix(-half,half,u),t=clamp(.5+a/length), profile=coord(t);
-      const b=mix(-wide,wide,v);
-      const groove=Math.exp(-Math.pow((b-profile[1])/.045,2))*ease(0,.06,t)*ease(0,.06,1-t);
-      return local(a,b,profile[2]+sign*(.008+groove*.022));
+  function buildIllustration() {
+    // Maintain the material path on devices that cannot create a WebGL context.
+    const surface=document.createElement("canvas");
+    Object.assign(surface.style,{position:"absolute",inset:"0",width:"100%",height:"100%",pointerEvents:"none"});
+    surface.setAttribute("aria-hidden","true");canvas.after(surface);
+    const ctx=surface.getContext("2d");
+    let width=1,height=1;
+    const poly=(points,fill,stroke)=>{
+      ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+      if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
+      if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}
     };
-    patch(group,die,42,20,surf);
-    for(const edge of [0,1]){
-      patch(group,steel,36,2,(u,v)=>add(surf(u,edge),mul(W,sign*thick*v)));
-      patch(group,die,14,2,(u,v)=>add(surf(edge,u),mul(W,sign*thick*v)));
-    }
-    patch(group,silver,32,8,(u,v)=>add(surf(u,v),mul(W,sign*thick)));
-    patch(group,cavity,40,5,(u,v)=>{const p=coord(u);return local(p[0],p[1]+(v-.5)*.066,p[2]+sign*(.007+.020*Math.sin(PI*v)));});
-    for(const a of [-half+.056,half-.056])for(const b of [-wide+.042,wide-.042]){
-      const p=coord(clamp(.5+a/length));
-      const c=p[2]+sign*(.010+thick);
-      patch(group,dark,16,2,(u,v)=>local(a+.017*v*Math.cos(TAU*u),b+.017*v*Math.sin(TAU*u),c+sign*.001));
-    }
-  }
-  for(const a of [-.48,.48])for(const b of [-.116,.116]){
-    const p=coord(.5+a/length);
-    tube("lower",chrome,t=>local(a,b,p[2]-.012+.11*t),.012,3,12);
-  }
-  function pose(p,time) {
-    const out=ease(.10,.37,p), opening=ease(.32,.51,p), close=ease(.52,.65,p), release=ease(.76,.90,p);
-    const separation=opening*(.34*(1-close)+.018*close)+.40*release;
-    const extract=.065*ease(.12,.27,p)*(1-ease(.34,.44,p))+.07*release;
-    const carStrength=1-ease(.15,.34,p), toolStrength=opening*(1-ease(.9,1,p)*.83);
-    const installed=unit([-.56+.035*Math.sin(time*.35),.46+.018*Math.sin(time*.42),.75]);
-    const toolCam=unit(add(mul(U,.34),add(mul(V,.86),mul(W,.67))));
-    const dir=unit(blend(installed,toolCam,ease(.18,.58,p)));
-    const up=unit(blend(yAxis,W,ease(.17,.54,p)));
-    const right=unit(cross(up,dir)), vertical=unit(cross(dir,right));
-    const center=blend([0,.05,.22],origin,ease(.095,.43,p));
-    const poseFor = group => {
-      if(group==="floor")return {alpha:.48*carStrength,offset:zero};
-      if(group===car)return {alpha:carStrength,offset:mul(W,-.18*out)};
-      if(group==="part")return {alpha:1,offset:mul(W,extract+.029*(1-out))};
-      const s=group==="upper"?1:-1;
-      return {alpha:toolStrength*(s>0?1-.85*ease(.53,.65,p)*(1-ease(.76,.88,p)):1),offset:mul(W,s*separation)};
-    };
-    return {right,vertical,dir,center,scale:mix(.395,1.00,ease(.12,.46,p))*(1+.16*release),
-      poseFor,fill:mix(-.03,1.03,ease(.625,.77,p)),filling:ease(.57,.64,p)*(1-ease(.76,.81,p)),
-      scan:mix(-.1,1.1,ease(.855,1,p)),inspection:ease(.83,.89,p)};
-  }
-
-  const surfaces=[...batches.values()].flatMap(map=>[...map.values()]);
-  const vertex=`
-    attribute vec3 point, normal;
-    attribute float station;
-    uniform vec3 right,up,eye,center,offset;
-    uniform vec2 aspect;
-    uniform float scale;
-    varying vec3 face,pos,world;
-    varying float along;
-    void main(){
-      vec3 p=point+offset-center;
-      pos=vec3(dot(p,right),dot(p,up),dot(p,eye));
-      float persp=7.5/(7.5-pos.z);
-      gl_Position=vec4(pos.xy*aspect*scale*persp,-pos.z*.12,1.);
-      face=vec3(dot(normal,right),dot(normal,up),dot(normal,eye));
-      along=station;world=point;
-    }`;
-  const fragment=`
-    precision mediump float;
-    uniform vec3 tint;
-    uniform float alpha,shine,isPart,fill,filling,scan,inspection;
-    varying vec3 face,pos,world;
-    varying float along;
-    void main(){
-      if(shine<0.){
-        vec2 d=vec2(world.x/1.19,(world.z-.08)/2.68);
-        float fade=exp(-1.8*dot(d,d))*(1.-smoothstep(.72,1.30,length(d)*.85));
-        gl_FragColor=vec4(.31,.35,.45,fade*alpha*.43);
-        return;
-      }
-      vec3 n=normalize(face);
-      vec3 e=normalize(vec3(0.,0.,7.5)-pos);
-      if(dot(n,e)<0.)n=-n;
-      vec3 r=reflect(-e,n);
-      float ndl=dot(n,normalize(vec3(-.55,.80,.52)));
-      vec3 base=tint;
-      if(isPart>.5){
-        base=mix(base,vec3(.23,.24,.32),filling*smoothstep(fill-.015,fill+.02,along));
-        base+=vec3(.22,.12,.13)*filling*(1.-smoothstep(.005,.048,abs(along-fill)));
-      }
-      vec3 c=base*(.59+.35*(ndl*.5+.5)+.095*(n.y*.5+.5));
-      float studio=smoothstep(.05,.7,r.y)*smoothstep(-.4,.8,r.x+.40*r.y);
-      c=mix(c,vec3(.91,.95,1.),studio*shine*.37);
-      float stripeCoord=r.y-.27*r.x;
-      float stripe=smoothstep(.04,.12,stripeCoord)*(1.-smoothstep(.26,.42,stripeCoord));
-      c=mix(c,vec3(.93,.96,1.),stripe*shine*.33);
-      float rim=pow(1.-max(0.,dot(e,n)),3.);
-      c=mix(c,vec3(.85,.91,.97),rim*min(shine,1.)*.32);
-      if(shine>1.5){
-        float horizon=smoothstep(-.26,.05,r.y);
-        c=mix(vec3(.068,.105,.145),vec3(.40,.53,.62),horizon*.73+.14);
-        c=mix(c,vec3(.75,.87,.92),stripe*.53+rim*.17);
-        c+=.028*smoothstep(.4,.85,along);
-        if(shine>1.8){
-          // Reflections of the photographic softboxes travel over the bowed glass.
-          float x=world.x, y=world.y;
-          float diagonal=.57*x+.13*sin(3.1*x)-.08*y+.16*r.x;
-          float soft=smoothstep(-.53,-.34,diagonal)*(1.-smoothstep(-.25,-.05,diagonal));
-          float broad=smoothstep(-.22,.30,diagonal+.18*r.y);
-          c=mix(vec3(.13,.20,.27),vec3(.55,.68,.77),.19+.34*broad+.23*(1.-y));
-          c=mix(c,vec3(.87,.93,.98),.45*soft+.16*stripe);
-          c+=.06*(1.-smoothstep(.015,.05,abs(diagonal+.10)));
-          float mirror=pow(abs((x-.01)/.14),5.)+pow(abs((y-.895)/.033),5.);
-          c=mix(c,vec3(.15,.20,.25),.38*(1.-smoothstep(.7,1.4,mirror)));
+    return {
+      resize(w,h){width=w;height=h;const r=Math.min(1.6,devicePixelRatio||1);surface.width=w*r;surface.height=h*r;},
+      draw(p,t){
+        const px=surface.width/width;
+        ctx.setTransform(px,0,0,px,0,0);ctx.clearRect(0,0,width,height);
+        const scale=Math.min(width/700,height/360);ctx.translate(width/2,height/2);ctx.scale(scale,scale);
+        const zoom=1+Math.sin(p*Math.PI)*.38;ctx.scale(zoom,zoom);
+        ctx.translate(-300*smooth(.25,.95,p)+130*smooth(.64,1,p),0);
+        ctx.lineJoin="round";ctx.lineCap="round";ctx.lineWidth=2;
+        const metal=ctx.createLinearGradient(0,-90,0,90);
+        metal.addColorStop(0,"#f4f7fa");metal.addColorStop(.32,"#8b9ca8");metal.addColorStop(.53,"#edf1f2");metal.addColorStop(1,"#51606f");
+        poly([[-193,-7],[-235,-102],[-113,-102],[-159,-7]],metal,"#5c6771");
+        ctx.fillStyle="#465461";ctx.fillRect(-267,-1,345,53);
+        ctx.fillStyle="#deb27e";ctx.fillRect(-180,3,258,38);
+        ctx.strokeStyle="#e5ebf1";ctx.lineWidth=7;
+        ctx.beginPath();
+        for(let i=0;i<=260;i++){const y=22+14*Math.sin(i*.12-t*1.5);i?ctx.lineTo(i-180,y):ctx.moveTo(-180,y);}ctx.stroke();
+        for(let i=0;i<40;i++){
+          const f=fract(i*.618+t*.51);
+          ctx.fillStyle=i%3?"#f69331":"#ffd38a";ctx.beginPath();ctx.ellipse(-186+Math.sin(i*1.99)*25*(1-f),-172+157*f*f,3.7,2.8,i,0,tau);ctx.fill();
         }
-      }
-      if(isPart>.5)c=mix(c,vec3(.61,.99,1.),inspection*(1.-smoothstep(.006,.032,abs(along-scan))));
-      gl_FragColor=vec4(c,alpha);
-    }`;
-  let width=1,height=1,dpr=1;
-  function webGL(gl){
-    const program=gl.createProgram();
-    for(const [type,text] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
-      const sh=gl.createShader(type); gl.shaderSource(sh,text);gl.compileShader(sh);
-      if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
-      gl.attachShader(program,sh);
-    }
-    gl.linkProgram(program);
-    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
-    gl.useProgram(program);
-    const attr=Object.fromEntries(["point","normal","station"].map(k=>[k,gl.getAttribLocation(program,k)]));
-    const loc=Object.fromEntries(["right","up","eye","center","offset","aspect","scale","tint","alpha","shine","isPart","fill","filling","scan","inspection"].map(k=>[k,gl.getUniformLocation(program,k)]));
-    Object.values(attr).forEach(i=>gl.enableVertexAttribArray(i));
-    const makeBuffer=(type,array)=>{
-      const buf=gl.createBuffer();gl.bindBuffer(type,buf);gl.bufferData(type,array,gl.STATIC_DRAW);return buf;
-    };
-    const objects=surfaces.map(s=>({...s,vbo:makeBuffer(gl.ARRAY_BUFFER,new Float32Array(s.vertices)),ibo:makeBuffer(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(s.indices))}));
-    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);
-    gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-    const draw=(o,pose)=>{
-      const {alpha,offset}=pose.poseFor(o.group);
-      gl.uniform3fv(loc.offset,offset);gl.uniform1f(loc.alpha,alpha);
-      gl.uniform3fv(loc.tint,o.material.color);gl.uniform1f(loc.shine,o.material.shine);
-      gl.uniform1f(loc.isPart,Number(o.group==="part"));
-      gl.bindBuffer(gl.ARRAY_BUFFER,o.vbo);
-      gl.vertexAttribPointer(attr.point,3,gl.FLOAT,false,28,0);
-      gl.vertexAttribPointer(attr.normal,3,gl.FLOAT,false,28,12);
-      gl.vertexAttribPointer(attr.station,1,gl.FLOAT,false,28,24);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.ibo);gl.drawElements(gl.TRIANGLES,o.indices.length,gl.UNSIGNED_SHORT,0);
-    };
-    return frame=>{
-      gl.viewport(0,0,canvas.width,canvas.height);gl.depthMask(true);
-      gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-      gl.uniform2f(loc.aspect,Math.min(width,height)/width,Math.min(width,height)/height);
-      gl.uniform3fv(loc.right,frame.right);gl.uniform3fv(loc.up,frame.vertical);gl.uniform3fv(loc.eye,frame.dir);
-      gl.uniform3fv(loc.center,frame.center);gl.uniform1f(loc.scale,frame.scale);
-      for(const k of ["fill","filling","scan","inspection"])gl.uniform1f(loc[k],frame[k]);
-      const translucent=[];
-      const floor=objects.find(o=>o.group==="floor");
-      if(floor&&frame.poseFor("floor").alpha>.01)draw(floor,frame);
-      for(const o of objects){
-        if(o.group==="floor")continue;
-        const {alpha}=frame.poseFor(o.group);
-        if(alpha>.995)draw(o,frame);else if(alpha>.01)translucent.push(o);
-      }
-      // Write depth within each ghosted assembly; this keeps the clearances legible.
-      for(const o of translucent)draw(o,frame);
-    };
-  }
-  function software(targetCanvas){
-    const ctx=targetCanvas.getContext("2d");
-    return frame=>{
-      targetCanvas.width=canvas.width;targetCanvas.height=canvas.height;
-      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
-      const triangles=[],baseScale=.5*Math.min(width,height)*frame.scale;
-      for(const {vertices,indices,group,material} of surfaces){
-        const {alpha,offset}=frame.poseFor(group);if(alpha<.02 || group==="floor")continue;
-        const projected=[];
-        for(let i=0;i<vertices.length;i+=7){
-          const pos=sub(add(vertices.slice(i,i+3),offset),frame.center);
-          const z=dot(pos,frame.dir), zoom=7.5/(7.5-z)*baseScale;
-          const n=vertices.slice(i+3,i+6);let shade=dot(n,frame.vertical)*.20-dot(n,frame.right)*.10;
-          if(dot(n,frame.dir)<0)shade=-shade;
-          projected.push([width*.5+zoom*dot(pos,frame.right),height*.5-zoom*dot(pos,frame.vertical),z,.84+shade,vertices[i+6]]);
-        }
-        for(let i=0;i<indices.length;i+=3){
-          const a=projected[indices[i]],b=projected[indices[i+1]],c=projected[indices[i+2]];
-          if((a[0]-b[0])*(c[1]-b[1])-(a[1]-b[1])*(c[0]-b[0])===0)continue;
-          let rgb=material.color,lum=(a[3]+b[3]+c[3])/3;
-          if(group==="part"&&frame.filling>.6&&a[4]>frame.fill)rgb=cavity.color;
-          if(group==="part"&&frame.inspection>.4&&Math.abs(a[4]-frame.scan)<.027)rgb=led.color;
-          const color=rgb.map(n=>Math.max(0,Math.min(255,Math.round(n*lum*255))));
-          triangles.push([a,b,c,a[2]+b[2]+c[2],`rgba(${color.join(",")},${alpha.toFixed(2)})`]);
-        }
-      }
-      triangles.sort((a,b)=>a[3]-b[3]);
-      for(const [a,b,c,,color] of triangles){
-        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.closePath();
-        ctx.fillStyle=color;ctx.strokeStyle=color;ctx.lineWidth=.45;ctx.fill();ctx.stroke();
+        poly([[76,0],[122,13],[122,28],[76,50]],metal,"#566571");
+        ctx.fillStyle="#71828f";ctx.fillRect(125,-35,133,105);
+        ctx.fillStyle="#b2bec4";ctx.fillRect(132,-42,133,97);
+        const fill=clamp((p-.58)*3.6+.16*fract(t*.20));
+        ctx.strokeStyle="#303d47";ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(141,32);ctx.quadraticCurveTo(200,-6,252,-16);ctx.stroke();
+        if(fill){ctx.strokeStyle=p>.9?"#594239":"#ff941e";ctx.beginPath();ctx.moveTo(141,32);for(let i=1;i<=40*fill;i++){const f=i/40;ctx.lineTo(141+111*f,32-73*f+25*f*f);}ctx.stroke();}
+        if(p>.80){ctx.strokeStyle="#167f9e";ctx.lineWidth=4;ctx.setLineDash([5,8]);ctx.lineDashOffset=-t*19;ctx.strokeRect(140,-32,115,76);ctx.setLineDash([]);}
       }
     };
   }
-  let gl=canvas.getContext("webgl",{alpha:true,antialias:true,premultipliedAlpha:true});
-  let paint,fallback;
-  function setup(){
-    if(gl&&!gl.isContextLost()){
-      try{paint=webGL(gl);if(fallback)fallback.hidden=true;return;}catch(error){console.warn("3D view",error);}
-    }
-    if(gl&&!fallback){
-      fallback=document.createElement("canvas");fallback.setAttribute("aria-hidden","true");
-      Object.assign(fallback.style,{position:"absolute",inset:"0",width:"100%",height:"100%",pointerEvents:"none"});
-      canvas.after(fallback);
-    }
-    if(fallback)fallback.hidden=false;
-    paint=software(fallback||canvas);
-  }
+  let presentation;
+  try{presentation=renderer?buildStudio():buildIllustration();}
+  catch(error){console.warn("공정 단면 렌더링",error);presentation=buildIllustration();}
+  let target=0, position=0, seconds=0, clock=0, frame=0, lastPaint=-100, visible=true;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-  let running=!reduced.matches,visible=true,time=0,progress=0,target=0,raf=0,last=0,painted=0;
-  function queue(){if(!raf&&visible&&!document.hidden)raf=requestAnimationFrame(render);}
-  function render(now){
-    raf=0;const elapsed=Math.min(.1,(now-(last||now))/1000);last=now;
-    if(running)time+=elapsed;
-    progress=running?mix(progress,target,1-Math.exp(-elapsed*12)):target;
-    if(!running||now-painted>(gl&&!gl.isContextLost()?28:115)){paint(pose(progress,time));painted=now;}
-    if(running)queue();
+  let running=!reduced.matches;
+  function request(){if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(draw);}
+  function draw(now){
+    frame=0;const delta=Math.min(.08,Math.max(0,(now-(clock||now))/1000));clock=now;
+    if(running){seconds+=delta;position=lerp(position,target,1-Math.exp(-delta*9));}
+    else position=target;
+    if(!running||now-lastPaint>=26){presentation.draw(position,seconds);lastPaint=now;}
+    if(running)request();
   }
   function resize(){
-    const box=canvas.getBoundingClientRect();width=Math.max(1,box.width);height=Math.max(1,box.height);
-    dpr=Math.min(1.65,devicePixelRatio||1);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);painted=0;queue();
+    const r=canvas.getBoundingClientRect();presentation.resize(Math.max(1,r.width),Math.max(1,r.height));request();
   }
-  window.addEventListener("scene-progress",e=>{if(Number.isFinite(e.detail))target=clamp(e.detail);queue();});
-  window.addEventListener("scene-motion",e=>{running=!!e.detail;queue();});
-  reduced.addEventListener("change",e=>{running=!e.matches;queue();});
-  canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();setup();queue();});
-  canvas.addEventListener("webglcontextrestored",()=>{setup();queue();});
-  document.addEventListener("visibilitychange",()=>{last=0;queue();});
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;last=0;queue();}).observe(canvas);
-  new ResizeObserver(resize).observe(canvas);setup();resize();
+  new ResizeObserver(resize).observe(canvas);
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;clock=0;request();}).observe(canvas);
+  window.addEventListener("scene-progress",e=>{if(Number.isFinite(e.detail)){target=clamp(e.detail);request();}});
+  window.addEventListener("scene-motion",e=>{running=!!e.detail;clock=0;request();});
+  reduced.addEventListener("change",e=>{running=!e.matches;clock=0;request();});
+  document.addEventListener("visibilitychange",()=>{clock=0;request();});
+  resize();
 })();
