@@ -3,27 +3,29 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbfbfc"><meta name="description" content="RG3 사출성형 공정 데이터로 외관 불량을 예측하는 90가지 분류 실험.">
-<title>공정신호 — 사출 불량 예측 연구</title>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="evaluation.css">
+<title>데이터기반제조 3조 — 앞유리 몰딩의 사출 불량 예측</title>
+<link rel="stylesheet" href="style.css?v=molding"><link rel="stylesheet" href="evaluation.css">
 </head>
 <body>
 <a href="#overview" class="skip">본문으로 이동</a>
 <header class="mast"><div class="head-inner">
-<a class="brand" href="#intro" aria-label="공정신호 처음으로"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>공정신호<span class="brand-en" lang="en">Signal Study</span></a>
-<nav aria-label="주요 장"><a href="#overview">데이터</a><a href="#missing">실험 설계</a><a href="#performance">성능 평가</a></nav>
-<button id="menu-open" class="menu-open" aria-controls="contents" aria-expanded="false">목차 <span aria-hidden="true" class="hamb"></span></button>
+<a class="brand" href="#intro"><img class="school-logo" src="school-logo.png" alt="서울과학기술대학교"><span>데이터기반제조</span><small>3조</small></a>
 </div><div class="scroll-line"></div></header>
-<dialog id="contents" aria-labelledby="menu-title"><div class="dialog-top"><h2 id="menu-title">발표 목차</h2><button id="menu-close" aria-label="목차 닫기">닫기</button></div><div id="menu-links"></div></dialog>
+<nav class="section-nav" aria-label="발표 목차"><div class="rail-inner">
+<div id="section-links"></div>
+<div class="reserve-links" aria-label="예비 페이지"><span>부록</span><a href="#extra-1" aria-label="예비 페이지 1">1</a><a href="#extra-2" aria-label="예비 페이지 2">2</a><a href="#extra-3" aria-label="예비 페이지 3">3</a></div>
+<div id="page-turn" hidden><a id="prev-page" href="#intro"><span aria-hidden="true">←</span> 이전</a><a id="next-page" href="#signals">다음 <span aria-hidden="true">→</span></a></div>
+</div></nav>
 <main>
 <div id="story">
-<div class="stage" aria-hidden="true"><div class="stage-art"><canvas id="sculpture"></canvas></div></div>
+<div class="stage"><figure class="stage-art"><canvas id="sculpture" aria-hidden="true"></canvas><figcaption id="scene-caption">앞유리와 우측 몰딩 · 구조 모식도</figcaption></figure></div>
 <section class="hero shell" id="intro" data-title="표지">
 <div class="hero-top"><div class="hero-copy">
 <p class="kicker"><span class="signal-dot"></span> 데이터기반제조 <span class="slash">/</span> 사출성형</p>
 <h1>공정 신호로<br>불량을 읽다<span class="violet">.</span></h1>
-<p class="hero-desc">사출이 끝난 순간의 센서 기록으로<br>제품의 외관 불량을 예측할 수 있을까?</p>
+<p class="hero-desc">사출이 끝난 순간의 센서 기록으로<br>자동차 앞유리 몰딩의 외관 불량을 예측할 수 있을까?</p>
 <a class="primary" href="#overview">발표 시작 <span class="down" aria-hidden="true"></span></a>
-</div><div class="hero-figure-label"><span>Fig. 01</span> 공정 신호의 3D 형상화</div></div>
+</div></div>
 <div class="hero-stats">
 <div><span class="num">728</span><span>분석 대상 제품</span></div>
 <div><span class="num">29</span><span>공정 변수</span></div>
@@ -34,7 +36,7 @@
 <section class="chapter shell" id="overview" data-title="데이터와 이상치"><div class="copy">
 <p class="kicker">01 <i></i> 데이터와 이상치</p>
 <h2>한 제품에 한 행.<br>센서 기록 <em>728건.</em></h2>
-<p class="lead">RG3 우측 몰딩의 사출 시간·압력·온도 등을 입력으로, 외관검사의 양품·불량 판정을 정답으로 사용했다.</p>
+<p class="lead">대상 부품은 제네시스 G80(RG3)의 앞유리와 우측 기둥 사이를 따라가는 몰딩이다. 사출 시간·압력·온도 등으로 외관검사의 양품·불량 판정을 예측했다.</p>
 <div class="data-ledger"><div><span>원본 기록</span><strong>728</strong></div><div><span>이상치 제외</span><strong>−38</strong></div><div><span>분석 대상</span><strong>690</strong></div></div>
 <p class="fine">변수별 1.5 × IQR 범위 밖의 값이 4개 이상인 행을 제외했다. 남은 제품은 양품 566개, 불량 124개다.</p>
 </div></section>
@@ -95,6 +97,6 @@
 <section class="appendix shell" id="extra-2" data-title="예비 페이지 2"><p class="kicker">부록 <i></i> 02 / 03</p><h2>예비 페이지 2</h2></section>
 <section class="appendix shell" id="extra-3" data-title="예비 페이지 3"><p class="kicker">부록 <i></i> 03 / 03</p><h2>예비 페이지 3</h2></section>
 </div></main>
-<footer class="shell"><span>공정신호 · 데이터기반제조</span><a href="#intro">처음으로 ↑</a></footer>
-<script src="results.js"></script><script src="sculpture.js"></script><script src="evaluation.js"></script><script src="app.js"></script>
+<footer class="shell"><span>데이터기반제조 3조</span><a href="#intro">처음으로 ↑</a></footer>
+<script src="results.js"></script><script src="sculpture.js?v=molding"></script><script src="evaluation.js"></script><script src="app.js?v=molding"></script>
 </body></html>

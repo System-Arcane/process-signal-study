@@ -3,11 +3,11 @@
   const byId = id => document.getElementById(id);
   const meta = window.STUDY.meta;
   const sections = [...document.querySelectorAll("section[data-title]")];
-  const contents = byId("contents");
   const appendices = byId("appendices");
   const more = byId("appendix-open");
   const prefersReduced = matchMedia("(prefers-reduced-motion: reduce)");
   let motion = !prefersReduced.matches;
+  let destination = null;
 
   function choices(host, options, first, update) {
     const buttons = options.map(([key, label]) => {
@@ -105,6 +105,7 @@
     const open = appendices.hidden;
     showExtras(open);
     if (open) location.hash = "extra-1";
+    else location.hash = "conclusion";
   });
   function unhideLinkedPage() {
     if (/^#extra-[123]$/.test(location.hash)) {
@@ -112,26 +113,41 @@
       byId(location.hash.slice(1)).scrollIntoView();
     }
   }
-  sections.forEach(section => {
+  const shortTitles = {
+    overview: "데이터", signals: "센서 분포", missing: "결측치", sampling: "추출 방식",
+    smote: "SMOTE", models: "분류 모델", performance: "성능 평가", conclusion: "결론"
+  };
+  sections.filter(section => !appendices.contains(section)).forEach(section => {
     const link = document.createElement("a");
-    link.href = "#" + section.id;
-    link.textContent = section.dataset.title;
-    link.addEventListener("click", () => {
-      if (appendices.contains(section)) showExtras(true);
-      contents.close();
-    });
-    byId("menu-links").append(link);
+    link.setAttribute("href", "#" + section.id);
+    link.textContent = shortTitles[section.id] || section.dataset.title;
+    link.setAttribute("aria-label", section.dataset.title);
+    byId("section-links").append(link);
   });
-  byId("menu-open").addEventListener("click", () => {
-    contents.showModal();
-    byId("menu-open").setAttribute("aria-expanded", "true");
+  const tocLinks = [...document.querySelectorAll("#section-links a, .reserve-links a")];
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[href^='#']");
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const target = byId(link.hash.slice(1));
+    if (!sections.includes(target)) return;
+    event.preventDefault();
+    if (appendices.contains(target)) showExtras(true);
+    destination = target;
+    updateNavigation(target);
+    if (location.hash !== "#" + target.id) history.pushState(null, "", "#" + target.id);
+    target.scrollIntoView();
   });
-  byId("menu-close").addEventListener("click", () => contents.close());
-  contents.addEventListener("close", () => byId("menu-open").setAttribute("aria-expanded", "false"));
-  contents.addEventListener("click", e => {
-    if (e.target !== contents) return;
-    const rect = contents.getBoundingClientRect();
-    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) contents.close();
+  for (const event of ["wheel", "touchmove"]) {
+    window.addEventListener(event, () => { destination = null; }, {passive:true});
+  }
+  window.addEventListener("pointerdown", event => {
+    if (event.target === document.documentElement) destination = null;
+  });
+  window.addEventListener("popstate", () => {
+    const target = byId(location.hash.slice(1));
+    destination = sections.includes(target) ? target : sections[0];
+    if (appendices.contains(destination)) showExtras(true);
+    updateNavigation(destination);
   });
   function setMotion(enabled) {
     motion = enabled;
@@ -143,24 +159,57 @@
   byId("motion").addEventListener("click", () => setMotion(!motion));
   prefersReduced.addEventListener("change", event => setMotion(!event.matches));
   setMotion(motion);
-  function visibleSections() { return sections.filter(section => !section.closest("[hidden]")); }
-  function currentSection(list) {
+  function currentSection() {
     const threshold = Math.min(180, innerHeight * .28);
-    return list.reduce((last, section, index) => section.getBoundingClientRect().top <= threshold ? index : last, 0);
+    const visible = sections.filter(section => !section.closest("[hidden]"));
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) return visible.at(-1);
+    return visible.reduce((last, section) => section.getBoundingClientRect().top <= threshold ? section : last, visible[0]);
+  }
+  function updateNavigation(active) {
+    const index = sections.indexOf(active);
+    tocLinks.forEach(link => {
+      if (link.hash === "#" + active.id) link.setAttribute("aria-current","location");
+      else link.removeAttribute("aria-current");
+    });
+    byId("page-turn").hidden = index === 0;
+    const prev = sections[Math.max(0, index - 1)];
+    const next = sections[index + 1];
+    byId("prev-page").href = "#" + prev.id;
+    byId("prev-page").setAttribute("aria-label", "이전 장 · " + prev.dataset.title);
+    byId("next-page").hidden = !next;
+    if (next) {
+      byId("next-page").href = "#" + next.id;
+      byId("next-page").setAttribute("aria-label", "다음 장 · " + next.dataset.title);
+    }
   }
   window.addEventListener("keydown", event => {
-    if (contents.open || event.altKey || event.ctrlKey || event.metaKey ||
+    if (event.altKey || event.ctrlKey || event.metaKey ||
         event.target.closest("input, select, button, textarea, [contenteditable=true]")) return;
-    if (!["ArrowRight","ArrowLeft"].includes(event.key)) return;
+    if (!["ArrowRight","ArrowLeft"].includes(event.key)) {
+      if (["PageDown","PageUp","Home","End","ArrowDown","ArrowUp"," "].includes(event.key)) destination = null;
+      return;
+    }
     event.preventDefault();
-    const list = visibleSections();
-    const index = currentSection(list) + (event.key === "ArrowRight" ? 1 : -1);
-    if (list[index]) location.hash = list[index].id;
+    const index = sections.indexOf(destination || currentSection()) + (event.key === "ArrowRight" ? 1 : -1);
+    if (sections[index]) {
+      destination = sections[index];
+      if (appendices.contains(destination)) showExtras(true);
+      updateNavigation(destination);
+      if (location.hash !== "#" + destination.id) history.pushState(null, "", "#" + destination.id);
+      destination.scrollIntoView();
+    }
   });
   window.addEventListener("hashchange", unhideLinkedPage);
   if (location.hash) unhideLinkedPage();
   let pending = false;
   const story = byId("story");
+  const sceneStages = [
+    [0, "보라색 · RG3 앞유리 우측 몰딩의 장착 위치 (개념도)"],
+    [.15, "앞유리 가장자리에서 분리한 우측 몰딩"],
+    [.37, "금형과 몰딩 캐비티의 위치"],
+    [.56, "닫힌 금형 안으로 수지 충전"],
+    [.78, "금형 개방 · 몰딩 이형 및 검사"]
+  ];
   function updateScroll() {
     pending = false;
     const y = window.scrollY;
@@ -168,16 +217,12 @@
     document.documentElement.style.setProperty("--progress", full > 0 ? y / full : 0);
     const fraction = Math.min(1, Math.max(0, y / Math.max(1, story.offsetHeight - innerHeight)));
     window.dispatchEvent(new CustomEvent("scene-progress", {detail:fraction}));
-    const visible = visibleSections();
-    const active = visible[currentSection(visible)].id;
-    let topLink = "";
-    if (["overview", "signals"].includes(active)) topLink = "#overview";
-    if (["missing", "sampling", "smote", "models"].includes(active)) topLink = "#missing";
-    if (["performance", "conclusion"].includes(active)) topLink = "#performance";
-    document.querySelectorAll(".mast nav a").forEach(link => {
-      if (link.hash === topLink) link.setAttribute("aria-current","location");
-      else link.removeAttribute("aria-current");
-    });
+    const caption = sceneStages.filter(([start]) => fraction >= start).at(-1)[1];
+    if (byId("scene-caption").textContent !== caption) byId("scene-caption").textContent = caption;
+    const visible = currentSection();
+    story.toggleAttribute("data-past-cover", visible.id !== "intro");
+    if (visible === destination) destination = null;
+    updateNavigation(destination || visible);
   }
   function scheduleScroll() {
     if (!pending) { pending = true; requestAnimationFrame(updateScroll); }
