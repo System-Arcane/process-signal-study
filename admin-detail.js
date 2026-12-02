@@ -29,6 +29,17 @@
       <p class="ad-note">양성 기준은 불량입니다. 각 칸은 테스트 제품 수를 나타냅니다.</p>`;
   }
 
+  const axes = `${grid}
+    <text class="ad-axis" transform="translate(13,94) rotate(-90)" text-anchor="middle">불량 검출률 (%)</text>
+    <text class="ad-axis" x="215" y="210" text-anchor="middle">양품 오검출률 (%)</text>
+    <path class="ad-baseline" d="M ${plot.left} ${plot.bottom} L ${plot.right} ${plot.top}"/>`;
+
+  function curvePath(coordinates) {
+    return coordinates.map(([fpr, tpr], index) =>
+      `${index === 0 ? "M" : "L"} ${x(fpr).toFixed(3)} ${y(tpr).toFixed(3)}`
+    ).join(" ");
+  }
+
   function renderRoc(node, row) {
     const auc = Number.isFinite(row.auc) ? row.auc.toFixed(4) : "—";
     node.innerHTML = `<div class="ad-chart-head"><h3 class="ad-heading">ROC 곡선</h3>
@@ -37,21 +48,62 @@
       node.insertAdjacentHTML("beforeend", '<p class="ad-note">이 실험의 ROC 좌표가 없습니다.</p>');
       return;
     }
-    const curve = row.roc.map(([fpr, tpr], index) =>
-      `${index === 0 ? "M" : "L"} ${x(fpr).toFixed(3)} ${y(tpr).toFixed(3)}`
-    ).join(" ");
     node.insertAdjacentHTML("beforeend", `
       <svg class="ad-roc" viewBox="0 0 400 216" role="img" aria-labelledby="ad-roc-title ad-roc-desc">
         <title id="ad-roc-title">선택한 실험의 ROC 곡선</title>
         <desc id="ad-roc-desc">판정 문턱에 따른 양품 오검출률과 불량 검출률. 곡선 아래 면적은 ${auc}입니다.</desc>
-        ${grid}
-        <text class="ad-axis" transform="translate(13,94) rotate(-90)" text-anchor="middle">불량 검출률 (%)</text>
-        <text class="ad-axis" x="215" y="210" text-anchor="middle">양품 오검출률 (%)</text>
-        <path class="ad-baseline" d="M ${plot.left} ${plot.bottom} L ${plot.right} ${plot.top}"/>
-        <path class="ad-curve" d="${curve}"/>
+        ${axes}
+        <path class="ad-curve" d="${curvePath(row.roc)}"/>
       </svg>
       <div class="ad-key"><span>선택한 모델</span><span>무작위 기준</span></div>`);
   }
+
+  const comparisonModels = [
+    { key: "결정나무", label: "결정나무", style: "ad-tree" },
+    { key: "랜덤포레스트", label: "랜덤포레스트", style: "ad-forest" },
+    { key: "KNN", label: "KNN (k=3)", style: "ad-knn" },
+  ];
+
+  function legendLine(style) {
+    return `<svg aria-hidden="true" viewBox="0 0 32 10"><path class="${style}" d="M 1 5 H 31"/></svg>`;
+  }
+
+  window.renderAdminComparison = function renderAdminComparison(rows) {
+    const node = document.getElementById("compare-roc");
+    const curves = [];
+    const legends = [];
+    for (const { key, label, style } of comparisonModels) {
+      const row = rows.find(item => item.model === key);
+      if (!row) continue;
+      const available = row.roc?.length >= 2;
+      if (available) curves.push(`<path class="ad-curve ${style}" d="${curvePath(row.roc)}"/>`);
+      const auc = Number.isFinite(row.auc) ? row.auc.toFixed(4) : "—";
+      legends.push(`<li>${legendLine(style)}<span>${label}${available ? "" : " (곡선 미제공)"}</span><strong>${auc}</strong></li>`);
+    }
+    if (!legends.length) {
+      node.replaceChildren();
+      return;
+    }
+    node.innerHTML = `<div class="ad-comparison">
+      <h3 class="ad-heading">모델별 ROC 곡선</h3>
+      <p class="ad-compare-conditions"></p>
+      <div class="ad-comparison-grid">
+        <svg class="ad-roc" viewBox="0 0 400 216" role="img" aria-labelledby="ad-compare-title ad-compare-desc">
+          <title id="ad-compare-title">같은 조건에서 평가한 모델의 ROC 곡선</title>
+          <desc id="ad-compare-desc">판정 문턱을 바꿔가며 구한 양품 오검출률과 불량 검출률입니다. 각 모델의 AUC는 범례에 표시됩니다.</desc>
+          ${axes}
+          ${curves.join("")}
+        </svg>
+        <div class="ad-comparison-legend">
+          <div class="ad-legend-head"><span>모델</span><span>AUC</span></div>
+          <ul aria-label="모델별 AUC">${legends.join("")}
+            <li>${legendLine("ad-baseline")}<span>무작위 기준</span><strong>0.5000</strong></li></ul>
+        </div>
+      </div></div>`;
+    const { limit, impute, sampling, smote } = rows[0];
+    node.querySelector(".ad-compare-conditions").textContent =
+      `이상치 ${limit}개 이상 제거 · ${impute} 대체 · ${sampling} 추출 · SMOTE ${smote}`;
+  };
 
   window.renderAdminDetail = function renderAdminDetail(row) {
     document.getElementById("detail-title").textContent = row.model === "KNN" ? "KNN (k=3)" : row.model;

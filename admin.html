@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>모델 성능 비교 · 데이터기반제조 3조</title>
-  <link rel="stylesheet" href="admin.css">
-  <link rel="stylesheet" href="admin-detail.css">
-  <script defer src="admin-detail.js"></script>
-  <script defer src="admin.js"></script>
+  <link rel="stylesheet" href="admin.css?v=sort">
+  <link rel="stylesheet" href="admin-detail.css?v=compare">
+  <script defer src="admin-detail.js?v=compare"></script>
+  <script defer src="admin.js?v=sort"></script>
 </head>
 <body>
   <a class="skip" href="#main">본문으로 이동</a>
@@ -37,16 +37,17 @@
     </section>
     <section class="comparison" aria-labelledby="compare-title">
       <div class="section-line"><h2 id="compare-title">비교 결과 <small id="count" role="status"></small></h2>
-        <label class="sort">내림차순 정렬 <select id="sort"></select></label></div>
+        <p class="sort-help">열 제목을 누르면 정렬 방향이 바뀝니다.</p></div>
       <p id="status" role="status">실험 결과를 불러오는 중입니다.</p>
       <p id="class-note" class="notice" hidden>클래스 대체는 테스트 제품의 실제 양불을 참조합니다. 해당 점수는 정답을 모르는 현장 예측보다 높을 수 있습니다.</p>
       <p id="split-note" class="note" hidden>이상치 기준이나 추출 방식이 다르면 평가에 쓰인 제품도 달라질 수 있습니다.</p>
       <div class="table-wrap" tabindex="0" aria-label="모델별 성능 비교표"><table>
-        <thead><tr><th scope="col">모델 / 실험 조건</th><th scope="col">정확도</th><th scope="col">정밀도</th><th scope="col">재현율</th><th scope="col">F1</th><th scope="col">AUC</th></tr></thead>
+        <thead><tr id="column-heads"></tr></thead>
         <tbody id="rows"></tbody>
       </table></div>
       <nav id="pages" aria-label="결과 페이지" hidden><button id="prev">이전</button><span id="page"></span><button id="next">다음</button></nav>
     </section>
+    <section id="compare-roc" aria-label="모델별 ROC 곡선 비교"></section>
     <section id="detail" aria-labelledby="detail-title" hidden>
       <p class="dataset">선택한 실험</p><h2 id="detail-title"></h2><div id="detail-conditions"></div>
       <div class="detail-grid"><div id="detail-matrix"></div><div id="detail-roc"></div></div>

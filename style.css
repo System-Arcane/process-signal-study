@@ -93,20 +93,6 @@ h2 { font-size: clamp(46px,5.1vw,86px); line-height: 1.09; letter-spacing: -.08e
 h2 em,.violet { font-style: normal; color: var(--accent); }
 .hero-desc,.lead { font-size: clamp(17px,1.42vw,24px); line-height: 1.58; letter-spacing: -.032em; color: var(--muted); }
 .hero-desc { max-width: 26em; margin-bottom: 26px; }
-.primary {
-  display: inline-flex; align-items: center; gap: 18px; padding: 7px 8px 7px 18px;
-  color: white; border-radius: 30px; background: var(--ink); font-size: 14px; font-weight: 630;
-  transition: background-color .25s var(--ease), transform .25s var(--ease);
-}
-.primary:hover { background: #35444b; transform: translateY(-2px); }
-.hero-actions { display: flex; gap: 13px; align-items: center; flex-wrap: wrap; }
-#cycle-preview {
-  border: 0; border-bottom: 1px solid #adb7b2; padding: 5px 0;
-  color: var(--muted); background: transparent; font-size: 13px; font-weight: 570;
-}
-#cycle-preview:hover, #cycle-preview[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
-.down { display: grid; place-items: center; height: 23px; width: 23px; border-radius: 50%; color: var(--ink); background: #f6bc90; }
-.down::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-1px) rotate(45deg); }
 .hero-stats {
   position: relative; display: flex; align-items: center; gap: clamp(20px,3.5vw,65px);
   min-height: 92px; border-top: 1px solid #b5bfbd; padding: clamp(16px,2.6vh,30px) 0; background: var(--surface);
@@ -216,7 +202,6 @@ footer { display: flex; justify-content: space-between; align-items: center; bor
   html:not([data-motion="off"]) .hero-copy > * { animation: arrive .76s var(--ease) both; }
   html:not([data-motion="off"]) .hero-copy h1 { animation-delay: 60ms; }
   html:not([data-motion="off"]) .hero-desc { animation-delay: 120ms; }
-  html:not([data-motion="off"]) .hero-copy .primary { animation-delay: 180ms; }
   html:not([data-motion="off"]) .signal-dot { animation: step-flash 2.6s ease-out infinite; }
   html:not([data-motion="off"]) .hist i { animation: grow-bar .44s var(--ease) both; }
   html:not([data-motion="off"]) .hist > div:nth-child(even) i { animation-delay: 32ms; }
@@ -274,8 +259,6 @@ html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="of
   .hero-desc { font-size: 14px; margin-bottom: 14px; }
   .lead,.method-desc { font-size: 16px; }
   .fine { font-size: 13px; }
-  .primary { padding: 5px 6px 5px 13px; gap: 12px; font-size: 12px; }
-  .down { width: 19px; height: 19px; }
   .stage-art { left: 0; right: 0; top: max(261px,36%); height: calc(88% - max(261px,36%)); min-height: 235px; }
   #scene-caption { width: calc(100% - var(--gutter) * 2); margin: 0 var(--gutter); gap: 0 7px; padding-top: 5px; }
   .scene-step { grid-column: 1 / -1; grid-row: auto; margin-bottom: 2px; }

@@ -9,6 +9,11 @@ const dimensions = {
   model: ["결정나무", "랜덤포레스트", "KNN"]
 };
 const metricNames = {accuracy:"정확도", precision:"정밀도", recall:"재현율", f1:"F1", auc:"AUC"};
+const conditionNames = {model:"모델", limit:"이상치 기준", impute:"결측치 대체", sampling:"추출 방식", smote:"SMOTE"};
+const columns = {...conditionNames, ...metricNames};
+const collator = new Intl.Collator("ko", {numeric:true});
+let sortKey = "f1";
+let ascending = false;
 const defaults = {limit:"4", impute:"평균", sampling:"층화", smote:"미적용", model:""};
 const pageSize = 12;
 let experiments = [];
@@ -30,9 +35,21 @@ function configure() {
     select.value = defaults[key];
     select.addEventListener("change", filter);
   }
-  for (const [field, name] of Object.entries(metricNames)) byId("sort").add(new Option(name, field));
-  byId("sort").value = "f1";
-  byId("sort").addEventListener("change", filter);
+  for (const [key, label] of Object.entries(columns)) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.dataset.key = key;
+    button.addEventListener("click", () => {
+      ascending = key === sortKey ? !ascending : !(key in metricNames);
+      sortKey = key;
+      filter();
+    });
+    th.append(button);
+    byId("column-heads").append(th);
+  }
   byId("show-all").addEventListener("click", () => {
     for (const key of Object.keys(dimensions)) byId(key).value = "";
     filter();
@@ -42,10 +59,18 @@ function configure() {
 }
 
 function filter() {
-  const metric = byId("sort").value;
+  for (const button of byId("column-heads").querySelectorAll("button")) {
+    const th = button.parentElement;
+    if (button.dataset.key === sortKey) th.setAttribute("aria-sort", ascending ? "ascending" : "descending");
+    else th.removeAttribute("aria-sort");
+  }
   matches = experiments.filter(row => Object.keys(dimensions).every(key =>
     !byId(key).value || String(row[key]) === byId(key).value
-  )).sort((a,b) => b[metric] - a[metric]);
+  )).sort((a,b) => {
+    const left = a[sortKey], right = b[sortKey];
+    const order = typeof left === "number" ? left - right : collator.compare(left, right);
+    return ascending ? order : -order;
+  });
   byId("count").textContent = matches.length + " / " + experiments.length + "건";
   byId("class-note").hidden = !matches.some(row => row.impute === "클래스");
   byId("split-note").hidden = Boolean(byId("limit").value && byId("sampling").value);
@@ -58,7 +83,6 @@ function showPage(index) {
   const visible = matches.slice(start, start + pageSize);
   const tbody = byId("rows");
   tbody.replaceChildren();
-  const sort = byId("sort").value;
   for (const item of visible) {
     const row = tbody.insertRow();
     const cell = row.insertCell();
@@ -75,14 +99,14 @@ function showPage(index) {
       byId("detail-title").focus({preventScroll:true});
       byId("detail").scrollIntoView({block:"start"});
     });
-    const subtitle = document.createElement("span");
-    subtitle.className = "conditions";
-    subtitle.textContent = condition;
-    cell.append(button, subtitle);
+    cell.append(button);
+    for (const key of ["limit", "impute", "sampling", "smote"]) {
+      row.insertCell().textContent = optionLabel(key, item[key]);
+    }
     for (const metric of Object.keys(metricNames)) {
       const td = row.insertCell();
       td.textContent = item[metric].toFixed(4);
-      if (metric === sort) td.className = "metric-active";
+      if (metric === sortKey) td.className = "metric-active";
     }
   }
   const pages = Math.ceil(matches.length / pageSize);
@@ -102,6 +126,9 @@ function select(item, row) {
   selected = row;
   row.classList.add("selected");
   row.querySelector("button").setAttribute("aria-pressed","true");
+  const peers = matches.filter(other => other.limit === item.limit && other.impute === item.impute
+    && other.sampling === item.sampling && other.smote === item.smote);
+  window.renderAdminComparison(peers);
   window.renderAdminDetail(item);
 }
 

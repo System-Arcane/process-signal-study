@@ -194,11 +194,13 @@
       if (link.hash === "#" + active.id && !(link.classList.contains("toc-major") && link.nextElementSibling)) link.setAttribute("aria-current","location");
       else link.removeAttribute("aria-current");
     });
-    byId("page-turn").hidden = index === 0;
-    const prev = sections[Math.max(0, index - 1)];
+    const prev = sections[index - 1];
     const next = sections[index + 1];
-    byId("prev-page").href = "#" + prev.id;
-    byId("prev-page").setAttribute("aria-label", "이전 장 · " + prev.dataset.title);
+    byId("prev-page").hidden = !prev;
+    if (prev) {
+      byId("prev-page").href = "#" + prev.id;
+      byId("prev-page").setAttribute("aria-label", "이전 장 · " + prev.dataset.title);
+    }
     byId("next-page").hidden = !next;
     if (next) {
       byId("next-page").href = "#" + next.id;
