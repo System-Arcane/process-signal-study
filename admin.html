@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>모델 성능 비교 · 데이터기반제조 3조</title>
-  <link rel="stylesheet" href="admin.css?v=all-rows">
+  <link rel="stylesheet" href="admin.css?v=rerun">
   <link rel="stylesheet" href="admin-detail.css?v=compare">
   <script defer src="admin-detail.js?v=compare"></script>
-  <script defer src="admin.js?v=all-rows"></script>
+  <script defer src="admin-rerun.js?v=1"></script>
+  <script defer src="admin.js?v=rerun"></script>
 </head>
 <body>
   <a class="skip" href="#main">본문으로 이동</a>
@@ -17,13 +18,28 @@
   </div></header>
   <main id="main" class="wrap">
     <section class="intro">
-      <p class="dataset">RG3 앞유리 몰딩 <span>/</span> 데이터셋 v7 · 2026.12.03</p>
+      <p class="dataset">RG3 앞유리 몰딩 <span>/</span> <span id="dataset-source">게시 결과 · 데이터셋 v7</span></p>
       <h1>모델 성능 비교<span>.</span></h1>
       <p>사출 공정 기록으로 불량을 얼마나 잘 찾았을까? 실험 조건을 맞춰 세 분류 모델의 결과를 비교하세요.</p>
       <details><summary>데이터 및 평가 기준</summary>
-        <p><code>labeled_data_v7_261203.csv</code>의 828행 중 ID가 중복된 100행을 제거했습니다. 공정 수치를 소수 둘째 자리로 반올림하고, 전체 데이터의 IQR로 이상치 셀을 판정한 뒤 선택한 개수 이상인 제품을 제외했습니다.</p>
+        <p id="dataset-summary">게시된 v7 데이터의 828행 중 ID가 중복된 100행을 제거했습니다.</p>
+        <p>공정 수치를 소수 둘째 자리로 반올림하고, 전체 데이터의 IQR로 이상치 셀을 판정한 뒤 선택한 개수 이상인 제품을 제외했습니다.</p>
+        <p id="rerun-method" hidden>재실행은 12월 3일 통합분석 코드에 따라 결측치 대체와 표준화를 학습·테스트 분할 전에 수행합니다. 테스트 데이터가 전처리에 반영되어 실제 예측보다 성능이 높게 측정될 수 있습니다. 브라우저 실행 환경은 scikit-learn 1.7.0과 imbalanced-learn 0.14.0을 사용합니다. 팀 PC의 라이브러리 버전과 수치 연산 환경에 따라 결과가 달라질 수 있습니다.</p>
         <p>학습 70%와 테스트 30%로 분할했습니다. SMOTE는 학습 표본에만 적용했습니다. 불량(N)을 양성으로 두고 테스트 표본에서 평가했습니다. ROC 곡선과 AUC는 모델의 불량 예측 확률로 계산했습니다.</p>
       </details>
+    </section>
+    <section class="rerun" aria-labelledby="rerun-title">
+      <h2 id="rerun-title">분석 다시 실행</h2>
+      <p id="rerun-help">v7과 같은 열 구조의 양불 라벨 CSV를 선택하세요. 이 브라우저에서 540개 실험을 계산하고 결과를 저장합니다. 완료될 때까지 탭을 열어 두세요.</p>
+      <form id="rerun-form">
+        <label for="rerun-file">데이터셋 CSV</label>
+        <input type="file" id="rerun-file" accept=".csv,text/csv" required aria-describedby="rerun-help">
+        <button id="rerun-start" type="submit" disabled>분석 다시 실행</button>
+        <button id="rerun-cancel" type="button" hidden>실행 취소</button>
+      </form>
+      <progress id="rerun-progress" max="540" hidden aria-label="실험 진행률"></progress>
+      <p id="rerun-status" role="status"></p>
+      <button type="button" id="restore-published" hidden>게시 결과로 돌아가기</button>
     </section>
     <section class="filters" aria-labelledby="filter-title">
       <div class="section-line"><h2 id="filter-title">실험 조건</h2><button id="show-all" type="button">전체 조건 보기</button></div>

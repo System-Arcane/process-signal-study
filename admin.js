@@ -121,12 +121,14 @@ function select(item, row) {
 }
 
 async function start() {
+  configure();
+  let published = [];
   try {
     const response = await fetch("./admin-results.json");
     if (!response.ok) throw new Error("HTTP " + response.status);
-    experiments = await response.json();
-    if (!Array.isArray(experiments) || !experiments.length) throw new Error("Empty dataset");
-    configure();
+    published = await response.json();
+    if (!Array.isArray(published) || !published.length) throw new Error("Empty dataset");
+    experiments = published;
     filter();
     byId("status").hidden = true;
   } catch (error) {
@@ -134,5 +136,11 @@ async function start() {
     byId("status").textContent = "실험 결과를 불러오지 못했습니다. 페이지를 새로 고쳐주세요.";
     byId("status").hidden = false;
   }
+  setupRerun(published, rows => {
+    experiments = rows;
+    for (const key of Object.keys(dimensions)) byId(key).value = "";
+    filter();
+    byId("status").hidden = true;
+  });
 }
 start();
