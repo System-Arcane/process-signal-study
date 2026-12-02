@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbfbfc"><meta name="description" content="RG3 사출성형 공정 데이터로 외관 불량을 예측하는 90가지 분류 실험.">
 <title>공정 신호로 불량을 읽다 — 데이터기반제조 3조</title>
-<link rel="stylesheet" href="style.css?v=resin"><link rel="stylesheet" href="evaluation.css?v=resin"><link rel="stylesheet" href="motion-details.css"><link rel="stylesheet" href="roc-view.css">
+<link rel="stylesheet" href="style.css?v=resin"><link rel="stylesheet" href="evaluation.css?v=resin"><link rel="stylesheet" href="motion-details.css?v=ae"><link rel="stylesheet" href="roc-view.css">
 </head>
 <body>
 <a href="#intro" class="skip">본문으로 이동</a>
@@ -113,10 +113,28 @@
 <p class="fine">원래의 이상치 처리 기준을 유지해 전체 데이터에서 IQR을 먼저 계산했다. 새 생산분을 검증할 때는 훈련 데이터에서 이상치 경계를 정하고, 보강한 사례와 별도로 수집한 제품에서 성능을 확인해야 한다.</p>
 <div class="end-actions"><a href="#performance" class="text-link">실험 다시 비교하기 ↗</a></div>
 </section>
-<section class="deck-page reserved shell" id="alternatives" data-title="Explore Alternatives"><p class="kicker">06</p><h2 lang="en">Explore<br><em>Alternatives.</em></h2></section>
+<section class="model-sheet deck-page shell ae-intro" id="alternatives" data-title="오토인코더의 원리">
+<div><p class="kicker">06 <i></i> Explore Alternatives · 오토인코더</p>
+<h2>양품을 복원하면,<br><em>불량이 드러날까?</em></h2>
+<p class="lead">양품의 센서 기록을 압축한 뒤 원래 값으로 복원하도록 신경망을 학습했다. 새 제품에서는 입력과 복원값의 차이를 이상 점수로 사용한다.</p>
+<p class="fine">강의 11주차 「오토인코더」 16–17쪽의 KAMP 사출성형기 예제를 현재 RG3 데이터에 적용했다.</p></div>
+<figure class="ae-network"><figcaption>노이즈 제거 오토인코더</figcaption>
+<div class="choices ae-mode" aria-label="오토인코더 설명"><button type="button" data-ae-mode="fit" aria-pressed="true">학습할 때</button><button type="button" data-ae-mode="test" aria-pressed="false">판정할 때</button></div>
+<div id="ae-network"></div><p class="ae-explanation" id="ae-explanation"></p>
+<p class="model-readback" id="ae-fit-note"></p></figure></section>
+<section class="deck-page shell ae-result" id="ae-results" data-title="복원오차와 검출 결과">
+<p class="kicker">06 <i></i> Explore Alternatives · 검출 결과</p><h2>복원오차로 본 <em>불량 검출.</em></h2>
+<p class="lead" id="ae-summary"></p>
+<div class="ae-result-grid"><figure><figcaption>시험 제품의 복원오차 분포</figcaption>
+<div class="ae-legend"><span>실제 양품</span><span>실제 불량</span><span>판정 임계값</span></div><div id="ae-histogram"></div>
+<p class="fine" id="ae-cutoff"></p></figure>
+<div><table class="ae-matrix"><caption>같은 시험 제품 207개의 혼동행렬</caption>
+<thead><tr><td></td><th>예측 양품</th><th>예측 불량</th></tr></thead>
+<tbody><tr><th>실제 양품</th><td id="ae-tn"></td><td id="ae-fp"></td></tr><tr><th>실제 불량</th><td id="ae-fn"></td><td id="ae-tp"></td></tr></tbody></table>
+<div id="ae-scores"></div><p class="fine" id="ae-comparison"></p></div></div></section>
 <section class="deck-page reserved shell" id="decision" data-title="Comparison &amp; Final Decision"><p class="kicker">07</p><h2 lang="en">Comparison &amp;<br><em>Final Decision.</em></h2></section>
 <section class="deck-page reserved shell" id="conclusion" data-title="Conclusion &amp; Insights"><p class="kicker">08</p><h2 lang="en">Conclusion<br><em>&amp; Insights.</em></h2></section>
 </main>
 <footer class="shell"><span>데이터기반제조 3조</span><a href="#intro">처음으로 ↑</a></footer>
-<script src="results.js"></script><script src="process-signals.js"></script><script src="roc-curves.js"></script><script src="roc-view.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=resin"></script><script src="evaluation.js?v=resin"></script><script src="app.js?v=resin"></script>
+<script src="results.js"></script><script src="process-signals.js"></script><script src="roc-curves.js"></script><script src="roc-view.js"></script><script src="autoencoder-data.js"></script><script src="autoencoder-view.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=resin"></script><script src="evaluation.js?v=resin"></script><script src="app.js?v=ae"></script>
 </body></html>

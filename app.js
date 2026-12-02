@@ -92,11 +92,12 @@
     {name:"데이터 학습", pages:["sampling","smote"]},
     {name:"데이터 모델", pages:["models","forest","knn"]},
     {name:"성능평가 및 한계", pages:["performance","metrics","roc","limits"]},
-    {name:"Explore Alternatives", short:"대안 탐색", pages:["alternatives"]},
+    {name:"Explore Alternatives", short:"대안 탐색", pages:["alternatives","ae-results"]},
     {name:"Comparison & Final Decision", short:"최종 선택", pages:["decision"]},
     {name:"Conclusion & Insights", short:"결론", pages:["conclusion"]}
   ];
   const short = {
+    alternatives:"오토인코더", "ae-results":"검출 결과",
     intro:"표지", agenda:"발표 순서", process:"사출성형", product:"제품 소개", dataset:"자료 가공",
     cleaning:"기본 정리", overview:"이상치", missing:"결측치", signals:"센서 분포",
     sampling:"추출 방식", smote:"샘플링", models:"결정나무", forest:"랜덤포레스트", knn:"KNN",
