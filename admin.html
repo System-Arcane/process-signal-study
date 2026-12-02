@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>모델 성능 비교 · 데이터기반제조 3조</title>
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="admin-detail.css">
+  <script defer src="admin-detail.js"></script>
+  <script defer src="admin.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 이동</a>
+  <header><div class="bar wrap">
+    <div class="brand"><img src="school-logo.png" alt=""><strong>데이터기반제조</strong><small>3조</small><span class="mode">관리자모드</span></div>
+    <a href="./index.html#intro">← 발표 페이지</a>
+  </div></header>
+  <main id="main" class="wrap">
+    <section class="intro">
+      <p class="dataset">RG3 앞유리 몰딩 <span>/</span> 데이터셋 v7 · 2026.12.03</p>
+      <h1>모델 성능 비교<span>.</span></h1>
+      <p>사출 공정 기록으로 불량을 얼마나 잘 찾았을까? 실험 조건을 맞춰 세 분류 모델의 결과를 비교하세요.</p>
+      <details><summary>데이터 및 평가 기준</summary>
+        <p><code>labeled_data_v7_261203.csv</code>의 828행 중 ID가 중복된 100행을 제거했습니다. 공정 수치를 소수 둘째 자리로 반올림하고, 전체 데이터의 IQR로 이상치 셀을 판정한 뒤 선택한 개수 이상인 제품을 제외했습니다.</p>
+        <p>학습 70%와 테스트 30%로 분할했습니다. SMOTE는 학습 표본에만 적용했습니다. 불량(N)을 양성으로 두고 테스트 표본에서 평가했습니다. ROC 곡선과 AUC는 모델의 불량 예측 확률로 계산했습니다.</p>
+      </details>
+    </section>
+    <section class="filters" aria-labelledby="filter-title">
+      <div class="section-line"><h2 id="filter-title">실험 조건</h2><button id="show-all" type="button">전체 조건 보기</button></div>
+      <div class="fields">
+        <label>이상치 제외 기준<select id="limit"></select></label>
+        <label>결측치 대체<select id="impute"></select></label>
+        <label>추출 방식<select id="sampling"></select></label>
+        <label>SMOTE<select id="smote"></select></label>
+        <label>분류 모델<select id="model"></select></label>
+      </div>
+    </section>
+    <section class="comparison" aria-labelledby="compare-title">
+      <div class="section-line"><h2 id="compare-title">비교 결과 <small id="count" role="status"></small></h2>
+        <label class="sort">내림차순 정렬 <select id="sort"></select></label></div>
+      <p id="status" role="status">실험 결과를 불러오는 중입니다.</p>
+      <p id="class-note" class="notice" hidden>클래스 대체는 테스트 제품의 실제 양불을 참조합니다. 해당 점수는 정답을 모르는 현장 예측보다 높을 수 있습니다.</p>
+      <p id="split-note" class="note" hidden>이상치 기준이나 추출 방식이 다르면 평가에 쓰인 제품도 달라질 수 있습니다.</p>
+      <div class="table-wrap" tabindex="0" aria-label="모델별 성능 비교표"><table>
+        <thead><tr><th scope="col">모델 / 실험 조건</th><th scope="col">정확도</th><th scope="col">정밀도</th><th scope="col">재현율</th><th scope="col">F1</th><th scope="col">AUC</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <nav id="pages" aria-label="결과 페이지" hidden><button id="prev">이전</button><span id="page"></span><button id="next">다음</button></nav>
+    </section>
+    <section id="detail" aria-labelledby="detail-title" hidden>
+      <p class="dataset">선택한 실험</p><h2 id="detail-title"></h2><div id="detail-conditions"></div>
+      <div class="detail-grid"><div id="detail-matrix"></div><div id="detail-roc"></div></div>
+    </section>
+  </main>
+</body>
+</html>

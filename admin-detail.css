@@ -1,0 +1,93 @@
+.ad-heading {
+  margin: 0 0 1rem;
+  color: #1c2529;
+  font-size: 1.05rem;
+  letter-spacing: -.035em;
+}
+.ad-matrix {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 3px;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+.ad-matrix th,
+.ad-matrix td {
+  padding: .4rem .25rem;
+  border: 0;
+  text-align: center;
+}
+.ad-matrix th {
+  color: #526068;
+  font-size: .78rem;
+  font-weight: 600;
+}
+.ad-matrix thead td {
+  width: 23%;
+}
+.ad-matrix tbody td {
+  padding-block: .7rem;
+  border-radius: 4px;
+}
+.ad-matrix td strong {
+  display: block;
+  color: #1c2529;
+  font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+}
+.ad-matrix td span {
+  display: block;
+  margin-top: .1rem;
+  color: #47575d;
+  font-size: .73rem;
+}
+.ad-correct { background: #e5ece9; }
+.ad-error { background: #f7e9df; }
+.ad-note, .ad-key {
+  margin: .7rem 0 0;
+  color: #526068;
+  font-size: .78rem;
+  line-height: 1.55;
+}
+.ad-chart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .6rem;
+  margin-bottom: .55rem;
+}
+.ad-chart-head .ad-heading { margin: 0; }
+.ad-auc {
+  color: #526068;
+  white-space: nowrap;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+.ad-auc strong {
+  margin-left: .18rem;
+  color: #994018;
+  font-size: 1.05rem;
+}
+.ad-roc {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+}
+.ad-roc text {
+  fill: #526068;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ad-roc .ad-axis { font-weight: 650; }
+.ad-roc path { fill: none; }
+.ad-grid { stroke: #d9dedb; stroke-width: .8; }
+.ad-baseline { stroke: #67777c; stroke-width: 1.5; stroke-dasharray: 4 4; }
+.ad-curve { stroke: #b94a1e; stroke-width: 2.4; stroke-linejoin: round; }
+.ad-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .2rem 1rem;
+}
+.ad-key span { display: inline-flex; align-items: center; gap: .35rem; }
+.ad-key span::before { content: ""; width: 18px; border-top: 2px solid #b94a1e; }
+.ad-key span:last-child::before { border-top: 2px dashed #67777c; }
