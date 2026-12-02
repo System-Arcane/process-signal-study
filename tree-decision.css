@@ -1,4 +1,10 @@
 #decision h2 { font-size:clamp(36px,4.2vw,68px); margin-bottom:16px; }
+@media (min-width:1024px) and (max-height:820px) {
+  #decision { padding-block:18px; }
+  #decision > .kicker { margin-bottom:10px; }
+  #decision h2 { font-size:clamp(30px,2.8vw,42px); margin-bottom:8px; }
+  #decision h2 br { display:none; }
+}
 #tree-decision { font-variant-numeric:tabular-nums; }
 #tree-decision h3, #tree-decision p, #tree-decision figure { margin:0; }
 #tree-decision :is(button, select) { font:inherit; cursor:pointer; }
