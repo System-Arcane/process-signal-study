@@ -14,12 +14,9 @@ const columns = {...conditionNames, ...metricNames};
 const collator = new Intl.Collator("ko", {numeric:true});
 let sortKey = "f1";
 let ascending = false;
-const defaults = {limit:"4", impute:"평균", sampling:"층화", smote:"미적용", model:""};
-const pageSize = 12;
 let experiments = [];
 let matches = [];
 let selected;
-let page = 0;
 
 function optionLabel(key, value) {
   if (key === "limit") return value + "개 이상";
@@ -32,7 +29,6 @@ function configure() {
     const select = byId(key);
     select.add(new Option("전체", ""));
     for (const value of values) select.add(new Option(optionLabel(key, value), value));
-    select.value = defaults[key];
     select.addEventListener("change", filter);
   }
   for (const [key, label] of Object.entries(columns)) {
@@ -54,8 +50,6 @@ function configure() {
     for (const key of Object.keys(dimensions)) byId(key).value = "";
     filter();
   });
-  byId("prev").addEventListener("click", () => showPage(page - 1));
-  byId("next").addEventListener("click", () => showPage(page + 1));
 }
 
 function filter() {
@@ -74,16 +68,13 @@ function filter() {
   byId("count").textContent = matches.length + " / " + experiments.length + "건";
   byId("class-note").hidden = !matches.some(row => row.impute === "클래스");
   byId("split-note").hidden = Boolean(byId("limit").value && byId("sampling").value);
-  showPage(0);
+  renderRows();
 }
 
-function showPage(index) {
-  page = index;
-  const start = page * pageSize;
-  const visible = matches.slice(start, start + pageSize);
+function renderRows() {
   const tbody = byId("rows");
   tbody.replaceChildren();
-  for (const item of visible) {
+  for (const item of matches) {
     const row = tbody.insertRow();
     const cell = row.insertCell();
     const button = document.createElement("button");
@@ -109,13 +100,10 @@ function showPage(index) {
       if (metric === sortKey) td.className = "metric-active";
     }
   }
-  const pages = Math.ceil(matches.length / pageSize);
-  byId("pages").hidden = pages < 2;
-  byId("page").textContent = (page + 1) + " / " + pages;
-  byId("prev").disabled = page === 0;
-  byId("next").disabled = page + 1 >= pages;
-  byId("detail").hidden = !visible.length;
-  if (visible.length) select(visible[0], tbody.rows[0]);
+  tbody.closest(".table-wrap").scrollTop = 0;
+  byId("detail").hidden = !matches.length;
+  byId("compare-roc").hidden = !matches.length;
+  if (matches.length) select(matches[0], tbody.rows[0]);
 }
 
 function select(item, row) {
