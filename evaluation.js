@@ -17,7 +17,8 @@
   const metrics = {
     f1: '불량 F1', recall: '불량 재현율', precision: '불량 정밀도', accuracy: '정확도', auc: 'ROC-AUC'
   };
-  let current = runs.reduce((best, r) => r.f1 > best.f1 ? r : best);
+  const treeRuns = runs.filter(r => r.imputer === 'tree');
+  let current = treeRuns.reduce((best, r) => r.f1 > best.f1 ? r : best);
   let metric = 'f1';
   const describe = r => [samplings[r.sampling] + '추출', r.smote ? 'SMOTE 적용' : 'SMOTE 미적용'].join(' · ');
 
@@ -91,6 +92,17 @@
         <div class="ev-metrics">${Object.entries(metrics).filter(([key]) => key !== metric).map(([key,name]) => `<div><span>${name}</span><strong>${score(current[key])}</strong></div>`).join('')}</div>
       </div>
       <p class="ev-verdict">공정 신호로 불량을 예측한 제품은 <b>${tp+fp}개</b>. 그중 외관검사에서도 불량으로 확인된 제품은 <b>${tp}개</b>다.</p>`;
+    if (current.imputer === 'tree') {
+      const reason = document.createElement('p');
+      reason.className = 'ev-reason';
+      reason.textContent = window.explainTreeRun(current, treeRuns);
+      const link = document.createElement('a');
+      link.className = 'text-link';
+      link.href = '#decision';
+      link.textContent = '이 조합의 ROC 확인 · 모델 선택하기 ↗';
+      link.addEventListener('click', () => window.dispatchEvent(new CustomEvent('select-tree-decision', {detail:current})));
+      detail.append(reason, link);
+    }
 
     const pair = group.filter(r => r.sampling === current.sampling && r.model === current.model);
     const before = pair.find(r => !r.smote)[metric];

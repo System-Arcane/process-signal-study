@@ -53,6 +53,7 @@
 #evaluation .ev-traces>div:last-child b { background: var(--ev-accent); }
 #evaluation .ev-detail { background: #f3f3ed; padding: clamp(16px, 2vw, 28px); border-radius: 4px; border-top: 2px solid var(--ev-ink); }
 #evaluation .ev-detail-head { align-items: start; }
+#evaluation .ev-reason { border-top: 1px solid var(--hair); padding-top: 12px; margin: 12px 0; font-size: 15px; line-height: 1.6; word-break: keep-all; }
 #evaluation .ev-detail-head p { margin: 7px 0 0; color: var(--ev-muted); font-size: 14px; line-height: 1.55; }
 #evaluation .ev-detail-head .ev-eyeline { margin-bottom: 5px; }
 #evaluation .ev-main-score { text-align: right; }
