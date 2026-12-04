@@ -1,7 +1,9 @@
 (() => {
   "use strict";
   const byId = id => document.getElementById(id);
-  const meta = window.STUDY.meta;
+  const integrated = window.INTEGRATED;
+  const study = integrated || window.STUDY;
+  const meta = study.meta;
   const sections = [...document.querySelectorAll("section[data-title]")];
   const prefersReduced = matchMedia("(prefers-reduced-motion: reduce)");
   let motion = !prefersReduced.matches;
@@ -24,11 +26,21 @@
   }
 
   const profileLabels = {
+    Barrel_Temperature_5: "배럴 온도 5", Plasticizing_Time: "가소화 시간",
     Barrel_Temperature_2: "배럴 온도 2", Plasticizing_Position: "가소화 위치",
     Clamp_Close_Time: "금형 닫힘 시간"
   };
+  if (integrated) {
+    const cohorts = meta.cohorts;
+    choices("cohort-options", cohorts.map(row => [row["이상치 기준"], row["이상치 기준"] + "개"]), 4, limit => {
+      const row = cohorts.find(item => item["이상치 기준"] === limit);
+      byId("cohort-drop").textContent = "−" + row["삭제 행"];
+      byId("cohort-keep").textContent = row["남은 행"];
+      byId("cohort-balance").textContent = "남은 제품은 양품 " + row["양품"] + "개와 불량 " + row["불량"] + "개다.";
+    });
+  }
   const profiles = meta.profiles;
-  const profileUnits = {Barrel_Temperature_2: "°C", Plasticizing_Position: "mm", Clamp_Close_Time: "초"};
+  const profileUnits = {Barrel_Temperature_5: "°C", Plasticizing_Time: "초", Barrel_Temperature_2: "°C", Plasticizing_Position: "mm", Clamp_Close_Time: "초"};
   choices("profile-options", profiles.map(p => [p.key, profileLabels[p.key] || p.key]), profiles[0].key, key => {
     const profile = profiles.find(p => p.key === key);
     const good = profile.goodBins.map(n => 100 * n / profile.goodCount);
@@ -57,31 +69,42 @@
       + "다. 관측된 양품 " + profile.goodCount + "개와 불량 " + profile.failCount + "개를 집단별 100%로 두고 비교했다.";
   });
 
-  const imputationText = {
+  const imputationText = integrated ? {
+    mean: "가소화 시간이 관측된 제품들의 평균을 사용한다.",
+    class: "제품의 실제 양불을 확인하고 같은 범주의 평균을 사용한다. 시험 제품의 정답도 참조한다.",
+    linear: "가소화 시간과 상관이 높은 센서 세 개로 선형회귀식을 학습한다.",
+    tree: "나머지 센서를 입력으로 사용해 가소화 시간을 예측하는 회귀나무를 학습한다.",
+    knn: "값을 알고 있는 제품 일부를 검증용으로 남겨 센서 조합과 이웃 수를 고른 뒤, 가까운 제품들의 값으로 추정한다."
+  } : {
     mean: "학습 표본에서 관측된 사이클 시간의 평균을 사용한다.",
     median: "학습 표본의 사이클 시간을 정렬해 가운데 값을 사용한다.",
     linear: "다른 공정 변수와 사이클 시간의 관계를 선형식으로 학습해 빈 값을 예측한다.",
     tree: "학습 행의 사이클 시간 제곱오차를 가장 많이 줄이는 변수와 기준값으로 나눈 뒤, 마지막 잎의 평균을 사용한다.",
     knn: "다른 센서값을 표준화하고, 가장 비슷한 학습 제품 3개의 관측 사이클 시간을 평균한다."
   };
-  choices("impute-options", [["mean","대표값(평균)"],["median","중앙값"],["linear","선형회귀"],["tree","결정나무"],["knn","KNN"]], "tree", key => {
+  choices("impute-options", [["mean","대표값(평균)"],integrated ? ["class","클래스 평균"] : ["median","중앙값"],["linear","선형회귀"],["tree","결정나무"],["knn","KNN"]], "tree", key => {
     byId("impute-value").textContent = meta.example.predictions[key].toFixed(3);
     byId("impute-desc").textContent = imputationText[key];
   });
-  const extractionText = {
+  const extractionText = integrated ? {
+    random: "양불을 구분하지 않고 무작위로 제품을 뽑아 시험 세트를 구성한다.",
+    systematic: "현재 행 순서에서 무작위 시작점을 고른 뒤 일정 간격으로 시험 제품을 뽑는다.",
+    stratified: "양품과 불량의 비율이 유지되도록 각 집단에서 시험 제품을 뽑는다."
+  } : {
     random: "양불을 구분하지 않고 학습 후보 제품에서 무작위로 뽑는다.",
     systematic: "제품을 생산 시간순으로 정렬하고 무작위 시작점에서 일정 간격으로 뽑는다.",
     stratified: "양품과 불량을 나눈 뒤 각 집단의 비율을 유지하도록 뽑는다."
   };
   choices("extract-options", [["random","단순임의"],["systematic","계통"],["stratified","층화"]], "random", key => {
     const sample = meta.samples[key];
-    byId("extract-desc").textContent = extractionText[key];
+    byId("extract-desc").textContent = extractionText[key] + (integrated ? " 시험은 양품 " + sample.testGood + "개, 불량 " + sample.testFail + "개다. 아래는 학습 표본이다." : "");
     byId("extract-bar").style.width = (100 * sample.good / meta.sampleSize) + "%";
     byId("extract-good").textContent = sample.good;
     byId("extract-bad").textContent = sample.fail;
   });
   choices("smote-options", [["off","미적용"],["on","SMOTE 적용"]], "off", key => {
     const {good, fail} = meta.samples.stratified;
+    if (integrated) byId("smote-good").textContent = good;
     const count = key === "on" ? good : fail;
     byId("smote-bar").style.width = (100 * count / good) + "%";
     byId("smote-bad").textContent = count;
@@ -95,7 +118,7 @@
     {name:"Explore Alternatives", short:"대안 탐색", pages:["alternatives","ae-results"]},
     {name:"Comparison & Final Decision", short:"최종 선택", pages:["decision"]},
     {name:"Conclusion & Insights", short:"결론", pages:["conclusion"]}
-  ];
+  ].filter(group => group.pages.every(id => byId(id)));
   const short = {
     alternatives:"오토인코더", "ae-results":"검출 결과",
     intro:"표지", agenda:"발표 순서", process:"사출성형", product:"제품 소개", dataset:"자료 가공",
@@ -143,7 +166,7 @@
   });
   const tocLinks = [...rail.querySelectorAll("a")];
   const treeGrid = document.querySelector(".forest-grid");
-  for (let i=0; i<100; i++) treeGrid.append(document.createElement("i"));
+  for (let i=0; i<(integrated ? 200 : 100); i++) treeGrid.append(document.createElement("i"));
   document.querySelectorAll("[data-model-score]").forEach(label => {
     const run = window.STUDY.runs.find(r => r.imputer === "linear" && r.sampling === "stratified" &&
       r.smote && r.model === label.dataset.modelScore);
@@ -257,7 +280,7 @@
     if (index === shotIndex) return;
     shotIndex = index;
     const shot = shots[index];
-    const signal = window.PROCESS_SIGNALS[shot.sensor];
+    const signal = {...window.PROCESS_SIGNALS[shot.sensor], ...meta.signals?.[shot.sensor]};
     caption.querySelector(".scene-step").textContent = String(index + 1).padStart(2, "0") + " / 07 · 공정 모식도";
     caption.querySelector(".scene-title").textContent = shot.title;
     caption.querySelector(".scene-sensor").textContent = signal.label + " 중앙값 · 양품 " + signal.good.median
@@ -321,7 +344,16 @@
     }
     return 1;
   }
-  const bestRun = window.STUDY.runs.reduce((best, r) => r.f1 > best.f1 ? r : best);
+  const bestRun = study.runs.reduce((best, r) => r.f1 > best.f1 ? r : best);
+  if (integrated) {
+    byId("total-fail").textContent = bestRun.tp + bestRun.fn;
+    byId("caught").textContent = bestRun.tp;
+    byId("hits").textContent = bestRun.tp + "개";
+    byId("misses").textContent = bestRun.fn + "개";
+    byId("reference-f1").textContent = bestRun.f1.toFixed(3);
+    byId("reference-condition").textContent = bestRun.impute + " 대체 · 층화추출 · SMOTE " + bestRun.smote + " · " + bestRun.model
+      + " 조합의 결과다. 시험 양품 " + (bestRun.tn + bestRun.fp) + "개 중 " + bestRun.fp + "개에도 불량 경보가 발생했다.";
+  }
   const dots = document.querySelector(".detection-dots");
   for (let i = 0; i < bestRun.tp + bestRun.fn; i++) {
     const dot = document.createElement("i");
@@ -360,6 +392,11 @@
   window.addEventListener("resize", scheduleScroll);
   function followLegacyAppendix() {
     const target = {"#extra-1":"alternatives","#extra-2":"decision","#extra-3":"conclusion"}[location.hash];
+    const archiveTarget = target || location.hash.slice(1);
+    if (integrated && ["alternatives","ae-results","decision","conclusion"].includes(archiveTarget)) {
+      location.replace("v6.html#" + archiveTarget);
+      return;
+    }
     if (target) {
       history.replaceState(null,"","#"+target);
       byId(target).scrollIntoView();

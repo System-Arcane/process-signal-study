@@ -124,7 +124,7 @@ async function start() {
   configure();
   let published = [];
   try {
-    const response = await fetch("./admin-results.json");
+    const response = await fetch("./admin-results.json?v=v9");
     if (!response.ok) throw new Error("HTTP " + response.status);
     published = await response.json();
     if (!Array.isArray(published) || !published.length) throw new Error("Empty dataset");

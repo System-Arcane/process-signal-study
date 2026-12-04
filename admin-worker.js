@@ -15,7 +15,7 @@ async function prepareRuntime() {
   status("pandas와 모델 학습 패키지를 불러오고 있습니다.");
   await py.loadPackage(["pandas", "scikit-learn", "packaging"]);
   await py.loadPackage(imblearnWheel);
-  const script = await fetch("./admin-analysis.py");
+  const script = await fetch("./admin-analysis.py?v=v9");
   if (!script.ok) throw new Error("분석 코드를 불러올 수 없습니다.");
   status("분석 코드를 준비하고 있습니다.");
   await py.runPythonAsync(await script.text());

@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#fbfbfc"><meta name="description" content="RG3 사출성형 공정 데이터로 외관 불량을 예측하는 90가지 분류 실험.">
+<meta name="theme-color" content="#fbfbfc"><meta name="description" content="RG3 사출성형 공정 데이터로 외관 불량을 예측하는 v9 실측 센서 24개로 평가한 540가지 분류 실험.">
 <title>공정 신호로 불량을 읽다 — 데이터기반제조 3조</title>
-<link rel="stylesheet" href="style.css?v=cover-next"><link rel="stylesheet" href="evaluation.css?v=tree"><link rel="stylesheet" href="motion-details.css?v=ae"><link rel="stylesheet" href="roc-view.css"><link rel="stylesheet" href="tree-decision.css">
+<link rel="stylesheet" href="style.css?v=cover-next"><link rel="stylesheet" href="evaluation.css?v=tree"><link rel="stylesheet" href="motion-details.css?v=ae"><link rel="stylesheet" href="admin-detail.css?v=compare"><link rel="stylesheet" href="v9.css">
 </head>
 <body>
 <a href="#intro" class="skip">본문으로 이동</a>
@@ -21,14 +21,14 @@
 <div class="stage"><figure class="stage-art"><canvas id="sculpture" aria-hidden="true"></canvas><figcaption id="scene-caption"><span class="scene-step">01 / 07</span><strong class="scene-title">호퍼에 PP 펠릿 투입</strong><span class="scene-sensor"></span></figcaption></figure></div>
 <section class="hero shell" id="intro" data-title="표지">
 <div class="hero-top"><div class="hero-copy">
-<p class="kicker"><span class="signal-dot"></span> 사출성형 <span class="slash">/</span> RG3 앞유리 몰딩</p>
+<p class="kicker"><span class="signal-dot"></span> v9 통합분석 <span class="slash">/</span> RG3 앞유리 몰딩</p>
 <h1>공정 신호로<br>불량을 읽다<span class="violet">.</span></h1>
 <p class="hero-desc">온도와 압력, 충전 시간에 불량의 흔적이 남을까?<br>앞유리 몰딩 728개의 공정 기록과 외관검사 결과를 비교했다.</p>
 </div></div>
 <div class="hero-stats">
 <div><span class="num">728</span><span>분석 대상 제품</span></div>
-<div><span class="num">29</span><span>공정 변수</span></div>
-<div><span class="num">90</span><span>분류 실험</span></div>
+<div><span class="num">24</span><span>실측 센서 변수</span></div>
+<div><span class="num">540</span><span>분류 실험</span></div>
 <button class="motion" id="motion" aria-pressed="true"><span class="pause-icon" aria-hidden="true"></span><span id="motion-label">모션 정지</span></button>
 </div>
 </section>
@@ -42,32 +42,32 @@
 <div><p class="kicker">01 <i></i> 시작</p><h2>앞유리의<br><em>우측 몰딩.</em></h2><p class="lead">제네시스 G80(RG3)의 앞유리와 차체 우측 기둥 사이를 따라가는 가늘고 긴 외장 부품이다. 이번 실험의 목표는 이 부품의 외관 불량을 사출 직후의 공정 기록으로 예측하는 것이다.</p></div>
 <figure><img src="product-location.svg" alt="앞유리와 차량 우측 A필러 사이에 놓인 몰딩을 주황색으로 강조한 위치도"><figcaption>주황색 부분이 분석 대상인 우측 몰딩이다. 차량 진행 방향 기준.</figcaption></figure></section>
 <section class="chapter shell" id="dataset" data-title="데이터셋 가공"><div class="copy"><p class="kicker">01 <i></i> 시작</p><h2>센서 기록에<br><em>검사 결과</em>를 연결하다.</h2>
-<p class="lead">고정 데이터셋 v6에서 한 행은 제품 한 개다. 공정 변수는 입력으로, 외관검사 결과인 PassOrFail은 예측할 정답으로 사용했다.</p>
-<div class="data-ledger"><div><span>원본 제품</span><strong>728</strong></div><div><span>양품 Y</span><strong>601</strong></div><div><span>불량 N</span><strong>127</strong></div></div>
-<p class="fine">KAMP 사출성형기 데이터 기반의 수업용 자료에 전단률·점도 등 변수를 더했다. v4의 RG3 우측 제품 628건에 가스·미성형·플래시·수축변형 라벨 사례를 각 25건씩 보강해 v6 728건을 구성했다.</p></div></section>
+<p class="lead">고정 데이터셋 v9에는 878행이 있다. 제품 ID로 공정 기록과 외관검사 결과(PassOrFail)를 연결하고, 같은 제품의 첫 기록을 남겼다.</p>
+<div class="data-ledger"><div><span>고유 제품</span><strong>728</strong></div><div><span>양품 Y</span><strong>601</strong></div><div><span>불량 N</span><strong>127</strong></div></div>
+<p class="fine">v9는 v8을 기준으로 v6의 시뮬레이션 변수 4개와 이미지 경로를 ID에 맞춰 붙인 자료다. 이번 분류의 입력은 사출 공정에서 측정한 센서값이다.</p></div></section>
 <section class="chapter shell" id="cleaning" data-title="기본 정리"><div class="copy"><p class="kicker">02 <i></i> 데이터 전처리</p><h2>한 제품에<br><em>한 행.</em></h2>
-<ol class="method-steps"><li>빈칸, 물음표 등 여러 결측 표기를 NaN으로 통일한다.</li><li>제품 ID의 첫 기록을 남긴다. v6의 ID 728개는 모두 고유하다.</li><li>공정 열을 숫자로 변환하고 상수 열과 0·결측으로만 된 열을 점검한다.</li></ol>
-<p class="fine">모델 입력은 정리한 공정 변수 29개다. 제품 ID, 불량 사유, 이미지 경로는 입력에서 제외했다. 양품 Y는 0, 불량 N은 1로 변환했다.</p></div></section>
+<ol class="method-steps"><li>시뮬레이션으로 얻은 추정 전단률·점도, 시나리오 충전율·보압 4개 열을 제외한다.</li><li>36개 센서의 결측 표기를 통일하고 소수 둘째 자리로 반올림한 뒤, 중복 ID 150행을 제거한다.</li><li>관측값이 하나 이하인 센서 12개를 제외한다.</li></ol>
+<p class="fine">남은 24개 센서로 불량(N=1)을 예측한다. 제품 ID와 이미지 경로는 제품을 찾아가는 데 쓰고, 양불 판정은 평가의 정답으로 쓴다.</p></div></section>
 <section class="chapter shell" id="overview" data-title="이상치 정리"><div class="copy">
 <p class="kicker">02 <i></i> 데이터 전처리</p>
-<h2>이상치가 겹친<br><em>38개 제품.</em></h2>
-<p class="lead">변수별로 사분위 범위(IQR)를 구했다. Q1 − 1.5 × IQR보다 작거나 Q3 + 1.5 × IQR보다 큰 셀에 표시하고, 표시가 4개 이상인 제품을 제외했다.</p>
-<div class="data-ledger"><div><span>원본 기록</span><strong>728</strong></div><div><span>이상치 제외</span><strong>−38</strong></div><div><span>분석 대상</span><strong>690</strong></div></div>
-<p class="fine">남은 제품은 양품 566개, 불량 124개다.</p>
+<h2>이상치가 겹친<br><em>53개 제품.</em></h2>
+<p class="lead">변수별로 사분위 범위(IQR)를 구했다. Q1 − 1.5 × IQR보다 작거나 Q3 + 1.5 × IQR보다 큰 셀에 표시하고, 한 제품에서 표시된 셀이 몇 개면 제외할지 기준을 2개부터 7개까지 바꿨다. 기준을 바꿔 남는 제품 수를 비교할 수 있다.</p>
+<div class="choices" id="cohort-options" aria-label="제외 기준 선택"></div><div class="data-ledger"><div><span>고유 제품</span><strong>728</strong></div><div><span>이상치 제외</span><strong id="cohort-drop">−53</strong></div><div><span>분석 대상</span><strong id="cohort-keep">675</strong></div></div>
+<p class="fine"><span id="cohort-balance"></span> 이후 센서 분포와 결측치 예시는 기준 4를 사용한다.</p>
 </div></section>
 <section class="chapter shell" id="missing" data-title="결측치 처리"><div class="copy">
 <p class="kicker">02 <i></i> 데이터 전처리 · 결측치 채우기</p>
 <h2>비어 있는 값,<br><em>다섯 가지</em> 추정.</h2>
-<p class="lead">26개 변수에 남은 결측값 867개. 같은 시험 제품의 빈 사이클 시간을 방법마다 어떻게 채웠을까?</p>
+<p class="lead">675개 제품의 센서 기록에 결측 셀 127개가 남았다. 가소화 시간이 비어 있는 한 제품을 선택해, 같은 빈칸을 다섯 방법이 각각 몇 초로 채우는지 비교했다.</p>
 <div class="choices" id="impute-options" aria-label="결측치 처리 방법"></div>
 <div class="readout"><span id="impute-value"></span><small>초</small></div>
-<p class="method-desc" id="impute-desc"></p><p class="fine">계통추출 학습 표본으로 대치한 예시. 이 제품의 실제 사이클 시간은 미관측이다.</p>
+<p class="method-desc" id="impute-desc"></p><p class="fine">표시값은 추정한 가소화 시간이다. 이 제품의 실제 가소화 시간은 기록되지 않았다.</p>
 </div></section>
 <section class="profile shell" id="signals" data-title="공정 변수의 분포">
 <div class="profile-copy"><p class="kicker">02 <i></i> 데이터 전처리 · 센서 분포</p>
 <h2>어떤 신호가<br><em>달랐을까?</em></h2>
 <p class="lead">양품과 불량의 센서값은 얼마나 겹칠까? 양불 판정과 상관계수의 절댓값이 가장 큰 세 변수를 같은 눈금에서 비교했다.</p>
-<p class="fine">불량은 1, 양품은 0으로 두고 관측값끼리 비교했다. 기록값이 일정하거나 차이가 부동소수점 정밀도 수준인 변수는 분포 순위에서 제외했다. 모델에는 기존 29개 변수를 사용했다.</p></div>
+<p class="fine">기준 4에서 불량은 1, 양품은 0으로 두었다. 각 센서의 관측값과 양불 간 피어슨 상관계수를 계산했다. 분포가 겹치는 구간에는 양품과 불량이 함께 있다.</p></div>
 <div class="profile-chart"><div class="choices" id="profile-options" aria-label="공정 변수 선택"></div>
 <div class="chart-head"><h3 id="profile-name"></h3><span id="profile-r"></span></div>
 <div class="chart-legend"><span>양품</span><span>불량</span></div>
@@ -75,8 +75,8 @@
 <p id="hist-note" class="fine"></p></div>
 </section>
 <section class="chapter shell" id="sampling" data-title="데이터 추출"><div class="copy">
-<p class="kicker">03 <i></i> 데이터 학습 · 추출 방식</p><h2>같은 시험 세트,<br><em>세 가지</em> 추출.</h2>
-<p class="lead">690개 중 207개를 양불 비율에 맞춰 시험용으로 고정했다. 남은 483개에서 각 방법으로 386개씩 뽑았다.</p>
+<p class="kicker">03 <i></i> 데이터 학습 · 추출 방식</p><h2>시험 제품을 고르는<br><em>세 가지</em> 방법.</h2>
+<p class="lead">기준 4에서는 제품 675개를 학습 472개와 시험 203개로 나눈다. 추출 방식을 바꾸면 어느 제품이 시험에 들어가는지도 달라진다.</p>
 <div class="choices" id="extract-options" aria-label="추출 방식"></div><p class="method-desc" id="extract-desc"></p>
 <div class="proportion" aria-hidden="true"><i id="extract-bar"></i></div>
 <div class="pair-labels"><span>양품 <b id="extract-good"></b>개</span><span>불량 <b id="extract-bad"></b>개</span></div>
@@ -85,60 +85,38 @@
 <p class="kicker">03 <i></i> 데이터 학습 · 샘플링</p><h2>불량 표본을<br><em>늘리면?</em></h2>
 <p class="lead">SMOTE는 학습 데이터에서 가까운 불량 표본 두 개 사이의 센서값을 보간해 새 학습 표본을 만든다.</p>
 <div class="choices" id="smote-options" aria-label="SMOTE 적용 여부"></div>
-<div class="smote-bars"><div><span>양품</span><div><i></i></div><b>316</b></div><div><span>불량</span><div><i id="smote-bar"></i></div><b id="smote-bad"></b></div></div>
-<p class="fine">층화추출 학습 표본 예시. 거리 계산 전에 센서값을 표준화했다. 시험 제품 207개는 모든 조건에서 동일하다.</p>
+<div class="smote-bars"><div><span>양품</span><div><i></i></div><b id="smote-good"></b></div><div><span>불량</span><div><i id="smote-bar"></i></div><b id="smote-bad"></b></div></div>
+<p class="fine">기준 4 · 층화추출 학습 표본의 구성이다. 센서값은 분할 전에 표준화했고, SMOTE는 분할 뒤 학습 표본에만 적용했다.</p>
 </div></section>
 </div>
 <section class="model-sheet deck-page shell" id="models" data-title="결정나무">
-<div><p class="kicker">04 <i></i> 데이터 모델</p><h2>결정나무<span class="violet">.</span></h2><p class="lead">센서 하나와 기준값 하나를 골라 두 갈래로 나눈다. 양품과 불량이 더 잘 분리되는 질문을 반복하고, 마지막 잎에서 더 많은 범주로 판정한다.</p><p class="fine">실제로 학습한 분류나무의 첫 질문이다. 632개는 층화 학습 표본 386개와 SMOTE 합성 표본 246개를 합친 수다.</p></div>
-<figure class="tree-figure"><figcaption>학습된 첫 분기</figcaption><strong>사이클 시간 ≤ 약 61.78008초?</strong><div class="tree-branches"><div><small>예</small><b>496개</b><span>양품 314 · 불량 182</span></div><div><small>아니요</small><b>136개</b><span>양품 2 · 불량 134</span></div></div><p class="model-readback" data-model-score="tree"></p></figure></section>
+<div><p class="kicker">04 <i></i> 데이터 모델</p><h2>결정나무<span class="violet">.</span></h2><p class="lead">센서 하나와 기준값 하나를 골라 두 갈래로 나눈다. 양품과 불량이 더 잘 분리되는 질문을 반복하고, 마지막 잎에서 더 많은 범주로 판정한다.</p><p class="fine">통합분석은 분할에 사용할 변수와 경계를 학습 데이터에서 고른다. 시험 제품은 학습한 분기 규칙을 따라 하나의 잎에 도달한다.</p></div>
+<figure class="tree-figure"><figcaption>제품 한 개의 판정 과정</figcaption><strong>센서값이 학습한 경계 이하인가?</strong><div class="tree-branches"><div><small>예</small><b>왼쪽 가지</b></div><div><small>아니요</small><b>오른쪽 가지</b></div></div><p>도달한 잎에서 학습 표본이 더 많았던 범주로 판정한다.</p></figure></section>
 <section class="model-sheet deck-page shell" id="forest" data-title="랜덤포레스트">
-<div><p class="kicker">04 <i></i> 데이터 모델</p><h2>랜덤포레스트<span class="violet">.</span></h2><p class="lead">복원추출한 학습 표본으로 여러 결정나무를 만든다. 각 분기에서는 일부 변수 후보를 비교하고, 마지막에는 나무 100개의 예측 확률을 평균해 양불을 판정한다.</p></div>
-<figure class="forest-figure"><figcaption>결정나무 100개의 예측을 결합</figcaption><div class="forest-grid" aria-hidden="true"></div><p>개별 나무의 불량 확률 → 평균 → 최종 판정</p><p class="model-readback" data-model-score="forest"></p></figure></section>
+<div><p class="kicker">04 <i></i> 데이터 모델</p><h2>랜덤포레스트<span class="violet">.</span></h2><p class="lead">복원추출한 학습 표본으로 여러 결정나무를 만든다. 각 분기에서는 일부 변수 후보를 비교하고, 마지막에는 나무 200개의 예측 확률을 평균해 양불을 판정한다.</p></div>
+<figure class="forest-figure"><figcaption>결정나무 200개의 예측을 결합</figcaption><div class="forest-grid" aria-hidden="true"></div><p>개별 나무의 불량 확률 → 평균 → 최종 판정</p></figure></section>
 <section class="model-sheet deck-page shell" id="knn" data-title="KNN">
-<div><p class="kicker">04 <i></i> 데이터 모델</p><h2>KNN<span class="violet">.</span></h2><p class="lead">센서마다 단위가 달라 학습 표본의 평균과 표준편차로 표준화한다. 새 제품과 거리가 가까운 학습 제품 5개를 찾고, 그중 더 많은 범주로 판정한다.</p></div>
-<figure class="neighbor-figure"><figcaption>이웃 5개의 다수결 예시</figcaption><div class="neighbor-vote"><i>불량</i><i>양품</i><i>불량</i><i>양품</i><i>불량</i></div><p>불량 3표 · 양품 2표 → <b>불량으로 판정</b></p><p class="model-readback" data-model-score="knn"></p></figure></section>
+<div><p class="kicker">04 <i></i> 데이터 모델</p><h2>KNN<span class="violet">.</span></h2><p class="lead">센서마다 단위가 달라 이상치 제외와 결측 대치를 마친 전체 부분집합의 평균과 표준편차로 표준화한다. 새 제품과 거리가 가까운 학습 제품 3개를 찾고, 그중 더 많은 범주로 판정한다.</p></div>
+<figure class="neighbor-figure"><figcaption>이웃 3개의 다수결 예시</figcaption><div class="neighbor-vote"><i>불량</i><i>양품</i><i>불량</i></div><p>불량 2표 · 양품 1표 → <b>불량으로 판정</b></p></figure></section>
 <section class="results shell" id="performance" data-title="혼동행렬">
-<p class="kicker">05 <i></i> 성능평가 및 한계 · 혼동행렬</p><h2>90가지 실험의 <em>성적표.</em></h2>
-<p class="lead">공통 시험 세트는 양품 170개, 불량 37개다. 조합을 선택해 불량을 얼마나 잡았고 양품을 얼마나 잘못 분류했는지 비교해 보자.</p>
-<div id="evaluation"></div>
-</section>
-<section class="deck-page shell" id="metrics" data-title="정확도·정밀도·재현율·F1"><p class="kicker">05 <i></i> 성능평가 및 한계</p><h2>같은 판정,<br><em>네 가지 지표.</em></h2><p class="lead" id="metric-condition"></p><div class="scorecards" id="scorecards"></div><p class="fine"><a class="text-link" href="#performance">혼동행렬에서 비교할 조합 선택하기</a></p></section>
-<section class="deck-page shell" id="roc" data-title="ROC 곡선·AUC"><p class="kicker">05 <i></i> 성능평가 및 한계</p><h2>판정 기준을 바꾸면<span class="violet">?</span></h2><p class="lead">불량으로 판정할 확률 기준을 바꾸면서, 실제 불량을 잡는 비율과 양품을 잘못 경보하는 비율이 어떻게 변하는지 본다.</p><div id="roc-view"></div></section>
-<section class="conclusion shell" id="limits" data-title="결과 해석과 한계">
-<p class="kicker">05 <i></i> 성능평가 및 한계</p><h2>불량 37개 중<br><em>28개</em>를 검출했다.</h2>
-<div class="closing-grid"><div><strong>0.836</strong><span>90개 조합 중 최고 불량 F1</span></div><p>선형회귀 대치 · 층화추출 · SMOTE · 랜덤포레스트 조합의 결과다. 양품 170개 중 2개를 불량으로 판정했고, 불량 9개를 놓쳤다.</p></div>
-<figure class="detection-figure"><figcaption>실제 불량 제품 37개 <small>점 하나가 제품 한 개</small></figcaption><div class="detection-dots" aria-hidden="true"></div><div class="detection-key"><span>검출 <b>28개</b></span><span>미검출 <b>9개</b></span></div></figure>
-<p class="lead">현장에서는 불량 예측 제품의 검사 순서를 앞당기는 데 활용할 수 있다. 같은 시험 세트에서 90개 조합을 비교해 고른 결과이므로, 실제 적용 전에는 다른 생산일의 제품으로 재검증할 필요가 있다.</p>
-<p class="fine">원래의 이상치 처리 기준을 유지해 전체 데이터에서 IQR을 먼저 계산했다. 새 생산분을 검증할 때는 훈련 데이터에서 이상치 경계를 정하고, 보강한 사례와 별도로 수집한 제품에서 성능을 확인해야 한다.</p>
-<div class="end-actions"><a href="#performance" class="text-link">실험 다시 비교하기 ↗</a></div>
-</section>
-<section class="model-sheet deck-page shell ae-intro" id="alternatives" data-title="오토인코더의 원리">
-<div><p class="kicker">06 <i></i> Explore Alternatives · 오토인코더</p>
-<h2>양품을 복원하면,<br><em>불량이 드러날까?</em></h2>
-<p class="lead">양품의 센서 기록을 압축한 뒤 원래 값으로 복원하도록 신경망을 학습했다. 새 제품에서는 입력과 복원값의 차이를 이상 점수로 사용한다.</p>
-<p class="fine">강의 11주차 「오토인코더」 16–17쪽의 KAMP 사출성형기 예제를 현재 RG3 데이터에 적용했다.</p></div>
-<figure class="ae-network"><figcaption>노이즈 제거 오토인코더</figcaption>
-<div class="choices ae-mode" aria-label="오토인코더 설명"><button type="button" data-ae-mode="fit" aria-pressed="true">학습할 때</button><button type="button" data-ae-mode="test" aria-pressed="false">판정할 때</button></div>
-<div id="ae-network"></div><p class="ae-explanation" id="ae-explanation"></p>
-<p class="model-readback" id="ae-fit-note"></p></figure></section>
-<section class="deck-page shell ae-result" id="ae-results" data-title="복원오차와 검출 결과">
-<p class="kicker">06 <i></i> Explore Alternatives · 검출 결과</p><h2>복원오차로 본 <em>불량 검출.</em></h2>
-<p class="lead" id="ae-summary"></p>
-<div class="ae-result-grid"><figure><figcaption>시험 제품의 복원오차 분포</figcaption>
-<div class="ae-legend"><span>실제 양품</span><span>실제 불량</span><span>판정 임계값</span></div><div id="ae-histogram"></div>
-<p class="fine" id="ae-cutoff"></p></figure>
-<div><table class="ae-matrix"><caption>같은 시험 제품 207개의 혼동행렬</caption>
-<thead><tr><td></td><th>예측 양품</th><th>예측 불량</th></tr></thead>
-<tbody><tr><th>실제 양품</th><td id="ae-tn"></td><td id="ae-fp"></td></tr><tr><th>실제 불량</th><td id="ae-fn"></td><td id="ae-tp"></td></tr></tbody></table>
-<div id="ae-scores"></div><p class="fine" id="ae-comparison"></p></div></div></section>
-<section class="deck-page shell" id="decision" data-title="결정나무 대치 · 모델 선택">
-<p class="kicker">07 <i></i> Comparison &amp; Final Decision</p>
-<h2>결정나무로 결측치를 채우면, <br><em>어떤 모델을 선택할까?</em></h2>
-<p class="fine">같은 시험 제품 207개(양품 170개 · 불량 37개)로 18개 조합을 비교했다. 다른 생산일에서도 같은 성능을 내는지는 추가 검증이 필요하다.</p>
-<div id="tree-decision"></div></section>
-<section class="deck-page reserved shell" id="conclusion" data-title="Conclusion &amp; Insights"><p class="kicker">08</p><h2 lang="en">Conclusion<br><em>&amp; Insights.</em></h2></section>
-</main>
-<footer class="shell"><span>데이터기반제조 3조</span><a href="#intro">처음으로 ↑</a></footer>
-<script src="results.js"></script><script src="process-signals.js"></script><script src="roc-curves.js"></script><script src="roc-view.js"></script><script src="autoencoder-data.js"></script><script src="autoencoder-view.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=resin"></script><script src="tree-interpretation.js"></script><script src="tree-decision.js"></script><script src="evaluation.js?v=tree"></script><script src="app.js?v=cover-next"></script>
+<p class="kicker">05 <i></i> 성능평가 및 한계</p><h2>540가지 실험의 <em>성적표.</em></h2>
+<p class="lead">어떤 조건에서 불량을 더 많이 찾았을까? 다섯 조건을 고르면 선택한 실험의 시험 제품 수와 판정 결과를 볼 수 있다.</p>
+<div class="v9-filters" id="run-filters"></div><p id="run-status" role="status"></p>
+<h3 id="detail-title"></h3><p id="detail-conditions"></p><p class="fine" id="leak-note"></p>
+<div id="detail-matrix"></div><a class="text-link" href="admin.html">전체 실험 비교표 열기 ↗</a></section>
+<section class="deck-page shell" id="metrics" data-title="정확도·정밀도·재현율·F1"><p class="kicker">05 <i></i> 성능평가 및 한계</p>
+<h2>선택한 실험의 <em>네 가지 지표.</em></h2><p class="lead" id="metric-condition"></p>
+<div class="v9-scores" id="scorecards"></div><a class="text-link" href="#performance">실험 조건 바꾸기 ↑</a></section>
+<section class="deck-page shell" id="roc" data-title="ROC 곡선·AUC"><p class="kicker">05 <i></i> 성능평가 및 한계</p>
+<h2>판정 기준을 바꾸면<span class="violet">?</span></h2><p class="lead">불량 판정 문턱을 옮길 때 양품 오검출률과 불량 검출률이 함께 변한다. 같은 전처리와 시험 제품을 사용한 세 모델의 곡선을 비교할 수 있다.</p>
+<div class="v9-curves"><div id="detail-roc"></div><div id="compare-roc"></div></div></section>
+<section class="conclusion shell" id="limits" data-title="결과 해석과 한계"><p class="kicker">05 <i></i> 성능평가 및 한계</p>
+<h2>불량 <span id="total-fail"></span>개 중<br><em id="caught"></em>개를 검출했다.</h2>
+<div class="closing-grid"><div><strong id="reference-f1"></strong><span>대표 조건의 불량 F1</span></div><p id="reference-condition"></p></div>
+<figure class="detection-figure"><figcaption>시험 제품 중 실제 불량 <small>점 하나가 제품 한 개</small></figcaption><div class="detection-dots" aria-hidden="true"></div><div class="detection-key"><span>검출 <b id="hits"></b></span><span>미검출 <b id="misses"></b></span></div></figure>
+<p class="lead">이 결과는 이상치 기준 4 · 층화추출에서 클래스 대체를 제외한 24개 조합 중 불량 F1이 가장 높은 실험이다. 동점이면 AUC가 높은 조합을 표시한다.</p>
+<p class="fine">수업 코드에서는 전체 자료로 IQR 경계를 정하고, 결측 대치와 표준화도 시험 제품을 포함해 수행했다. 클래스 대체는 시험 정답까지 사용한다. 현장 적용 가능성을 평가하려면 학습 자료에서만 전처리 기준을 정하고 다른 생산일의 제품으로 검증해야 한다.</p>
+<div class="end-actions"><a class="text-link" href="#performance">실험 다시 비교하기 ↑</a> · <a class="text-link" href="v6.html">이전 v6 발표와 오토인코더 실험 ↗</a></div></section>
+</main><footer class="shell"><span>데이터기반제조 3조</span><a href="#intro">처음으로 ↑</a></footer>
+<script src="v9-presentation.js?v=1"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=resin"></script><script src="admin-detail.js?v=compare"></script><script src="app.js?v=v9"></script><script src="v9-results.js"></script>
 </body></html>

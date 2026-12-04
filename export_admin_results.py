@@ -1,4 +1,4 @@
-"""Export the aggregate v7 dashboard data from a local copy of the course experiment.
+"""Export the aggregate v9 dashboard data from a local copy of the course experiment.
 
 Example: python export_admin_results.py ../데이터분석입문
 Requires the same Python packages as 통합분석.py.
@@ -22,12 +22,53 @@ METRICS = {"accuracy": "정확도", "precision": "정밀도", "recall": "재현�
 COUNTS = {"tn": "TN", "fp": "FP", "fn": "FN", "tp": "TP", "train": "학습 행", "test": "테스트 행"}
 
 
+def presentation(run, rows):
+    # Use the same limit and population across the introductory charts.
+    frame = run["df3_by_limit"][4]
+    x = frame[run["target_sensors"]]
+    y = frame["PassOrFail"].eq("N").astype(int)
+    correlation = x.corrwith(y)
+    profiles = []
+    for col in correlation.abs().nlargest(3).index:
+        good, fail = x.loc[y == 0, col].dropna(), x.loc[y == 1, col].dropna()
+        edges = np.histogram_bin_edges(x[col].dropna(), bins=12)
+        profiles.append(dict(key=col, r=float(correlation[col]), edges=edges.tolist(),
+                             goodBins=np.histogram(good, edges)[0].tolist(), goodCount=len(good),
+                             failBins=np.histogram(fail, edges)[0].tolist(), failCount=len(fail),
+                             meanGood=float(good.mean()), meanFail=float(fail.mean())))
+    signals = {}
+    for col in ["Hopper_Temperature", "Max_Screw_RPM", "Barrel_Temperature_2", "Plasticizing_Time",
+                "Max_Injection_Pressure", "Filling_Time", "Mold_Temperature_3"]:
+        signals[col] = {name: {"median": round(float(x.loc[y == category, col].median()), 2),
+                               "n": int(x.loc[y == category, col].count())}
+                        for name, category in [("good", 0), ("fail", 1)]}
+    methods = {"mean":"평균", "class":"클래스", "linear":"선형회귀", "tree":"결정나무", "knn":"KNN"}
+    example_col = "Plasticizing_Time"
+    index = x.index[x[example_col].isna()][0]
+    predictions = {key: float(run["impute"](method, x, y).loc[index, example_col])
+                   for key, method in methods.items()}
+    samples = {}
+    for key, method in [("random","단순임의"), ("systematic","계통"), ("stratified","층화")]:
+        train, test = run["split_data"](frame, method)
+        samples[key] = dict(good=int(train.PassOrFail.eq("Y").sum()), fail=int(train.PassOrFail.eq("N").sum()),
+                            testGood=int(test.PassOrFail.eq("Y").sum()), testFail=int(test.PassOrFail.eq("N").sum()))
+    subset = [r for r in rows if r["limit"] == 4 and r["sampling"] == "층화" and r["impute"] != "클래스"]
+    best = max(subset, key=lambda r: (r["f1"], r["auc"]))
+    return dict(meta=dict(profiles=profiles, signals=signals, samples=samples, sampleSize=len(train),
+                          example=dict(predictions=predictions), cohorts=run["outlier_summary"].reset_index().to_dict("records"),
+                          conditions={k: best[k] for k in KEYS_WEB}),
+                runs=[{k: v for k,v in best.items() if k != "roc"}])
+
+
+KEYS_WEB = ["limit", "impute", "sampling", "smote", "model"]
+
+
 def collect(course):
     # The course script writes its results beside itself. Run it in a temporary
     # directory so rebuilding the site preserves all original course files.
     with tempfile.TemporaryDirectory() as temp:
         stage = Path(temp)
-        dataset = Path("데이터셋/labeled_data_v7_261203.csv")
+        dataset = Path("데이터셋/labeled_data_v9_261204.csv")
         (stage / dataset.parent).mkdir()
         shutil.copyfile(course / dataset, stage / dataset)
         script = stage / "통합분석.py"
@@ -49,7 +90,7 @@ def collect(course):
             **{name: int(values[col]) for name, col in COUNTS.items()},
             "roc": list(zip(fpr.tolist(), tpr.tolist())),
         })
-    return rows
+    return rows, presentation(run, rows)
 
 
 if __name__ == "__main__":
@@ -57,7 +98,7 @@ if __name__ == "__main__":
     parser.add_argument("course", type=Path, help="Directory containing 통합분석.py, 데이터셋 and 결과")
     parser.add_argument("--output", type=Path, default=Path(__file__).with_name("admin-results.json"))
     args = parser.parse_args()
-    rows = collect(args.course.resolve())
+    rows, deck = collect(args.course.resolve())
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=args.output.parent, delete=False) as output:
         temp_path = Path(output.name)
     try:
@@ -66,4 +107,6 @@ if __name__ == "__main__":
         os.replace(temp_path, args.output)
     finally:
         temp_path.unlink(missing_ok=True)
+    args.output.with_name("v9-presentation.js").write_text(
+        "window.INTEGRATED = " + json.dumps(deck, ensure_ascii=False, allow_nan=False) + ";\n", encoding="utf-8")
     print(f"{len(rows)} experiments -> {args.output}")

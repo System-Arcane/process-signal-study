@@ -27,8 +27,7 @@ SENSORS = [
     'Max_Injection_Speed', 'Max_Screw_RPM', 'Average_Screw_RPM', 'Max_Injection_Pressure',
     'Max_Switch_Over_Pressure', 'Max_Back_Pressure', 'Average_Back_Pressure',
     *(f'Barrel_Temperature_{n}' for n in range(1, 8)), 'Hopper_Temperature',
-    *(f'Mold_Temperature_{n}' for n in range(1, 13)), 'est_shear_rate_s_inv',
-    'est_viscosity_Pa_s', 'scn_vp_fill_set_pct', 'scn_hold_pressure_MPa',
+    *(f'Mold_Temperature_{n}' for n in range(1, 13)), # 시뮬레이션 4열은 모델 입력에서 제외
 ]
 
 
@@ -47,7 +46,7 @@ def read_input(csv_bytes):
     required = ['_id', 'PassOrFail', *SENSORS]
     absent = [field for field in required if field not in header]
     if absent:
-        raise ValueError('v7 CSV에 필요한 열이 없습니다: ' + ', '.join(absent))
+        raise ValueError('공정 센서 CSV에 필요한 열이 없습니다: ' + ', '.join(absent))
     if len(set(header)) != len(header):
         raise ValueError('CSV에 이름이 중복된 열이 있습니다.')
     for row in reader:
@@ -93,7 +92,7 @@ def split_data(df, sampling):
     if sampling == '층화':
         return train_test_split(df, test_size=TEST_SIZE, random_state=SEED,
                                 stratify=df['PassOrFail'])
-    # 계통: 현재 행 순서(v7은 셔플된 순서)에서 무작위 시작점 + 일정 간격으로 테스트 행 선택
+    # 계통: 현재 행 순서에서 무작위 시작점 + 일정 간격으로 테스트 행 선택
     n_test = int(np.ceil(len(df) * TEST_SIZE))
     step = len(df) / n_test
     start = np.random.RandomState(SEED).uniform(0, step)
