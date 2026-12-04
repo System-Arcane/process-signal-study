@@ -112,9 +112,9 @@
   const groups = integrated ? [
     {name:"문제 정의 및 데이터셋 구축", short:"문제 정의", outline:"1.1 공정과 문제 영역 선정 · 1.2 문제와 분석 질문 정의 · 1.3 데이터셋 설계와 구축", pages:["process","question","dataset"]},
     {name:"수업에서 배운 방법을 적용한 기준 분석", short:"기준 분석", outline:"2.1 기준 분석 수행 및 개선점 확인", pages:["cleaning","overview","signals","missing","sampling","smote","models","forest","knn","baseline-limits"]},
-    {name:"생성형 인공지능을 활용한 대안 개발", short:"대안 개발", outline:"3.1 두 가지 이상의 대안 설계와 구현", pages:["sensor-ae","image-models"]},
-    {name:"결과 비교 및 최종 방법 선정", short:"비교·선정", outline:"4.1 결과 비교와 방법 선정 · 4.2 제조 의사결정 해석", pages:["common-models","performance","metrics","roc","cutoff-comparison","limits","decision-use"]},
-    {name:"제조 현장 적용 및 활용 사례", short:"현장 활용", pages:["factory"]},
+    {name:"생성형 AI를 활용한 대안 개발", short:"대안 개발", outline:"3.1 두 가지 이상의 대안 설계와 구현", pages:["sensor-ae","image-models"]},
+    {name:"비교 및 최종 방법 선정", short:"비교·선정", outline:"4.1 결과 비교와 방법 선정 · 4.2 제조 의사결정 해석", pages:["common-models","performance","metrics","roc","cutoff-comparison","limits","decision-use"]},
+    {name:"실제 제조 현장 적용 및 활용 사례 전시", short:"현장 활용", pages:["factory"]},
     {name:"질의응답", pages:["qa"]}
   ] : [
     {name:"시작", pages:["process","product","dataset"]},
@@ -371,32 +371,25 @@
     }
     return 1;
   }
-  const bestRun = study.runs.reduce((best, r) => r.f1 > best.f1 ? r : best);
-  if (integrated) {
-    byId("total-fail").textContent = bestRun.tp + bestRun.fn;
-    byId("caught").textContent = bestRun.tp;
-    byId("hits").textContent = bestRun.tp + "개";
-    byId("misses").textContent = bestRun.fn + "개";
-    byId("reference-f1").textContent = bestRun.f1.toFixed(3);
-    byId("reference-condition").textContent = bestRun.impute + " 대체 · 층화추출 · SMOTE " + bestRun.smote + " · " + bestRun.model
-      + " 조합의 결과다. 시험 양품 " + (bestRun.tn + bestRun.fp) + "개 중 " + bestRun.fp + "개에도 불량 경보가 발생했다.";
+  if (!integrated) {
+    const bestRun = study.runs.reduce((best, r) => r.f1 > best.f1 ? r : best);
+    const dots = document.querySelector(".detection-dots");
+    for (let i = 0; i < bestRun.tp + bestRun.fn; i++) {
+      const dot = document.createElement("i");
+      dot.className = i < bestRun.tp ? "found" : "missed";
+      dot.style.setProperty("--delay", (i * 16) + "ms");
+      dots.append(dot);
+    }
+    const reveal = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("on-screen");
+          reveal.unobserve(entry.target);
+        }
+      });
+    }, {threshold:.25});
+    reveal.observe(dots);
   }
-  const dots = document.querySelector(".detection-dots");
-  for (let i = 0; i < bestRun.tp + bestRun.fn; i++) {
-    const dot = document.createElement("i");
-    dot.className = i < bestRun.tp ? "found" : "missed";
-    dot.style.setProperty("--delay", (i * 16) + "ms");
-    dots.append(dot);
-  }
-  const reveal = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("on-screen");
-        reveal.unobserve(entry.target);
-      }
-    });
-  }, {threshold:.25});
-  reveal.observe(dots);
 
   function updateScroll() {
     pending = false;

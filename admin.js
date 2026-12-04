@@ -124,7 +124,7 @@ function select(item, row) {
     && other.sampling === item.sampling && other.smote === item.smote);
   window.renderAdminComparison(peers);
   window.renderAdminDetail(item);
-  document.dispatchEvent(new CustomEvent("sensor-run-selected", {detail:item}));
+  document.dispatchEvent(new CustomEvent("sensor-run-selected", {detail:{row:item, runs:experiments}}));
 }
 
 async function start() {
