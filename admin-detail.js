@@ -58,6 +58,18 @@
       <div class="ad-key"><span>선택한 모델</span><span>무작위 기준</span></div>`);
   }
 
+  window.renderStudyDiagnostics = (matrix, roc, row) => {
+    renderMatrix(matrix, row);
+    renderRoc(roc, row);
+    // 관리자 화면의 기존 실험 곡선과 접근성 레이블 ID를 구분한다.
+    const chart = roc.querySelector("svg");
+    if (chart) {
+      chart.querySelector("title").id = "common-roc-title";
+      chart.querySelector("desc").id = "common-roc-desc";
+      chart.setAttribute("aria-labelledby", "common-roc-title common-roc-desc");
+    }
+  };
+
   const comparisonModels = [
     { key: "결정나무", label: "결정나무", style: "ad-tree" },
     { key: "랜덤포레스트", label: "랜덤포레스트", style: "ad-forest" },

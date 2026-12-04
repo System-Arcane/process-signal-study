@@ -73,7 +73,7 @@ def collect(course):
         shutil.copyfile(course / dataset, stage / dataset)
         script = stage / "통합분석.py"
         shutil.copyfile(course / script.name, script)
-        run = runpy.run_path(str(script), run_name="__main__")
+        run = runpy.run_path(str(script), run_name="sensor_export")  # 센서 540개 실험만 게시
 
     actual = run["result_df"].set_index(KEYS, verify_integrity=True).sort_index()
     expected = pd.read_csv(course / "결과/통합_성능비교.csv").set_index(KEYS, verify_integrity=True).sort_index()
@@ -98,6 +98,9 @@ if __name__ == "__main__":
     parser.add_argument("course", type=Path, help="Directory containing 통합분석.py, 데이터셋 and 결과")
     parser.add_argument("--output", type=Path, default=Path(__file__).with_name("admin-results.json"))
     args = parser.parse_args()
+    common = args.course / "결과/v9_공통ID_모델성능.json"
+    if not common.is_file():
+        raise FileNotFoundError(f"통합분석.py를 먼저 실행하세요: {common}")
     rows, deck = collect(args.course.resolve())
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=args.output.parent, delete=False) as output:
         temp_path = Path(output.name)
@@ -109,4 +112,5 @@ if __name__ == "__main__":
         temp_path.unlink(missing_ok=True)
     args.output.with_name("v9-presentation.js").write_text(
         "window.INTEGRATED = " + json.dumps(deck, ensure_ascii=False, allow_nan=False) + ";\n", encoding="utf-8")
+    shutil.copyfile(common, args.output.with_name("common-models.json"))
     print(f"{len(rows)} experiments -> {args.output}")

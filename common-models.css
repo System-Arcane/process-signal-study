@@ -1,0 +1,15 @@
+.study-table-wrap { width:100%; max-width:100%; overflow-x:auto; margin:1rem 0; }
+.study-table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; text-align:right; }
+.study-table th,.study-table td { white-space:nowrap; padding:.65rem .5rem; border-bottom:1px solid #cdd1ce; }
+.study-table th:first-child,.study-table td:first-child { text-align:left; }
+.study-table caption { text-align:left; color:#48575a; font-size:.9rem; padding-bottom:.55rem; }
+.study-table button { font:inherit; color:#273b42; background:white; padding:.28rem .52rem; border:1px solid #acb9bc; border-radius:4px; cursor:pointer; }
+.study-table button[aria-pressed=true] { background:#283e46; color:white; border-color:#283e46; }
+.common-results { min-width:0; max-width:100%; }
+.common-results h3 { margin:1.2rem 0 .6rem; }
+.common-diagnostics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2rem; }
+.study-notes { margin:.8rem 0; border-top:1px solid #cdd1ce; padding:.8rem 0; }
+.study-notes summary { cursor:pointer; font-weight:600; }
+.study-notes p { line-height:1.65; }
+#qa .text-link { align-self:flex-start; margin-top:1.5rem; }
+@media(max-width:760px) { .common-diagnostics { grid-template-columns:minmax(0,1fr); gap:.7rem; } }
