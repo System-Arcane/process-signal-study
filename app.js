@@ -69,23 +69,19 @@
       + ". 관측된 양품 " + profile.goodCount + "개와 불량 " + profile.failCount + "개를 집단별 100%로 두고 비교했다.";
   });
 
-  const imputationText = integrated ? {
-    mean: "가소화 시간이 관측된 제품들의 평균을 사용한다.",
-    class: "제품의 실제 양불을 확인하고 같은 범주의 평균을 사용한다. 시험 제품의 정답도 참조한다.",
-    linear: "가소화 시간과 상관이 높은 센서 세 개로 선형회귀식을 학습한다.",
-    tree: "나머지 센서를 입력으로 사용해 가소화 시간을 예측하는 회귀나무를 학습한다.",
-    knn: "값을 알고 있는 제품 일부를 검증용으로 남겨 센서 조합과 이웃 수를 고른 뒤, 가까운 제품들의 값으로 추정한다."
-  } : {
-    mean: "학습 표본에서 관측된 사이클 시간의 평균을 사용한다.",
-    median: "학습 표본의 사이클 시간을 정렬해 가운데 값을 사용한다.",
-    linear: "다른 공정 변수와 사이클 시간의 관계를 선형식으로 학습해 빈 값을 예측한다.",
-    tree: "학습 행의 사이클 시간 제곱오차를 가장 많이 줄이는 변수와 기준값으로 나눈 뒤, 마지막 잎의 평균을 사용한다.",
-    knn: "다른 센서값을 표준화하고, 가장 비슷한 학습 제품 3개의 관측 사이클 시간을 평균한다."
-  };
-  choices("impute-options", [["mean","대표값(평균)"],integrated ? ["class","클래스 평균"] : ["median","중앙값"],["linear","선형회귀"],["tree","결정나무"],["knn","KNN"]], "tree", key => {
-    byId("impute-value").textContent = meta.example.predictions[key].toFixed(3);
-    byId("impute-desc").textContent = imputationText[key];
-  });
+  if (!integrated) {
+    const imputationText = {
+      mean: "학습 표본에서 관측된 사이클 시간의 평균을 사용한다.",
+      median: "학습 표본의 사이클 시간을 정렬해 가운데 값을 사용한다.",
+      linear: "다른 공정 변수와 사이클 시간의 관계를 선형식으로 학습해 빈 값을 예측한다.",
+      tree: "학습 행의 사이클 시간 제곱오차를 가장 많이 줄이는 변수와 기준값으로 나눈 뒤, 마지막 잎의 평균을 사용한다.",
+      knn: "다른 센서값을 표준화하고, 가장 비슷한 학습 제품 3개의 관측 사이클 시간을 평균한다."
+    };
+    choices("impute-options", [["mean","대표값(평균)"],["median","중앙값"],["linear","선형회귀"],["tree","결정나무"],["knn","KNN"]], "tree", key => {
+      byId("impute-value").textContent = meta.example.predictions[key].toFixed(3);
+      byId("impute-desc").textContent = imputationText[key];
+    });
+  }
   const extractionText = integrated ? {
     random: "양불을 구분하지 않고 무작위로 제품을 뽑아 시험 세트를 구성한다.",
     systematic: "현재 행 순서에서 무작위 시작점을 고른 뒤 일정 간격으로 시험 제품을 뽑는다.",
@@ -111,7 +107,7 @@
   });
   const groups = integrated ? [
     {name:"문제 정의 및 데이터셋 구축", short:"문제 정의", outline:"1.1 공정과 문제 영역 선정 · 1.2 문제와 분석 질문 정의 · 1.3 데이터셋 설계와 구축", pages:["process","question","dataset"]},
-    {name:"수업에서 배운 방법을 적용한 기준 분석", short:"기준 분석", outline:"2.1 기준 분석 수행 및 개선점 확인", pages:["cleaning","overview","signals","missing","sampling","smote","models","forest","knn","baseline-limits"]},
+    {name:"수업에서 배운 방법을 적용한 기준 분석", short:"기준 분석", outline:"2.1 전처리 · 추출 방식 · 모델 · 기준 분석의 한계", pages:["preprocessing","cleaning","overview","missing","sampling-intro","sampling","smote","model-intro","models","forest","knn","baseline-limits"]},
     {name:"생성형 AI를 활용한 대안 개발", short:"대안 개발", outline:"3.1 두 가지 이상의 대안 설계와 구현", pages:["sensor-ae","image-models"]},
     {name:"비교 및 최종 방법 선정", short:"비교·선정", outline:"4.1 결과 비교와 방법 선정 · 4.2 제조 의사결정 해석", pages:["common-models","performance","metrics","roc","cutoff-comparison","limits","decision-use"]},
     {name:"실제 제조 현장 적용 및 활용 사례 전시", short:"현장 활용", pages:["factory"]},
@@ -127,12 +123,13 @@
     {name:"Conclusion & Insights", short:"결론", pages:["conclusion"]}
   ].filter(group => group.pages.every(id => byId(id)));
   const short = {
-    question:"1.2 분석 질문", "decision-use":"4.2 의사결정", "baseline-limits":"기준 분석의 한계", "sensor-ae":"오토인코더", "image-models":"이미지 MLP·CNN",
+    question:"1.2 분석 질문", "decision-use":"4.2 의사결정", "baseline-limits":"기준 분석의 한계", "sensor-ae":"오토인코더", "image-models":"이미지 CNN",
     "common-models":"센서 실험 540건", "cutoff-comparison":"이상치·SMOTE", factory:"현장 활용", qa:"질의응답",
     alternatives:"오토인코더", "ae-results":"검출 결과",
     intro:"표지", agenda:"발표 순서", process:integrated ? "1.1 공정 선정" : "사출성형", product:"제품 소개", dataset:integrated ? "1.3 데이터셋 구축" : "자료 가공",
+    preprocessing:"전처리", "sampling-intro":"추출 방식", "model-intro":"모델",
     cleaning:"기본 정리", overview:"이상치", missing:"결측치", signals:"센서 분포",
-    sampling:"추출 방식", smote:"샘플링", models:"결정나무", forest:"랜덤포레스트", knn:"KNN",
+    sampling:integrated ? "학습·시험 분할" : "추출 방식", smote:integrated ? "SMOTE" : "샘플링", models:"결정나무", forest:"랜덤포레스트", knn:"KNN",
     performance:"혼동행렬", metrics:"네 가지 지표", roc:"ROC · AUC", limits:integrated ? "모델 선정" : "한계"
   };
   function pageLink(id, text) {
@@ -172,7 +169,11 @@
     if (group.pages.length > 1) {
       const children = document.createElement("div");
       children.className = "toc-children";
-      group.pages.forEach(id => children.append(pageLink(id,short[id])));
+      group.pages.forEach(id => {
+        const link = pageLink(id,short[id]);
+        if (byId(id).classList.contains("baseline-cover")) link.className = "toc-divider";
+        children.append(link);
+      });
       chapter.append(children);
     }
     rail.append(chapter);
@@ -284,10 +285,10 @@
     {at:.83, title:"금형 속 몰딩 형상을 따라 충전", sensor:"Filling_Time"},
     {at:1, title:"냉각 후 앞유리 몰딩 이형", sensor:"Mold_Temperature_3"}
   ];
-  const storyStops = [
+  const storyStops = (integrated ? [["intro",0], ["process",.17], ["dataset",1]] : [
     ["intro",0], ["process",.17], ["dataset",.33], ["cleaning",.40], ["overview",.50],
     ["missing",.67], ["sampling",.83], ["smote",1]
-  ].map(([id, at]) => ({section:byId(id), at}));
+  ]).map(([id, at]) => ({section:byId(id), at}));
   const caption = byId("scene-caption");
   const previews = [...document.querySelectorAll("[data-cycle-preview]")];
   function previewLabel(text, pressed) {
@@ -411,6 +412,9 @@
   window.addEventListener("scroll", scheduleScroll, {passive:true});
   window.addEventListener("resize", scheduleScroll);
   function followLegacyAppendix() {
+    if (integrated && location.hash === "#signals") {
+      byId("signals").open = true;
+    }
     const target = {"#extra-1":"alternatives","#extra-2":"decision","#extra-3":"conclusion"}[location.hash];
     const archiveTarget = target || location.hash.slice(1);
     if (integrated && ["alternatives","ae-results","decision","conclusion"].includes(archiveTarget)) {
