@@ -128,12 +128,12 @@
   ].filter(group => group.pages.every(id => byId(id)));
   const short = {
     question:"1.2 분석 질문", "decision-use":"4.2 의사결정", "baseline-limits":"기준 분석의 한계", "sensor-ae":"오토인코더", "image-models":"이미지 MLP·CNN",
-    "common-models":"여섯 모델 비교", "cutoff-comparison":"이상치·SMOTE", factory:"현장 활용", qa:"질의응답",
+    "common-models":"센서 실험 540건", "cutoff-comparison":"이상치·SMOTE", factory:"현장 활용", qa:"질의응답",
     alternatives:"오토인코더", "ae-results":"검출 결과",
     intro:"표지", agenda:"발표 순서", process:integrated ? "1.1 공정 선정" : "사출성형", product:"제품 소개", dataset:integrated ? "1.3 데이터셋 구축" : "자료 가공",
     cleaning:"기본 정리", overview:"이상치", missing:"결측치", signals:"센서 분포",
     sampling:"추출 방식", smote:"샘플링", models:"결정나무", forest:"랜덤포레스트", knn:"KNN",
-    performance:integrated ? "센서 540개 실험" : "혼동행렬", metrics:"네 가지 지표", roc:"ROC · AUC", limits:integrated ? "모델 선정" : "한계"
+    performance:"혼동행렬", metrics:"네 가지 지표", roc:"ROC · AUC", limits:integrated ? "모델 선정" : "한계"
   };
   function pageLink(id, text) {
     const link = document.createElement("a");

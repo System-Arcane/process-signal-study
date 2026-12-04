@@ -66,6 +66,3 @@ tr.selected td:first-child {box-shadow:inset 3px 0 var(--accent)}
 @media(max-width:520px){.brand{gap:5px}.bar a,.bar small,.mode{font-size:12px}.brand img{width:23px;height:23px}.mode{padding-left:7px;margin-left:2px}.fields{grid-template-columns:1fr 1fr}.filters{padding:16px}.wrap{width:calc(100% - 24px)}main.wrap{padding-top:26px}.bar{gap:4px}.bar a{white-space:nowrap}}
 
 .intro details { max-width:78ch; }
-#common-models { border-top:3px solid #315e51; }
-#common-models > .lead { max-width:68ch; }
-#common-models .study-table-wrap { margin-top:1.4rem; }

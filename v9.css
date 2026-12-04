@@ -80,3 +80,23 @@ h2.slide-title,.rubric-title { font-size:clamp(30px,3.5vw,60px); line-height:1.1
   #dataset .cohort-sheet { align-self:stretch; }
   .alignment-study div { padding:8px; }
 }
+
+.sensor-picker { min-width:0; margin-top:.7rem; }
+.sensor-picker .section-line { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:.5rem; }
+.sensor-picker h2 { font-size:1.1rem; margin:0; letter-spacing:normal; }
+.sensor-picker #show-all { border:1px solid var(--hair); padding:.3rem .6rem; border-radius:4px; }
+.sensor-picker .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(8rem,1fr)); gap:.65rem; margin:.6rem 0 1.3rem; }
+.sensor-picker label { font-size:.86rem; }
+.sensor-picker select { display:block; width:100%; margin-top:.25rem; padding:.45rem; border:1px solid var(--hair); border-radius:4px; background:white; }
+.sensor-picker :is(.sort-help,.notice,.note) { color:var(--muted); font-size:.85rem; margin:.35rem 0; }
+.sensor-picker .table-wrap { overflow:auto; max-height:52svh; max-width:100%; border-block:1px solid var(--hair); }
+.sensor-picker table { border-collapse:collapse; width:100%; font-size:.9rem; font-variant-numeric:tabular-nums; }
+.sensor-picker :is(th,td) { white-space:nowrap; text-align:right; padding:.45rem .65rem; border-bottom:1px solid var(--hair); }
+.sensor-picker th { position:sticky; top:0; background:#e8efea; }
+.sensor-picker :is(th,td):first-child { text-align:left; }
+.sensor-picker table button { border:0; padding:0; font:inherit; }
+.sensor-picker .model-button { text-decoration:underline; text-underline-offset:.2em; }
+.sensor-picker tr.selected td { background:#edf2eb; }
+.sensor-picker th[aria-sort=descending] button::after { content:" ↓"; }
+.sensor-picker th[aria-sort=ascending] button::after { content:" ↑"; }
+#detail { scroll-margin-top:calc(var(--head) + 1rem); }

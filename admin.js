@@ -10,13 +10,17 @@ const dimensions = {
 };
 const metricNames = {accuracy:"정확도", precision:"정밀도", recall:"재현율", f1:"F1", auc:"AUC"};
 const conditionNames = {model:"모델", limit:"이상치 기준", impute:"결측치 대체", sampling:"추출 방식", smote:"SMOTE"};
-const columns = {...conditionNames, ...metricNames};
+const columns = {...conditionNames, tp:"불량 검출", fp:"양품 오경보", ...metricNames};
 const collator = new Intl.Collator("ko", {numeric:true});
 let sortKey = "f1";
 let ascending = false;
 let experiments = [];
 let matches = [];
 let selected;
+
+const filterInputs = Object.fromEntries(
+  Array.from(document.querySelectorAll("select[data-factor]"), input => [input.dataset.factor, input])
+);
 
 function optionLabel(key, value) {
   if (key === "limit") return value + "개 이상";
@@ -26,7 +30,7 @@ function optionLabel(key, value) {
 
 function configure() {
   for (const [key, values] of Object.entries(dimensions)) {
-    const select = byId(key);
+    const select = filterInputs[key];
     select.add(new Option("전체", ""));
     for (const value of values) select.add(new Option(optionLabel(key, value), value));
     select.addEventListener("change", filter);
@@ -47,7 +51,7 @@ function configure() {
     byId("column-heads").append(th);
   }
   byId("show-all").addEventListener("click", () => {
-    for (const key of Object.keys(dimensions)) byId(key).value = "";
+    for (const key of Object.keys(dimensions)) filterInputs[key].value = "";
     filter();
   });
 }
@@ -59,7 +63,7 @@ function filter() {
     else th.removeAttribute("aria-sort");
   }
   matches = experiments.filter(row => Object.keys(dimensions).every(key =>
-    !byId(key).value || String(row[key]) === byId(key).value
+    !filterInputs[key].value || String(row[key]) === filterInputs[key].value
   )).sort((a,b) => {
     const left = a[sortKey], right = b[sortKey];
     const order = typeof left === "number" ? left - right : collator.compare(left, right);
@@ -67,7 +71,7 @@ function filter() {
   });
   byId("count").textContent = matches.length + " / " + experiments.length + "건";
   byId("class-note").hidden = !matches.some(row => row.impute === "클래스");
-  byId("split-note").hidden = Boolean(byId("limit").value && byId("sampling").value);
+  byId("split-note").hidden = Boolean(filterInputs.limit.value && filterInputs.sampling.value);
   renderRows();
 }
 
@@ -94,6 +98,8 @@ function renderRows() {
     for (const key of ["limit", "impute", "sampling", "smote"]) {
       row.insertCell().textContent = optionLabel(key, item[key]);
     }
+    row.insertCell().textContent = item.tp + " / " + (item.tp + item.fn);
+    row.insertCell().textContent = item.fp + " / " + (item.tn + item.fp);
     for (const metric of Object.keys(metricNames)) {
       const td = row.insertCell();
       td.textContent = item[metric].toFixed(4);
@@ -118,6 +124,7 @@ function select(item, row) {
     && other.sampling === item.sampling && other.smote === item.smote);
   window.renderAdminComparison(peers);
   window.renderAdminDetail(item);
+  document.dispatchEvent(new CustomEvent("sensor-run-selected", {detail:item}));
 }
 
 async function start() {
@@ -136,9 +143,10 @@ async function start() {
     byId("status").textContent = "실험 결과를 불러오지 못했습니다. 페이지를 새로 고쳐주세요.";
     byId("status").hidden = false;
   }
+  if (typeof setupRerun !== "function") return;
   setupRerun(published, rows => {
     experiments = rows;
-    for (const key of Object.keys(dimensions)) byId(key).value = "";
+    for (const key of Object.keys(dimensions)) filterInputs[key].value = "";
     filter();
     byId("status").hidden = true;
   });
