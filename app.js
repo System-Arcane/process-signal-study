@@ -64,9 +64,9 @@
     byId("hist").setAttribute("aria-label", name + " 히스토그램. " + bars.map(b => b.title).join(". "));
     byId("hist-low").textContent = profile.edges[0].toFixed(2) + " " + profileUnits[key];
     byId("hist-high").textContent = profile.edges.at(-1).toFixed(2) + " " + profileUnits[key];
-    byId("hist-note").textContent = "평균은 양품 " + profile.meanGood.toFixed(2) + " " + profileUnits[key]
+    byId("hist-note").textContent = "평균 · 양품 " + profile.meanGood.toFixed(2) + " " + profileUnits[key]
       + ", 불량 " + profile.meanFail.toFixed(2) + " " + profileUnits[key]
-      + "다. 관측된 양품 " + profile.goodCount + "개와 불량 " + profile.failCount + "개를 집단별 100%로 두고 비교했다.";
+      + ". 관측된 양품 " + profile.goodCount + "개와 불량 " + profile.failCount + "개를 집단별 100%로 두고 비교했다.";
   });
 
   const imputationText = integrated ? {
@@ -142,6 +142,24 @@
     return link;
   }
   const rail = byId("section-links");
+  const tocButton = byId("mobile-toc");
+  if (tocButton) {
+    const nav = tocButton.closest("nav");
+    const setOpen = open => {
+      nav.toggleAttribute("data-open", open);
+      tocButton.setAttribute("aria-expanded", String(open));
+    };
+    tocButton.addEventListener("click", () => setOpen(!nav.hasAttribute("data-open")));
+    nav.addEventListener("click", event => {
+      if (event.target.closest("a")) setOpen(false);
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && nav.hasAttribute("data-open")) {
+        setOpen(false);
+        tocButton.focus();
+      }
+    });
+  }
   rail.append(pageLink("intro","표지"),pageLink("agenda",integrated ? "발표 목차" : "발표 순서"));
   groups.forEach((group, i) => {
     const first = group.pages[0];

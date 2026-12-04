@@ -4,16 +4,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbfbfc"><meta name="description" content="RG3 사출 직후의 센서 경보와 냉각 후의 이미지 검사를 비교하는 v9 제조 데이터 분석.">
 <title>사출성형 외관 검사 결과 사전 예측 | 데이터기반제조 3조</title>
-<link rel="stylesheet" href="style.css?v=cover-next"><link rel="stylesheet" href="evaluation.css?v=tree"><link rel="stylesheet" href="motion-details.css?v=ae"><link rel="stylesheet" href="admin-detail.css?v=compare"><link rel="stylesheet" href="v9.css?v=course-outline3"><link rel="stylesheet" href="common-models.css">
+<link rel="stylesheet" href="style.css?v=cover-next"><link rel="stylesheet" href="evaluation.css?v=tree"><link rel="stylesheet" href="motion-details.css?v=ae"><link rel="stylesheet" href="admin-detail.css?v=compare"><link rel="stylesheet" href="v9.css?v=review4"><link rel="stylesheet" href="common-models.css?v=review4">
 </head>
 <body>
 <a href="#intro" class="skip">본문으로 이동</a>
 <header class="mast"><div class="head-inner">
-<a class="admin-entry" href="./admin.html">관리자모드</a>
+<a class="admin-entry" href="./admin.html">실험 비교표</a>
 <a class="brand" href="#intro"><img class="school-logo" src="school-logo.png" alt="서울과학기술대학교"><span>데이터기반제조</span><small>3조</small></a>
 </div><div class="scroll-line"></div></header>
 <nav class="section-nav" aria-label="발표 목차"><div class="rail-inner">
-<div id="section-links"></div>
+<button id="mobile-toc" type="button" aria-controls="section-links" aria-expanded="false">목차</button><div id="section-links"></div>
 <div id="page-turn"><a id="prev-page" hidden href="#intro"><span aria-hidden="true">←</span> 이전</a><a id="next-page" href="#agenda">다음 <span aria-hidden="true">→</span></a></div>
 </div></nav>
 <main>
@@ -23,11 +23,11 @@
 <div class="hero-top"><div class="hero-copy">
 <p class="kicker"><span class="signal-dot"></span> 데이터기반제조 3조 <span class="slash">/</span> 사출성형</p>
 <h1 class="slide-title">사출성형 외관 검사 결과 사전 예측</h1>
-<p class="hero-desc">제품이 식기를 기다리는 동안, 사출기의 온도·압력·시간 기록으로 외관 검사 결과를 얼마나 미리 알 수 있을까?</p>
+<p class="hero-desc">몰딩은 식은 뒤에야 표면을 검사할 수 있다. 우리는 사출기의 센서 기록에서 불량을 먼저 알아볼 수 있는지 시험했다.</p>
 </div></div>
 <div class="hero-stats">
 <div><span class="num">728</span><span>분석 대상 제품</span></div>
-<div><span class="num">24</span><span>실측 센서 변수</span></div>
+<div><span class="num">24</span><span>센서 분석 입력</span></div>
 <div><span class="num">540</span><span>센서 분류 실험</span></div>
 <button class="motion" id="motion" aria-pressed="true"><span class="pause-icon" aria-hidden="true"></span><span id="motion-label">모션 정지</span></button>
 </div>
@@ -37,33 +37,36 @@
 <p class="rubric-step" lang="en">Step 1. Problem Definition and Dataset Creation</p>
 <h2 class="rubric-title" lang="en">1.1 Choose a process and a problem area</h2>
 <p class="rubric-ko">제조 공정과 문제 영역 선정</p>
-<h3 class="rubric-item" lang="en">Manufacturing processes</h3><p class="lead">사출성형은 플라스틱을 열로 녹여 금형에 주입한 뒤, 식혀서 원하는 형상의 제품을 얻는 공정이다. 팀은 자동차 앞유리 우측 몰딩을 분석 대상으로 정했다.</p>
-<h3 class="rubric-item" lang="en">Manufacturing problem areas</h3><p class="lead"><strong>문제 영역은 생산성 및 운영이다.</strong> 팀원 모두 기계공작법과 생산재료공학에서 재료가 열과 압력을 받아 성형되는 원리를 배웠다. 이 지식을 바탕으로 어떤 센서값을 분석에 남길지 판단하고, 결과를 생산 중 검사 순서에 활용하는 방안까지 검토할 수 있어 이 공정을 선택했다.</p>
+<h3 class="rubric-item" lang="en">Manufacturing processes</h3><p class="lead">금형에 녹인 플라스틱을 채우고 식혀서 자동차 앞유리 우측 몰딩을 만든다. 아래 공정 재생을 누르면 수지가 호퍼에서 금형까지 이동하는 과정을 볼 수 있다.</p>
+<h3 class="rubric-item" lang="en">Manufacturing problem areas</h3><p class="lead"><strong>생산성 및 운영.</strong> 기계공작법과 생산재료공학에서 배운 공정을 골랐다. 온도와 압력이 무엇을 뜻하는지 알아야 어떤 기록을 남길지, 경보가 뜨면 작업자가 어디부터 살펴볼지 설명할 수 있기 때문이다.</p>
 <button type="button" class="cycle-link" data-cycle-preview aria-pressed="false">사출성형 공정 재생</button>
 </div></section>
 <section class="product-page deck-page shell" id="question" data-title="1.2 문제 정의와 분석 질문"><div>
 <h2 class="rubric-title" lang="en">1.2 Define the problem and the analysis question</h2>
 <p class="rubric-ko">문제 정의와 분석 질문</p>
-<h3 class="rubric-item" lang="en">Process research</h3><p class="lead">사출 직후에는 몰딩이 식으면서 수축한다. 작업자는 냉각 후 표면을 눈으로 살펴 양품과 불량을 판정한다.</p><h3 class="rubric-item" lang="en">Problem situation</h3><p class="lead">검사 결과를 기다리는 동안에도 생산은 이어진다. 같은 조건에서 불량이 반복되면 발견이 늦어진 만큼 폐기해야 할 제품이 늘어날 수 있다.</p>
-<p class="lead">또한 육안 검사에서는 경미한 표면 흔적을 두고 검사자나 검사 시점에 따라 판정이 달라질 수 있다. 팀은 먼저 검사 결과를 기다리는 시간을 줄일 방법에 주목했다.</p>
+<h3 class="rubric-item" lang="en">Process research</h3><p class="lead">몰딩은 금형에서 나온 뒤에도 식으면서 수축한다. 작업자는 제품이 식은 뒤 표면을 보고 양품과 불량을 가른다.</p><h3 class="rubric-item" lang="en">Problem situation</h3><p class="lead">판정을 기다리는 사이에도 다음 제품이 나온다. 조건을 바꿔야 할 시점을 놓치면 같은 불량이 반복될 수 있다.</p>
+<p class="lead">작은 표면 자국은 작업자에 따라 판단이 엇갈릴 수도 있다. 이번 분석에서는 먼저 검사할 제품을 센서 기록으로 골라낼 수 있는지 살폈다.</p>
 <h3 class="rubric-item" lang="en">Analysis question</h3><p class="analysis-question">사출 직후의 온도·압력·시간·속도 기록으로, 냉각 후 외관 검사에서 불량으로 판정될 제품을 얼마나 미리 찾을 수 있을까?</p><p class="fine">공정 조사 참고 자료 · KAMP 「사출성형기 AI 데이터셋」</p></div>
 <figure id="product"><img src="product-location.svg" alt="앞유리 우측 가장자리에 표시한 몰딩 위치"><figcaption>분석 대상인 RG3 앞유리 우측 몰딩의 위치</figcaption></figure></section>
 <section class="chapter shell" id="dataset" data-title="1.3 데이터셋 설계와 구축"><div class="copy">
 <h2 class="rubric-title" lang="en">1.3 Design and create the dataset</h2><p class="rubric-ko">데이터셋 설계와 구축</p>
-<h3 class="rubric-item" lang="en">Define analysis variables</h3><p class="lead"><strong>제품 한 개를 한 행으로 잡았다.</strong> 입력 변수 X는 사출 시점에 측정한 온도·압력·시간·속도 등 공정 센서값이다. 목표 변수 Y는 같은 제품의 냉각 후 외관 검사 결과인 양품(Y) 또는 불량(N)이다.</p>
-<h3 class="rubric-item" lang="en">Create the dataset</h3><p class="lead">KAMP의 「사출성형기 AI 데이터셋」을 참고해 생성형 AI와 수작업으로 수업용 데이터를 구성했다. 원본 센서값 사이의 관계를 최대한 보존하면서 한 품목으로 범위를 좁혔다. 결측값·이상값·중복 행을 포함하고 행 순서를 섞어, 전처리와 표본 추출 방식에 따라 불량 검출 결과가 어떻게 달라지는지 비교할 수 있게 했다.</p>
-<div class="data-ledger"><div><span>고유 제품</span><strong>728</strong></div><div><span>양품</span><strong>601</strong></div><div><span>불량</span><strong>127</strong></div></div>
+<h3 class="rubric-item" lang="en">Define analysis variables</h3><p class="lead">온도·압력·시간·속도 등 공정 센서값을 입력(X)으로, 냉각 후 외관 검사 판정을 정답으로 잡았다. 같은 제품 ID가 여러 번 등장하면 첫 기록만 남겼다.</p>
+<h3 class="rubric-item" lang="en">Create the dataset</h3><p class="lead">KAMP 사출성형기 자료에서 RG3 우측 몰딩 한 품목을 골랐다. 팀은 생성형 AI와 수작업으로 불량 사례를 보강하고, 결측값과 이상값을 넣었다. 보강한 사례가 파일 끝에 몰리지 않도록 행을 섞었다.</p>
+
 <details class="study-notes"><summary>데이터를 수정하며 내린 결정</summary><ol class="method-steps"><li>공정 지식으로 보완한 열이 특정 원본 변수에 지나치게 종속되는지 확인하고, 값이 거의 모두 0인 열에 선형회귀를 일괄 적용하는 방식을 재검토했다.</li><li>네 품목을 함께 비교하면 품목 차이가 양불의 차이처럼 보일 수 있어 RG3 우측 몰딩으로 통일했다. 부족한 불량 사례도 보강했다.</li><li>보강한 불량이 파일 끝에 몰리면 계통추출이 행 순서의 영향을 받으므로 행을 무작위로 섞었다. 중복 기록은 제품 ID로 식별하도록 했다.</li></ol></details>
-<p class="fine">최종 v9의 878행에서 중복 ID 150행을 정리했다. 시뮬레이션 변수 4개는 센서 모델에서 제외했다. 제품 사진은 ID가 연결된 628개에 한해 냉각 후 외관검사 대안 실험에 사용했다.</p>
-</div></section>
+<p class="fine">v9 원본은 878행이다. 중복 ID 150행을 정리하면 제품 728개가 남는다.</p>
+</div><figure class="cohort-sheet"><figcaption>제품 ID로 나눈 분석 대상</figcaption><table><thead><tr><th scope="col">제품 집합</th><th scope="col">양품</th><th scope="col">불량</th><th scope="col">계</th></tr></thead><tbody>
+<tr><th scope="row">센서 기록 전체</th><td>601</td><td>127</td><td>728</td></tr>
+<tr><th scope="row">합성 이미지 있음</th><td>601</td><td>27</td><td>628</td></tr><tr><th scope="row">이미지 없음</th><td>0</td><td>100</td><td>100</td></tr></tbody></table>
+<p>이미지가 있는 불량 27개는 가스 19개와 미성형 8개다. 이미지가 없는 100개는 센서 분석에만 들어간다.</p></figure></section>
 <section class="chapter shell" id="cleaning" data-title="기본 정리"><div class="copy"><p class="rubric-step" lang="en">Step 2. Course-Based Baseline Analysis</p><h2 class="rubric-title" lang="en">2.1 Implement the baseline and identify what to improve</h2><p class="rubric-ko">수업에서 배운 방법으로 기준 분석 수행 및 개선점 확인</p>
-<h3 class="rubric-item" lang="en">Prepare the data</h3><p class="lead">먼저 사출 직후 확보되는 실측 센서만으로 양불을 예측했다. 같은 제품이 학습과 시험에 중복으로 들어가는 것을 막고, 실제 운영 때 얻을 수 있는 변수만 남기는 데서 출발했다.</p>
-<ol class="method-steps"><li>시뮬레이션으로 얻은 추정 전단률·점도, 시나리오 충전율·보압 4개 열을 제외한다.</li><li>36개 센서의 결측 표기를 통일하고 소수 둘째 자리로 반올림한 뒤, 중복 ID 150행을 제거한다.</li><li>관측값이 하나 이하인 센서 12개를 제외한다.</li></ol>
+<h3 class="rubric-item" lang="en">Prepare the data</h3><p class="lead">같은 제품이 학습과 시험 양쪽에 들어가지 않도록 ID를 먼저 확인했다. 모델에 넣을 열은 실제 검사 전에도 얻을 수 있는 공정 기록에서 골랐다.</p>
+<ol class="method-steps"><li>시뮬레이션으로 얻은 추정 전단률·점도, 시나리오 충전율·보압 4개 열을 제외한다.</li><li>36개 센서의 결측 표기를 통일하고 소수 둘째 자리로 반올림한 뒤, 중복 ID 150행을 제거한다.</li><li>서로 다른 관측값이 하나 이하인 센서 12개를 제외한다.</li></ol>
 <p class="fine">남은 24개 센서로 불량(N=1)을 예측한다. 제품 ID와 이미지 경로는 제품을 찾아가는 데 쓰고, 양불 판정은 평가의 정답으로 쓴다.</p></div></section>
 <section class="chapter shell" id="overview" data-title="이상치 정리"><div class="copy">
 <p class="kicker">2.1 <i></i> 기준 분석 · 전처리</p>
 <h2 class="slide-title">제품별 이상치 개수에 따른 제외 기준</h2>
-<p class="lead">변수별로 사분위 범위(IQR)를 구했다. Q1 − 1.5 × IQR보다 작거나 Q3 + 1.5 × IQR보다 큰 셀에 표시하고, 한 제품에서 표시된 셀이 몇 개면 제외할지 기준을 2개부터 7개까지 바꿨다. 기준을 바꿔 남는 제품 수를 비교할 수 있다.</p>
+<p class="lead">각 센서에서 사분위 범위(IQR)를 구해 Q1 − 1.5×IQR보다 작거나 Q3 + 1.5×IQR보다 큰 값을 표시했다. 한 제품에 표시가 몇 개 겹치면 제외할지, 아래에서 기준을 바꿔 볼 수 있다.</p>
 <div class="choices" id="cohort-options" aria-label="제외 기준 선택"></div><div class="data-ledger"><div><span>고유 제품</span><strong>728</strong></div><div><span>이상치 제외</span><strong id="cohort-drop">−53</strong></div><div><span>분석 대상</span><strong id="cohort-keep">675</strong></div></div>
 <p class="fine"><span id="cohort-balance"></span> 이후 센서 분포와 결측치 예시는 기준 4를 사용한다.</p>
 </div></section>
@@ -81,7 +84,7 @@
 <section class="chapter shell" id="missing" data-title="결측치 처리"><div class="copy">
 <p class="kicker">2.1 <i></i> 기준 분석 · 전처리 · 결측치 채우기</p>
 <h2 class="slide-title">가소화 시간 결측값의 다섯 가지 대체 방법</h2>
-<p class="lead">675개 제품의 센서 기록에 결측 셀 127개가 남았다. 가소화 시간이 비어 있는 한 제품을 선택해, 같은 빈칸을 다섯 방법이 각각 몇 초로 채우는지 비교했다.</p>
+<p class="lead">이상치 기준 4를 적용하고 남은 675개 제품에서 센서값 127칸이 비었다. 아래 숫자는 같은 제품의 가소화 시간을 다섯 방법으로 채운 결과다.</p>
 <div class="choices" id="impute-options" aria-label="결측치 처리 방법"></div>
 <div class="readout"><span id="impute-value"></span><small>초</small></div>
 <p class="method-desc" id="impute-desc"></p><p class="fine">표시값은 추정한 가소화 시간이다. 이 제품의 실제 가소화 시간은 기록되지 않았다.</p>
@@ -102,35 +105,36 @@
 </div></section>
 </div>
 <section class="model-sheet deck-page shell" id="models" data-title="결정나무">
-<div><p class="kicker" lang="en">Run the baseline</p><h2 class="slide-title">센서값의 분기 규칙으로 양불을 판정하는 결정나무</h2><p class="lead">센서 하나와 기준값 하나를 골라 두 갈래로 나눈다. 양품과 불량이 더 잘 분리되는 질문을 반복하고, 마지막 잎에서 더 많은 범주로 판정한다.</p><p class="fine">통합분석은 분할에 사용할 변수와 경계를 학습 데이터에서 고른다. 시험 제품은 학습한 분기 규칙을 따라 하나의 잎에 도달한다.</p></div>
+<div><p class="kicker" lang="en">Run the baseline</p><h2 class="slide-title">결정나무의 첫 질문</h2><p class="lead">한 번에 센서 하나를 본다. 경계값을 기준으로 제품을 나누고, 각 가지에서 다시 잘 나뉘는 센서와 경계를 찾는다. 마지막 잎에서 더 많은 쪽을 예측한다.</p><p class="fine">오른쪽 그림은 한 번의 분기를 나타낸 예시다.</p></div>
 <figure class="tree-figure"><figcaption>제품 한 개의 판정 과정</figcaption><strong>센서값이 학습한 경계 이하인가?</strong><div class="tree-branches"><div><small>예</small><b>왼쪽 가지</b></div><div><small>아니요</small><b>오른쪽 가지</b></div></div><p>도달한 잎에서 학습 표본이 더 많았던 범주로 판정한다.</p></figure></section>
 <section class="model-sheet deck-page shell" id="forest" data-title="랜덤포레스트">
-<div><p class="kicker">2.1 <i></i> 기준 분석 · 분류 모델</p><h2 class="slide-title">결정나무 200개의 예측을 결합하는 랜덤포레스트</h2><p class="lead">복원추출한 학습 표본으로 여러 결정나무를 만든다. 각 분기에서는 일부 변수 후보를 비교하고, 마지막에는 나무 200개의 예측 확률을 평균해 양불을 판정한다.</p></div>
+<div><p class="kicker">2.1 <i></i> 기준 분석 · 분류 모델</p><h2 class="slide-title">랜덤포레스트는 어떻게 판정할까?</h2><p class="lead">학습 제품을 복원추출해 결정나무 200개를 만들었다. 나무마다 다른 표본과 센서 후보를 보고 계산한 불량 확률을 마지막에 평균한다.</p></div>
 <figure class="forest-figure"><figcaption>결정나무 200개의 예측을 결합</figcaption><div class="forest-grid" aria-hidden="true"></div><p>개별 나무의 불량 확률 → 평균 → 최종 판정</p></figure></section>
 <section class="model-sheet deck-page shell" id="knn" data-title="KNN">
-<div><p class="kicker">2.1 <i></i> 기준 분석 · 분류 모델</p><h2 class="slide-title">가까운 학습 제품 3개로 판정하는 KNN</h2><p class="lead">센서마다 단위가 달라 이상치 제외와 결측 대치를 마친 전체 부분집합의 평균과 표준편차로 표준화한다. 새 제품과 거리가 가까운 학습 제품 3개를 찾고, 그중 더 많은 범주로 판정한다.</p></div>
+<div><p class="kicker">2.1 <i></i> 기준 분석 · 분류 모델</p><h2 class="slide-title">가장 가까운 제품 세 개의 판정</h2><p class="lead">센서마다 단위가 달라 이상치 제외와 결측 대치를 마친 전체 부분집합의 평균과 표준편차로 표준화한다. 새 제품과 거리가 가까운 학습 제품 3개를 찾고, 그중 더 많은 범주로 판정한다.</p></div>
 <figure class="neighbor-figure"><figcaption>이웃 3개의 다수결 예시</figcaption><div class="neighbor-vote"><i>불량</i><i>양품</i><i>불량</i></div><p>불량 2표 · 양품 1표 → <b>불량으로 판정</b></p></figure></section>
 <section class="deck-page shell" id="baseline-limits" data-title="기준 분석의 한계">
 <p class="kicker" lang="en">Identify a limitation</p><h2 class="slide-title">공정 센서로 외관 불량을 예측할 때의 한계</h2>
-<p class="lead">이상치 기준 4에서 양불과 가장 강하게 연관된 센서는 배럴 온도 5였다. 상관계수는 약 0.15였다. 센서 하나의 경계만으로 양품과 불량을 가르기 어렵다.</p>
-<p class="lead">불량 사례가 적고 센서에는 표면의 결함 위치가 기록되지 않는다. 팀은 생성형 AI와 두 가지 대안을 검토했다. 양품의 공정 패턴에서 벗어나는 제품은 오토인코더로, 사진에 나타나는 외관 불량은 MLP와 CNN으로 판별하는 실험을 설계했다.</p></section>
+<p class="lead">이상치 기준 4에서 양불과 상관이 가장 큰 센서는 배럴 온도 5였다. 상관계수는 약 0.15였고, 같은 온도 구간에 양품과 불량이 함께 있었다.</p>
+<p class="lead">센서 기록으로는 몰딩 표면의 어느 부분에 자국이 났는지 알 수 없다. 그래서 양품의 공정 패턴을 익히는 방법과 제품 형태를 직접 보는 방법을 따로 시험했다.</p></section>
 <section class="deck-page shell" id="sensor-ae" data-title="대안 1 · 센서 오토인코더">
 <p class="rubric-step" lang="en">Step 3. Developing Alternatives with Generative AI</p><h2 class="rubric-title" lang="en">3.1 Design and implement at least two alternatives</h2><p class="rubric-ko">생성형 AI를 활용한 두 가지 대안 설계와 구현</p>
-<h3 class="rubric-item" lang="en">Generate options with AI</h3><p class="lead">기준 분석에서 남은 문제는 불량 사례가 적다는 점과 센서로 표면을 직접 볼 수 없다는 점이었다.</p><h3 class="rubric-item" lang="en">Design “at least TWO” alternatives</h3><p class="lead">첫 번째 대안은 양품의 센서 패턴을 익히는 오토인코더다. 두 번째 대안은 냉각 후 촬영한 제품 사진을 분류하는 MLP와 CNN이다. </p><h3 class="rubric-item" lang="en">Implement each in Python</h3><p><strong>대안 1 · 양품 센서 기록의 복원오차</strong></p>
+<h3 class="rubric-item" lang="en">Generate options with AI</h3><p class="lead">팀은 불량 표본이 적다는 점에 주목했다. 양품 기록만으로 이상을 찾을 수 있을지, 센서가 놓친 흔적이 몰딩 표면에는 보일지 두 방향으로 실험을 설계했다.</p><h3 class="rubric-item" lang="en">Design “at least TWO” alternatives</h3><p class="lead">첫 실험에서는 오토인코더가 양품의 센서값을 복원하도록 했다. 두 번째 실험에서는 양불 기록을 참고해 만든 몰딩 이미지로 MLP와 CNN을 학습했다.</p><h3 class="rubric-item" lang="en">Implement each in Python</h3><p><strong>대안 1 · 양품 센서 기록의 복원오차</strong></p>
 <p class="lead">양품 센서값에 작은 잡음을 더한 뒤 원래 값으로 복원하도록 오토인코더를 학습했다. 시험 제품에서는 각 센서의 입력값과 복원값 차이를 제곱해 평균한다.</p>
 <ol class="method-steps"><li>학습 집합의 양품 420개를 복원 학습용 336개와 경보 기준 설정용 84개로 나눈다.</li><li>학습용 양품으로 센서 대치·표준화와 복원을 학습한다.</li><li>양품 84개의 복원오차에서 정한 95백분위수를 넘으면 경보를 낸다. 이 기준에서 시험 불량 8개는 모두 놓쳤고 양품 5개에 경보가 났다.</li></ol>
 <a class="text-link" href="#common-models">공통 시험에서 검출한 제품 수 보기 ↓</a></section>
 <section class="deck-page shell" id="image-models" data-title="대안 2 · 이미지 MLP와 CNN">
-<p class="kicker">3.1 <i></i> 생성형 AI를 활용한 대안 개발</p><h2 class="slide-title">방향을 맞춘 448×64 제품 사진의 외관 분류</h2>
-<p class="lead">제품마다 실루엣의 긴 축과 양 끝의 두께를 구해 두꺼운 끝을 왼쪽으로 돌렸다. 가느다란 끝까지 남도록 배경을 자르고, 비율을 유지하며 448×64픽셀 RGB 입력으로 맞췄다.</p>
-<div class="data-ledger"><div><span>ID 매칭 사진</span><strong>628</strong></div><div><span>학습 제품</span><strong>439</strong></div><div><span>시험 제품</span><strong>189</strong></div></div>
-<p class="fine">MLP는 정렬된 픽셀을 한 줄로 펼쳐 학습한다. CNN은 작은 영역을 훑으며 결함의 국소 패턴을 학습한다. 채널 표준화에는 학습 이미지만 썼고, 불량 경보 기준은 학습 집합 안의 3겹 교차검증으로 정했다.</p></section>
+<p class="kicker">3.1 <i></i> 생성형 AI를 활용한 대안 개발</p><h2 class="slide-title">제품 방향을 맞춘 뒤 표면을 비교했다</h2>
+<p class="lead">서로 다른 제품 ID에 연결된 628장은 양불과 불량 사유를 참고해 만든 수업용 합성 이미지다. 이미지마다 몰딩의 긴 축을 찾고 두꺼운 끝을 왼쪽으로 돌렸다. 양 끝을 남기고 배경을 자른 뒤 비율을 유지해 448×64픽셀에 맞췄다.</p>
+<figure class="alignment-study"><div><img src="molding-before.webp" width="550" height="440" alt="넓은 배경에 몰딩이 비스듬하게 놓인 정렬 전 예시"><span>정렬 전</span></div><div><img src="molding-aligned.webp" width="900" height="128" alt="두꺼운 끝이 왼쪽으로 오도록 회전하고 몰딩 주위의 배경을 자른 예시"><span>목표 방향과 여백</span></div><figcaption>팀이 전처리 기준으로 사용한 예시 이미지</figcaption></figure>
+<div class="data-ledger"><div><span>매칭 이미지</span><strong>628</strong></div><div><span>학습 제품</span><strong>439</strong></div><div><span>시험 제품</span><strong>189</strong></div></div>
+<p class="fine">MLP는 픽셀을 한 줄로 펼쳐 읽고, CNN은 작은 영역을 옮겨가며 읽는다. 두 모델 모두 학습 이미지로 채널을 표준화하고 학습 집합의 3겹 교차검증으로 경보 기준을 정했다.</p></section>
 <section class="deck-page shell" id="common-models" data-title="여섯 모델 성능 비교">
 <p class="rubric-step" lang="en">Step 4. Comparison and Final Selection</p><h2 class="rubric-title" lang="en">4.1 Compare the results and choose a final approach</h2><p class="rubric-ko">같은 제품으로 결과 비교 및 최종 방법 선정</p>
-<h3 class="rubric-item" lang="en">Set up the comparison</h3><p class="lead">검사의 우선순위를 정할 때는 실제 불량을 몇 개 놓치는지 먼저 살펴야 한다. 재현율과 함께 양품 오경보 수, 불량 F1, ROC AUC를 확인하고, 센서 경보는 사출 직후에, 이미지 검사는 냉각 후에 쓸 수 있다는 점을 고려했다.</p>
-<p class="lead">사진이 연결된 v9 제품에서 학습 439개와 시험 189개를 ID로 나눴다. 센서 모델 네 개와 이미지 모델 두 개가 같은 양품 181개·불량 8개를 판정했다.</p>
+<h3 class="rubric-item" lang="en">Set up the comparison</h3><p class="lead">불량을 얼마나 놓치는지와 양품에 잘못 경보를 내는 횟수를 함께 봤다. 공정 센서로 내는 사전 경보와 이미지를 확보한 뒤의 외관 분류는 사용할 수 있는 시점도 다르다.</p>
+<p class="lead">이미지와 연결된 628개 ID를 학습 439개와 시험 189개로 나눴다. 아래 여섯 모델은 모두 같은 양품 181개와 불량 8개를 판정했다.</p>
 <h3 class="rubric-item" lang="en">Compare results</h3><div class="common-results" data-common-results></div>
-<details class="study-notes"><summary>여섯 모델의 학습·평가 조건</summary><p>공통 비교는 매칭 제품을 모두 포함한다. 센서 분류기 세 종은 학습 자료의 중앙값과 표준화 계수를 사용하고 학습 표본에 SMOTE를 적용했다. 오토인코더는 양품으로 복원을 학습하고 별도로 둔 양품에서 경보 기준을 정했다. 이미지 분류기는 448×64 RGB를 사용했다.</p><p>사진 경로가 없는 100개는 모두 불량이다. 이 표는 사진이 있는 제품에 대한 결과이며, 센서 전용 540개 실험은 이상치 기준과 시험 구성이 다르다.</p></details></section>
+<details class="study-notes"><summary>여섯 모델의 학습·평가 조건</summary><p>공통 비교는 매칭 제품을 모두 포함한다. 센서 분류기 세 종은 학습 자료의 중앙값과 표준화 계수를 사용하고 학습 표본에 SMOTE를 적용했다. 오토인코더는 양품으로 복원을 학습하고 별도로 둔 양품에서 경보 기준을 정했다. 이미지 분류기는 448×64 RGB를 사용했다.</p><p>이미지가 없는 불량 100개는 이 비교에서 빠졌다. 센서 전용 540개 실험과는 대상 제품과 전처리가 모두 다르다.</p></details></section>
 <section class="results shell" id="performance" data-title="혼동행렬">
 <p class="kicker">4.1 <i></i> 비교 및 최종 방법 선정</p><h2 class="slide-title">센서 실험 조건별 시험 제품과 혼동행렬</h2>
 <p class="lead">불량을 놓치면 같은 조건의 생산이 이어질 수 있어 재현율을 먼저 본다. 양품 오경보와 F1·AUC도 함께 비교한다. 다섯 조건을 고르면 해당 센서 실험의 시험 제품 수와 판정 결과를 볼 수 있다.</p>
@@ -153,23 +157,23 @@
 <h2 class="slide-title">센서 경보의 한계와 외관검사 보조 후보 CNN</h2>
 <div class="closing-grid"><div><strong id="reference-f1"></strong><span>대표 조건의 불량 F1</span></div><p id="reference-condition"></p></div>
 <figure class="detection-figure"><figcaption>대표 센서 실험에서 불량 <span id="total-fail"></span>개 중 <span id="caught"></span>개 검출 <small>점 하나가 제품 한 개</small></figcaption><div class="detection-dots" aria-hidden="true"></div><div class="detection-key"><span>검출 <b id="hits"></b></span><span>미검출 <b id="misses"></b></span></div></figure>
-<p class="lead">이 결과는 이상치 기준 4 · 층화추출에서 클래스 대체를 제외한 24개 조합 중 불량 F1이 가장 높은 실험이다. 동점이면 AUC가 높은 조합을 표시한다.</p>
-<p class="lead">사진이 있는 제품으로 새로 학습한 공통 비교에서는 센서 결정나무가 불량 8개를 모두 놓쳤다. KNN은 3개를 찾았지만 양품 46개에도 경보를 냈다. 센서 경보는 새 생산분에서 검증이 더 필요하다. 냉각 후 외관검사 보조 후보로는 8개를 모두 검출한 448×64 CNN을 선정했다. 학습 내 교차검증에서는 불량 19개 중 12개를 찾았다.</p>
-<p class="fine">센서 540개 실험에서는 전체 자료로 IQR 경계를 정하고, 결측 대치와 표준화도 시험 제품을 포함해 수행했다. 클래스 대체는 시험 정답까지 사용한다. 현장 적용 가능성을 평가하려면 학습 자료에서만 전처리 기준을 정하고 다른 생산일의 제품으로 검증해야 한다.</p>
+<p class="lead">이상치 기준 4와 층화추출을 고정했다. 시험 정답을 쓰는 클래스 대체를 제외한 24개 조합 가운데 불량 F1이 가장 높은 조건이다.</p>
+<p class="lead">이미지가 있는 제품만으로 다시 학습하면 결정나무는 시험 불량 8개를 모두 놓쳤다. CNN은 합성 이미지에서 8개를 모두 검출했지만, 학습 내 교차검증에서는 19개 중 12개를 찾았다. 현장 카메라 영상에서의 성능은 아직 확인하지 않았다.</p>
+<p class="fine">센서 540개 실험은 분할 전에 결측 대치와 표준화를 했고 전체 자료에서 IQR을 구했다. 시험 제품의 정보가 전처리에 반영된 점도 성능 해석에 고려해야 한다.</p>
 <div class="end-actions"><a class="text-link" href="#performance">센서 실험 다시 보기 ↑</a> · <a class="text-link" href="v6.html">이전 v6 발표와 오토인코더 실험 ↗</a></div></section>
 <section class="deck-page shell" id="decision-use" data-title="4.2 제조 의사결정 해석">
 <h2 class="rubric-title" lang="en">4.2 Interpret the choice for the manufacturing decision</h2><p class="rubric-ko">모델 선택이 생산 현장의 판단에 주는 의미</p>
-<h3 class="rubric-item" lang="en">Visualize the finding</h3><p><a class="text-link" href="#limits">대표 센서 실험의 불량 검출 결과 보기</a></p><h3 class="rubric-item" lang="en">Answer the question</h3><p class="lead">대표 센서 실험에서는 냉각 후 확인된 불량 36개 중 32개를 사출 직후에 찾아냈다(재현율 88.9%). 양품 167개 중 13개에도 경보가 발생했다(7.8%). </p><h3 class="rubric-item" lang="en">Apply the finding</h3><p class="lead">경보가 뜬 제품은 우선 검사 대상으로 표시하고 최종 양불은 외관 검사로 확인하는 방안을 검토했다.</p>
-<p class="fine">사진이 연결된 제품만으로 다시 학습한 공통 시험에서는 센서 결정나무가 불량 8개를 모두 놓쳤다. 사전 경보의 현장 성능은 다른 생산일의 제품으로 확인해야 한다. 냉각 후 검사 보조 후보로는 공통 시험에서 불량 8개를 검출한 CNN을 선정했다.</p></section>
+<h3 class="rubric-item" lang="en">Visualize the finding</h3><div class="decision-results"><div><span>대표 센서 실험 · 시험 203개</span><b>32 <small>/ 36</small></b><p>불량 36개 중 32개 검출. 이미지가 없는 불량에서 26/29개, 이미지가 있는 불량에서 6/7개를 찾았다.</p></div><div><span>공통 ID 실험 · 시험 189개</span><b>0 <small>/ 8</small></b><p>매칭 제품만으로 다시 학습한 센서 결정나무의 결과. 같은 시험 ID에서 이미지 CNN은 8/8개를 검출했다.</p></div></div><h3 class="rubric-item" lang="en">Answer the question</h3><p class="lead">대표 센서 실험의 재현율은 88.9%였고 양품 167개 중 13개에도 경보가 났다. 이미지가 있는 제품만 남기면 학습 자료와 시험 불량의 구성이 모두 바뀐다. 두 실험의 검출률 차이에는 이 영향도 들어 있다.</p><h3 class="rubric-item" lang="en">Apply the finding</h3><p class="lead">경보가 뜬 제품부터 표면을 확인하고, 최종 양불은 작업자가 판정하는 용도를 생각했다. 센서 경보로 검사를 생략할 근거는 아직 없다.</p>
+<p class="fine">공통 시험에서는 불량 한 개가 재현율 12.5%p를 바꾼다. 다음 검증에는 다른 생산일의 센서 기록과 같은 ID의 실제 촬영 이미지가 필요하다.</p></section>
 <section class="deck-page shell" id="factory" data-title="제조 현장 활용 시나리오">
-<p class="kicker">현장 활용 <i></i> 검사 순서와 작업자 의사결정</p><h2 class="slide-title">사출 직후 경보와 냉각 후 이미지 검사를 연결하는 활용 시나리오</h2>
-<ol class="method-steps"><li><strong>사출 직후</strong> · 센서 모델이 경보를 낸 제품 ID를 외관검사 우선 목록에 올린다.</li><li><strong>냉각 후</strong> · 사진을 촬영해 448×64 CNN으로 확인하고 작업자가 외관검사 판정을 기록한다.</li><li><strong>경보가 연속될 때</strong> · 해당 시간대 온도·압력·사출 속도를 기준 조건과 대조해 조정 여부를 결정한다.</li></ol>
-<p class="fine">수업 실험에서 검토한 운영 시나리오다. 실제 투입 전에는 다른 생산일의 제품으로 미검출, 오경보 및 검사 부담을 다시 측정해야 한다.</p></section>
+<p class="kicker">현장 활용 <i></i> 검사 순서와 작업자 의사결정</p><h2 class="slide-title">경보가 뜨면 무엇부터 확인할까?</h2>
+<ol class="method-steps"><li><strong>사출 직후</strong> · 센서 모델이 경보를 낸 제품 ID를 외관검사 우선 목록에 올린다.</li><li><strong>냉각 후</strong> · 몰딩을 촬영하고, 작업자의 판정과 CNN의 경보를 같은 ID에 기록해 둘이 엇갈린 제품을 확인한다.</li><li><strong>경보가 연속될 때</strong> · 해당 시간대 온도·압력·사출 속도를 기준 조건과 대조해 조정 여부를 결정한다.</li></ol>
+<p class="fine">현장에서 확인할 항목은 세 가지다. 불량을 놓친 건수, 양품에 낸 경보 건수, 우선검사로 줄어든 대기 시간이다. 이번 실험은 앞의 두 항목만 수업용 데이터에서 측정했다.</p></section>
 <section class="deck-page shell" id="qa" data-title="질의응답">
 <h2 class="slide-title">질의응답</h2>
 <details class="study-notes"><summary>센서 모델과 이미지 모델은 언제 사용할 수 있나요?</summary><p>온도·압력 등 센서값은 사출 직후에 확보된다. 이미지 모델은 제품 표면을 촬영한 뒤에 쓸 수 있다. 그래서 사전 경보와 외관검사 보조의 용도가 다르다.</p></details>
-<details class="study-notes"><summary>시험 불량 8개로 현장 성능을 판단할 수 있나요?</summary><p>공통 시험에서 한 건을 놓치면 재현율이 12.5%p 바뀐다. 다른 생산일과 더 많은 불량 유형에서 검증해야 한다.</p></details>
+<details class="study-notes"><summary>시험 불량 8개로 현장 성능을 판단할 수 있나요?</summary><p>합성 이미지 8개를 모두 맞혀도 실제 촬영 조건에서 같은 결과가 나온다고 볼 수 없다. 촬영일·조명·불량 유형을 달리해 다시 검증해야 한다.</p></details>
 <a class="text-link" href="#common-models">여섯 모델 비교로 돌아가기 ↑</a></section>
 </main><footer class="shell"><span>데이터기반제조 3조</span><a href="#intro">처음으로 ↑</a></footer>
-<script src="v9-presentation.js?v=1"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=resin"></script><script src="admin-detail.js?v=common"></script><script src="app.js?v=course-outline3"></script><script src="common-models.js"></script><script src="v9-results.js"></script>
+<script src="v9-presentation.js?v=1"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=resin"></script><script src="admin-detail.js?v=common"></script><script src="app.js?v=review4"></script><script src="common-models.js?v=review4"></script><script src="v9-results.js"></script>
 </body></html>

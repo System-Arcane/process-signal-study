@@ -13,3 +13,8 @@
 .study-notes p { line-height:1.65; }
 #qa .text-link { align-self:flex-start; margin-top:1.5rem; }
 @media(max-width:760px) { .common-diagnostics { grid-template-columns:minmax(0,1fr); gap:.7rem; } }
+
+.study-table thead { background:#e8efea; color:#233f39; }
+.study-table tr:has(button[aria-pressed=true]) td { background:#f0f4ed; }
+.study-table-wrap:focus-visible { outline:2px solid #305e52; outline-offset:2px; }
+.study-table td { font-variant-numeric:tabular-nums; }

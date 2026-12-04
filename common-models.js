@@ -35,7 +35,7 @@
     const buttons = new Map();
     function select(row) {
       for (const [name,button] of buttons) button.setAttribute("aria-pressed",String(name === row.모델));
-      label.textContent = row.모델 + " · 시험 " + study.test + "개";
+      label.textContent = row.모델 + " · v9 공통 시험 " + study.test + "개";
       window.renderStudyDiagnostics(matrix,roc,{tn:row.TN, fp:row.FP, fn:row.FN, tp:row.TP, auc:row.ROC_AUC, roc:row.roc});
     }
     for (const row of study.rows) {
@@ -52,7 +52,7 @@
         } else if (key === "TP" || key === "FP") {
           cell.textContent = row[key] + " / " + (key === "TP" ? study.fail : study.good);
         } else {
-          cell.textContent = key === "입력" ? row[key] : row[key].toFixed(3);
+          cell.textContent = key === "입력" ? row[key].replace("이미지", "합성 이미지") : row[key].toFixed(3);
         }
       }
     }

@@ -114,7 +114,7 @@ function select(item, row) {
   selected = row;
   row.classList.add("selected");
   row.querySelector("button").setAttribute("aria-pressed","true");
-  const peers = matches.filter(other => other.limit === item.limit && other.impute === item.impute
+  const peers = experiments.filter(other => other.limit === item.limit && other.impute === item.impute
     && other.sampling === item.sampling && other.smote === item.smote);
   window.renderAdminComparison(peers);
   window.renderAdminDetail(item);
