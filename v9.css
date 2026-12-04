@@ -15,3 +15,28 @@
 .v9-curves .ad-comparison-grid { display:block; }
 #overview .choices { margin-top:1rem; }
 @media(max-width:780px) { .v9-curves { grid-template-columns:minmax(0,1fr); } }
+
+/* English slide headings and their Korean translations share one semantic heading. */
+.slide-title { text-wrap:balance; letter-spacing:-.048em; overflow-wrap:break-word; }
+.slide-title > [lang=en] { display:block; }
+h1.slide-title { font-size:clamp(38px,4.55vw,78px); line-height:1.04; }
+h2.slide-title { font-size:clamp(32px,3.85vw,66px); line-height:1.07; }
+.slide-title small { display:block; margin-top:.55em; font-size:clamp(16px,1.35vw,23px); line-height:1.4; letter-spacing:-.035em; font-weight:520; color:var(--muted); }
+.profile .slide-title small { color:#c6d0d0; }
+#agenda-list strong[lang=en] { letter-spacing:-.034em; text-wrap:balance; }
+#agenda-list span[lang=ko] { font-size:clamp(13px,1.05vw,17px); }
+#section-links .toc-major[lang=en] { overflow-wrap:anywhere; font-size:13px; letter-spacing:-.025em; }
+#section-links .toc-major small { display:block; color:var(--muted); font-size:10px; font-weight:450; margin-top:1px; }
+@media(max-width:660px) {
+  #section-links .toc-major[lang=en] { font-size:10px; }
+  #section-links .toc-major small { font-size:9px; }
+  .hero h1.slide-title { font-size:clamp(31px,8.5vw,42px); }
+  .slide-title small { font-size:15px; }
+}
+
+.kicker.chapter-label { display:block; text-transform:none; }
+.chapter-label [lang=en] { display:block; font-size:clamp(14px,1.1vw,18px); font-weight:650; letter-spacing:0; }
+.chapter-label [lang=ko] { display:block; font-size:12px; font-weight:450; margin-top:2px; letter-spacing:0; }
+@media(max-width:360px) {
+  #story:not([data-past-cover]) .stage-art { top:max(335px,44%); }
+}

@@ -110,12 +110,12 @@
     byId("smote-bad").textContent = count;
   });
   const groups = integrated ? [
-    {name:"문제 정의 및 데이터셋 구축", short:"문제 정의", pages:["process","product","question","dataset"]},
-    {name:"수업에서 배운 방법을 적용한 기준 분석", short:"기준 분석", pages:["cleaning","overview","signals","missing","sampling","smote","models","forest","knn","baseline-limits"]},
-    {name:"생성형 AI를 활용한 대안 개발", short:"대안 개발", pages:["sensor-ae","image-models"]},
-    {name:"비교 및 최종 방법 선정", short:"비교·선정", pages:["common-models","performance","metrics","roc","cutoff-comparison","limits"]},
-    {name:"제조 현장 활용 사례", short:"현장 활용", pages:["factory"]},
-    {name:"Q&A", pages:["qa"]}
+    {name:"Problem Definition and Dataset Creation", ko:"문제 정의 및 데이터셋 구축", nav:"Problem & Data", short:"문제 정의", pages:["process","product","question","dataset"]},
+    {name:"Course-Based Baseline Analysis", ko:"수업에서 배운 방법을 적용한 기준 분석", nav:"Baseline", short:"기준 분석", pages:["cleaning","overview","signals","missing","sampling","smote","models","forest","knn","baseline-limits"]},
+    {name:"Developing Alternatives with Generative AI", ko:"생성형 AI를 활용한 대안 개발", nav:"Alternatives", short:"대안 개발", pages:["sensor-ae","image-models"]},
+    {name:"Comparison and Final Selection", ko:"비교 및 최종 방법 선정", nav:"Comparison", short:"비교·선정", pages:["common-models","performance","metrics","roc","cutoff-comparison","limits"]},
+    {name:"Manufacturing Application Scenario", ko:"제조 현장 활용 시나리오", nav:"Application", short:"현장 활용", pages:["factory"]},
+    {name:"Questions and Answers", ko:"질의응답", nav:"Q&A", pages:["qa"]}
   ] : [
     {name:"시작", pages:["process","product","dataset"]},
     {name:"데이터 전처리", pages:["cleaning","overview","missing","signals"]},
@@ -130,10 +130,10 @@
     question:"분석 질문", "baseline-limits":"기준 분석의 한계", "sensor-ae":"오토인코더", "image-models":"이미지 MLP·CNN",
     "common-models":"여섯 모델 비교", "cutoff-comparison":"이상치·SMOTE", factory:"현장 활용", qa:"질의응답",
     alternatives:"오토인코더", "ae-results":"검출 결과",
-    intro:"표지", agenda:"발표 순서", process:"사출성형", product:"제품 소개", dataset:"자료 가공",
+    intro:"표지", agenda:"발표 순서", process:"사출성형", product:"제품 소개", dataset:integrated ? "데이터셋 구축" : "자료 가공",
     cleaning:"기본 정리", overview:"이상치", missing:"결측치", signals:"센서 분포",
     sampling:"추출 방식", smote:"샘플링", models:"결정나무", forest:"랜덤포레스트", knn:"KNN",
-    performance:integrated ? "센서 540개 실험" : "혼동행렬", metrics:"네 가지 지표", roc:"ROC · AUC", limits:integrated ? "센서 모델 선정" : "한계"
+    performance:integrated ? "센서 540개 실험" : "혼동행렬", metrics:"네 가지 지표", roc:"ROC · AUC", limits:integrated ? "모델 선정" : "한계"
   };
   function pageLink(id, text) {
     const link = document.createElement("a");
@@ -145,9 +145,26 @@
   rail.append(pageLink("intro","표지"),pageLink("agenda","발표 순서"));
   groups.forEach((group, i) => {
     const first = group.pages[0];
+    if (group.ko && group.pages.length > 1) {
+      const heading = byId(first).querySelector(".kicker");
+      const en = document.createElement("span"), ko = document.createElement("span");
+      en.lang = "en";
+      en.textContent = group.name;
+      ko.lang = "ko";
+      ko.textContent = group.ko;
+      heading.classList.add("chapter-label");
+      heading.replaceChildren(en, ko);
+    }
     const chapter = document.createElement("div");
     chapter.className = "toc-group";
-    const entry = pageLink(first, group.short || group.name);
+    const entry = pageLink(first, group.nav || group.short || group.name);
+    if (group.ko) {
+      entry.lang = "en";
+      const translation = document.createElement("small");
+      translation.lang = "ko";
+      translation.textContent = group.short || group.ko;
+      entry.append(translation);
+    }
     entry.className = "toc-major";
     entry.title = group.name;
     chapter.append(entry);
@@ -166,7 +183,13 @@
     const title = document.createElement("strong");
     title.textContent = group.name;
     indexLink.append(number,title);
-    if (group.pages.length > 1) {
+    if (group.ko) {
+      title.lang = "en";
+      const translation = document.createElement("span");
+      translation.lang = "ko";
+      translation.textContent = group.ko;
+      indexLink.append(translation);
+    } else if (group.pages.length > 1) {
       const detail = document.createElement("span");
       detail.textContent = group.pages.map(id => short[id]).join(" · ");
       indexLink.append(detail);
