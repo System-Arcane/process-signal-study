@@ -136,3 +136,33 @@ h2.slide-title,.rubric-title { font-size:clamp(30px,3.5vw,60px); line-height:1.1
   .baseline-cover nav { max-width:26rem; }
   .impute-methods div { gap:.6rem; grid-template-columns:5.6rem minmax(0,1fr); }
 }
+
+.correlation-page {
+  display:grid; grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);
+  gap:clamp(1.5rem,3.5vw,4rem); align-content:center; align-items:center;
+}
+.correlation-examples { margin:1.5rem 0 0; }
+.correlation-examples div { border-top:1px solid var(--hair); padding:.75rem 0; }
+.correlation-examples dt { font-weight:650; color:#21483e; }
+.correlation-examples dd { margin:.35rem 0 0; }
+.correlation-examples strong { font-variant-numeric:tabular-nums; margin-right:.3rem; }
+.correlation-figure { margin:0; min-width:0; }
+.correlation-figure figcaption { font-size:1rem; font-weight:650; }
+.heatmap-zoom { display:inline-flex; gap:.4rem; align-items:center; cursor:pointer; margin:.55rem 0; }
+.correlation-viewport { overflow:auto; background:white; border:1px solid var(--hair); }
+.correlation-viewport img { display:block; width:100%; height:auto; max-width:none; }
+.correlation-figure:has(input:checked) .correlation-viewport { max-height:62svh; }
+.correlation-figure:has(input:checked) img { width:max(100%,94rem); }
+.correlation-figure .fine { margin:.65rem 0 0; }
+@media (max-width:900px) { .correlation-page { grid-template-columns:minmax(0,1fr); } }
+
+.knn-results { margin:1.4rem 0; padding:clamp(1rem,2vw,1.6rem); background:#edf3ed; }
+.knn-results figcaption { font-weight:650; color:#244b3f; }
+.knn-results dl { display:grid; gap:1rem; grid-template-columns:repeat(3,minmax(0,1fr)); margin:1rem 0; }
+.knn-results dt { font-size:.85rem; color:#3b544e; }
+.knn-results dd { font-size:clamp(1.5rem,2.8vw,2.7rem); font-variant-numeric:tabular-nums; line-height:1.15; margin:.3rem 0 0; }
+.knn-results small { font-size:.52em; }
+@media (max-width:550px) {
+  .knn-results dl { grid-template-columns:1fr; gap:.45rem; }
+  .knn-results dl > div { display:flex; justify-content:space-between; align-items:baseline; }
+}

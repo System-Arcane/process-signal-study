@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbfbfc"><meta name="description" content="RG3 사출 직후의 센서 경보와 냉각 후의 이미지 검사를 비교하는 v9 제조 데이터 분석.">
 <title>사출성형 외관 검사 결과 사전 예측 | 데이터기반제조 3조</title>
-<link rel="stylesheet" href="style.css?v=cover-next"><link rel="stylesheet" href="evaluation.css?v=tree"><link rel="stylesheet" href="motion-details.css?v=ae"><link rel="stylesheet" href="admin-detail.css?v=compare"><link rel="stylesheet" href="v9.css?v=baseline13"><link rel="stylesheet" href="common-models.css?v=review4">
+<link rel="stylesheet" href="style.css?v=cover-next"><link rel="stylesheet" href="evaluation.css?v=tree"><link rel="stylesheet" href="motion-details.css?v=ae"><link rel="stylesheet" href="admin-detail.css?v=compare"><link rel="stylesheet" href="v9.css?v=slides1206"><link rel="stylesheet" href="common-models.css?v=review4">
 </head>
 <body>
 <a href="#intro" class="skip">본문으로 이동</a>
@@ -60,7 +60,7 @@
 <tr><th scope="row">합성 이미지 있음</th><td>601</td><td>27</td><td>628</td></tr><tr><th scope="row">이미지 없음</th><td>0</td><td>100</td><td>100</td></tr></tbody></table>
 <p>이미지가 있는 불량 27개는 가스 19개와 미성형 8개다. 이미지가 없는 100개는 센서 분석에만 들어간다.</p></figure></section>
 </div>
-<section id="preprocessing" class="baseline-cover shell" data-title="전처리"><div><p class="rubric-step" lang="en">Step 2. Course-Based Baseline Analysis</p><h2>전처리</h2></div><nav aria-label="전처리 세부 항목"><a href="#cleaning">데이터 정리 <span aria-hidden="true">↗</span></a><a href="#overview">이상치 처리 <span aria-hidden="true">↗</span></a><a href="#missing">결측치 처리 <span aria-hidden="true">↗</span></a></nav></section>
+<section id="preprocessing" class="baseline-cover shell" data-title="전처리"><div><p class="rubric-step" lang="en">Step 2. Course-Based Baseline Analysis</p><h2>전처리</h2></div><nav aria-label="전처리 세부 항목"><a href="#cleaning">데이터 정리 <span aria-hidden="true">↗</span></a><a href="#overview">이상치 처리 <span aria-hidden="true">↗</span></a><a href="#correlation">상관계수 히트맵 <span aria-hidden="true">↗</span></a><a href="#missing">결측치 처리 <span aria-hidden="true">↗</span></a></nav></section>
 <section class="baseline-page deck-page shell" id="cleaning" data-title="기본 정리"><div class="copy"><h2 class="rubric-title" lang="en">2.1 Implement the baseline and identify what to improve</h2><p class="rubric-ko">수업에서 배운 방법으로 기준 분석 수행 및 개선점 확인</p>
 <h3 class="rubric-item" lang="en">Prepare the data</h3><p class="lead">같은 제품이 학습과 시험 양쪽에 들어가지 않도록 ID를 먼저 확인했다. 모델에 넣을 열은 실제 검사 전에도 얻을 수 있는 공정 기록에서 골랐다.</p>
 <ol class="method-steps"><li>시뮬레이션으로 얻은 추정 전단률·점도, 시나리오 충전율·보압 4개 열을 제외한다.</li><li>36개 센서의 결측 표기를 통일하고 소수 둘째 자리로 반올림한 뒤, 중복 ID 150행을 제거한다.</li><li>서로 다른 관측값이 하나 이하인 센서 12개를 제외한다.</li></ol>
@@ -73,6 +73,22 @@
 <p class="fine"><span id="cohort-balance"></span> 이후 센서 분포와 결측치 예시는 기준 4를 사용한다.</p>
 </div></section>
 
+<section class="deck-page shell correlation-page" id="correlation" data-title="센서 상관계수 히트맵">
+<div class="correlation-copy">
+<p class="kicker">2.1 <i></i> 기준 분석 · 전처리</p>
+<h2 class="slide-title">함께 변하는 센서 찾기</h2>
+<p class="lead">센서 기록의 빈칸을 추정하려면 어떤 다른 센서를 참고할 수 있을까? 이상치 기준 4를 적용한 v9 제품 675개에서 두 값이 모두 기록된 행으로 피어슨 상관계수(<i>r</i>)를 구했다.</p>
+<dl class="correlation-examples">
+<div><dt>금형 온도 3 ↔ 금형 온도 4</dt><dd><strong>0.973</strong> 두 온도가 함께 오르내려 결측값을 보정할 때 서로 참고할 수 있다.</dd></div>
+<div><dt>배럴 온도 5 ↔ 양불 판정</dt><dd><strong>0.148</strong> 전체 센서 중 양불과의 상관이 가장 컸지만, 이 온도 하나로 양품과 불량을 가르기는 어렵다.</dd></div>
+</dl></div>
+<figure class="correlation-figure">
+<figcaption>센서 24개와 외관 검사 판정의 상관계수</figcaption>
+<label class="heatmap-zoom"><input id="heatmap-zoom" type="checkbox"> 셀 확대</label>
+<div class="correlation-viewport" role="region" tabindex="0" aria-label="센서 상관계수 히트맵. 확대하면 가로와 세로로 스크롤할 수 있습니다.">
+<img src="v9-sensor-correlations.webp" width="2200" height="1757" alt="v9 상관행렬. 가로와 세로는 같은 25개 변수이며 각 칸은 두 변수의 상관계수다. 대각선은 1이고, 금형 온도 3과 4는 0.97이다."></div>
+<p class="fine">첫 행과 첫 열은 외관 판정(PassOrFail, 불량=1)이다. 양수는 같은 방향, 음수는 반대 방향으로 변하는 경향을 뜻한다.</p>
+</figure></section>
 <section class="baseline-page deck-page shell" id="missing" data-title="결측치 처리"><div class="copy">
 <p class="kicker">2.1 <i></i> 기준 분석 · 전처리</p>
 <h2 class="slide-title">센서 기록의 빈칸은 어떻게 채웠나?</h2>
@@ -82,10 +98,29 @@
 <div><dt>클래스별 평균</dt><dd>양품과 불량을 나눠 같은 집단의 센서 평균을 썼다. 이 방법은 시험 제품의 양불 정답도 사용한다.</dd></div>
 <div><dt>선형회귀</dt><dd>빈칸이 있는 센서마다 상관이 큰 다른 센서를 최대 세 개 골라 값을 추정했다.</dd></div>
 <div><dt>결정나무</dt><dd>대상 센서값이 기록된 행에서 나머지 센서로 회귀나무를 학습하고 빈칸을 예측했다.</dd></div>
-<div><dt>KNN</dt><dd>대상 센서값이 있는 행 일부를 떼어 두고, 예측 오차가 가장 작은 입력 변수 조합과 이웃 수를 골랐다.</dd></div>
+<div><dt>KNN</dt><dd>관측값이 비슷한 제품을 찾아 대상 센서의 값을 추정했다. 540건의 분류 실험에서는 센서별로 입력 조합과 이웃 수를 골랐다. <a class="text-link" href="#knn-imputation">별도로 진행한 결측값 복원 실험 보기 ↓</a></dd></div>
 </dl>
 <details class="study-notes"><summary>선형회귀 대치에서 검토한 개선안</summary><p>발표에서 제안한 방법은 입력 후보에 |r| &gt; 0.6 조건을 더하고, 조건을 충족하지 못한 센서는 중앙값을 쓰는 것이다. 게시한 540건에서는 상관계수 하한을 두지 않았다. 설명변수의 빈칸은 중앙값으로 먼저 채웠고, 회귀로 추정하지 못한 대상 센서값은 해당 열의 평균으로 채웠다.</p></details>
 </div></section>
+<section class="baseline-page deck-page shell" id="knn-imputation" data-title="KNN 결측값 복원"><div class="copy">
+<p class="kicker">2.1 <i></i> 기준 분석 · 결측치 처리</p>
+<h2 class="slide-title">가까운 제품을 몇 개까지 참고하면 빈칸을 잘 채울까?</h2>
+<p class="lead">값을 알고 있는 센서 칸을 가린 뒤 KNN 회귀가 원래 값에 얼마나 가까이 가는지 확인했다. 양불 비율을 유지해 학습 60%, 이웃 수를 고르는 검증 20%, 마지막 평가 20%로 나눴다.</p>
+<ol class="method-steps">
+<li><strong>입력 두 개 선정.</strong> 학습 자료에서 보정 대상과 피어슨 상관계수의 절댓값이 큰 센서 두 개를 골랐다. 가소화 시간에는 평균 배압과 금형 온도 3번이 선택됐다.</li>
+<li><strong>결측값 복원.</strong> 두 입력을 학습 자료 기준으로 표준화하고 가까운 제품들의 대상값을 평균했다. 두 입력 중 하나라도 비면 대상 센서의 관측 평균을 썼다.</li>
+<li><strong>이웃 수 검증.</strong> k를 3부터 9까지 바꿨다. 센서 6개 각각에 대해 KNN의 평균절대오차를 평균 대치의 평균절대오차로 나누고, 여섯 비율을 평균했다. 1보다 작으면 평균 대치보다 복원 오차가 작다.</li>
+</ol>
+<figure class="knn-results"><figcaption>슬라이드 보고값 · 검증에서 선택한 이웃 수 k=9</figcaption>
+<dl><div><dt>k=3 · 평가 오차 비율</dt><dd>0.6732</dd></div><div><dt>k=9 · 평가 오차 비율</dt><dd>0.6414</dd></div><div><dt>회귀로 채운 결측값</dt><dd>125 <small>/ 128칸</small></dd></div></dl>
+<p class="fine">입력이 부족한 3칸은 대상 센서의 평균으로 채웠다. 보관 코드로 재실행했을 때 검증에서 선택된 이웃 수는 8개였다.</p></figure>
+<details class="study-notes"><summary>슬라이드 보고값과 보관 코드의 재실행 결과</summary>
+<p>보관 코드 <code>knn_v09_261204.py</code>는 v8 데이터를 읽는다. 제품당 이상치 7개 이상을 제외하고 남은 689개를 학습 413개, 검증 138개, 최종 평가 138개로 나눴다. 이 실행에서는 검증 오차 비율이 k=8에서 0.5758, k=9에서 0.5819로 k=8이 선택됐다.</p>
+<div class="study-table-wrap"><table class="study-table"><caption>최종 평가 데이터에서 센서 6개의 평균 오차 비율</caption><thead><tr><th scope="col">비교 출처</th><th scope="col">k=3</th><th scope="col">k=8</th><th scope="col">k=9</th></tr></thead><tbody>
+<tr><th scope="row">발표 슬라이드</th><td>0.6732</td><td>미제시</td><td>0.6414</td></tr>
+<tr><th scope="row">보관 코드 재계산</th><td>0.6738</td><td>0.6506</td><td>0.6422</td></tr></tbody></table></div>
+<p>재계산의 k=9는 동일한 최종 평가 자료에서 비교를 위해 추가로 산출했다. v9 센서 분류 540건의 KNN 대치에서는 스피어만 상관으로 입력 후보를 정하고, 센서별 내부 검증으로 입력 조합과 이웃 수를 선택했다.</p>
+</details></div></section>
 <section id="sampling-intro" class="baseline-cover shell" data-title="추출 방식"><div><p class="kicker">2.1 <i></i> 수업 기준 분석</p><h2>추출 방식</h2></div><nav aria-label="추출 방식 세부 항목"><a href="#sampling">학습·시험 분할 <span aria-hidden="true">↗</span></a><a href="#smote">SMOTE 적용 여부 <span aria-hidden="true">↗</span></a></nav></section>
 <section class="baseline-page deck-page shell" id="sampling" data-title="데이터 추출"><div class="copy">
 <p class="kicker">2.1 <i></i> 기준 분석 · 추출 방식</p><h2 class="slide-title">단순임의·계통·층화 방식의 학습·시험 분할</h2>
@@ -209,6 +244,6 @@
 <details class="study-notes"><summary>센서 모델과 이미지 모델은 언제 사용할 수 있나요?</summary><p>온도·압력 등 센서값은 사출 직후에 확보된다. 이미지 모델은 제품 표면을 촬영한 뒤에 쓸 수 있다. 그래서 사전 경보와 외관검사 보조의 용도가 다르다.</p></details>
 <details class="study-notes"><summary>시험 불량 8개로 현장 성능을 판단할 수 있나요?</summary><p>합성 이미지 8개를 모두 맞혀도 실제 촬영 조건에서 같은 결과가 나온다고 볼 수 없다. 촬영일·조명·불량 유형을 달리해 다시 검증해야 한다.</p></details>
 <a class="text-link" href="#common-models">센서 실험 540건 비교로 돌아가기 ↑</a></section>
-</main><footer class="shell"><span>데이터기반제조 3조</span><a href="https://docs.google.com/presentation/d/1Enh9hyTy_KueNrRIWxwPwqL7CzOGOI1d4VquYTT_ZQ0/edit?slide=id.h155136edb7fff256_0_66#slide=id.h155136edb7fff256_0_66">발표 슬라이드</a><a href="#intro">처음으로 ↑</a></footer>
-<script src="v9-presentation.js?v=1"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=resin"></script><script src="admin-detail.js?v=common"></script><script src="app.js?v=baseline13"></script><script src="v9-results.js?v=slides12"></script><script src="admin.js?v=slides12"></script>
+</main><footer class="shell"><span>데이터기반제조 3조</span><a href="https://docs.google.com/presentation/d/1Enh9hyTy_KueNrRIWxwPwqL7CzOGOI1d4VquYTT_ZQ0/edit?slide=id.h155136edb7fff256_0_55#slide=id.h155136edb7fff256_0_55">발표 슬라이드</a><a href="#intro">처음으로 ↑</a></footer>
+<script src="v9-presentation.js?v=1"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=resin"></script><script src="admin-detail.js?v=common"></script><script src="app.js?v=slides1206"></script><script src="v9-results.js?v=slides12"></script><script src="admin.js?v=slides12"></script>
 </body></html>
