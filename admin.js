@@ -1,6 +1,8 @@
 "use strict";
 
 const byId = id => document.getElementById(id);
+const detailPanel = byId("detail");
+const recallGrid = byId("recall-by-method");
 const dimensions = {
   limit: [2, 3, 4, 5, 6, 7],
   impute: ["평균", "클래스", "선형회귀", "결정나무", "KNN"],
@@ -98,13 +100,15 @@ function renderRows(preferred) {
     button.className = "model-button";
     button.textContent = optionLabel("model", item.model) + " ↘";
     const condition = "이상치 " + item.limit + "개 · " + item.impute + " 대체 · " + item.sampling + " · SMOTE " + item.smote;
-    button.setAttribute("aria-label", button.textContent + " " + condition + " 상세 보기");
-    button.setAttribute("aria-controls", "detail");
+    button.setAttribute("aria-label", button.textContent + " " + condition + (detailPanel ? " 상세 보기" : " 재현율 비교표 보기"));
+    button.setAttribute("aria-controls", (detailPanel || recallGrid).id);
     button.addEventListener("click", () => {
       select(item, row);
-      byId("detail-title").setAttribute("tabindex", "-1");
-      byId("detail-title").focus({preventScroll:true});
-      byId("detail").scrollIntoView({block:"start"});
+      if (!detailPanel) recallGrid.closest("details").open = true;
+      const heading = detailPanel ? byId("detail-title") : recallGrid.querySelector("h3");
+      heading.setAttribute("tabindex", "-1");
+      heading.focus({preventScroll:true});
+      (detailPanel || recallGrid).scrollIntoView({block:"start"});
     });
     cell.append(button);
     for (const key of ["limit", "impute", "sampling", "smote"]) {
@@ -119,8 +123,10 @@ function renderRows(preferred) {
     }
   }
   tbody.closest(".table-wrap").scrollTop = 0;
-  byId("detail").hidden = !matches.length;
-  byId("compare-roc").hidden = !matches.length;
+  if (detailPanel) {
+    detailPanel.hidden = !matches.length;
+    byId("compare-roc").hidden = !matches.length;
+  }
   if (matches.length) {
     const index = Math.max(0, matches.indexOf(preferred));
     select(matches[index], tbody.rows[index]);
@@ -135,10 +141,12 @@ function select(item, row) {
   selected = row;
   row.classList.add("selected");
   row.querySelector("button").setAttribute("aria-pressed","true");
-  const peers = experiments.filter(other => other.limit === item.limit && other.impute === item.impute
-    && other.sampling === item.sampling && other.smote === item.smote);
-  window.renderAdminComparison(peers);
-  window.renderAdminDetail(item);
+  if (detailPanel) {
+    const peers = experiments.filter(other => other.limit === item.limit && other.impute === item.impute
+      && other.sampling === item.sampling && other.smote === item.smote);
+    window.renderAdminComparison(peers);
+    window.renderAdminDetail(item);
+  }
   document.dispatchEvent(new CustomEvent("sensor-run-selected", {detail:{row:item, runs:experiments}}));
 }
 

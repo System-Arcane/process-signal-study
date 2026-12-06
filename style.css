@@ -47,6 +47,12 @@ body > main, footer.shell { width: calc(100% - var(--rail)); margin-left: 0; }
   .head-inner { gap: 8px; }
   .ppt-download { font-size: 12px; }
 }
+@media (max-width: 360px) {
+  .mast .head-inner { gap: 6px; padding-inline: 8px; }
+  .mast .admin-entry { padding-inline: 7px; }
+  .mast .brand { gap: 4px; font-size: 16px; }
+  .mast .school-logo { width: 23px; height: 23px; }
+}
 .brand { display: inline-flex; gap: 10px; align-items: center; font-size: 20px; line-height: 1; letter-spacing: -.055em; font-weight: 690; }
 .brand small { font-size: .63em; font-weight: 580; color: var(--muted); align-self: center; margin-top: 5px; }
 .school-logo { width: 36px; height: 36px; object-fit: contain; }

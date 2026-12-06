@@ -27,7 +27,6 @@ html[data-format="ppt"], html[data-format="ppt"] body { margin:0; height:100%; o
 [data-format="ppt"] .slide-title,[data-format="ppt"] .rubric-title { font-size:52px; line-height:1.09; }
 [data-format="ppt"] .rubric-ko { margin-bottom:18px; }
 [data-format="ppt"] .ppt-frame img { object-fit:contain; }
-[data-format="ppt"] .knn-evaluations img { height:auto; max-height:none; }
 [data-format="ppt"] .ppt-process-figure {
   position:absolute; right:4%; top:12%; width:48%; height:72%; margin:0;
   display:flex; flex-direction:column; justify-content:center; align-items:center;
@@ -77,8 +76,6 @@ html[data-format="ppt"], html[data-format="ppt"] body { margin:0; height:100%; o
 [data-format="ppt"] #knn .neighbor-vote { justify-content:space-evenly; gap:22px; padding:32px 0; }
 [data-format="ppt"] #knn .neighbor-vote i { flex:none; display:grid; place-items:center; width:110px; height:110px; padding:0; border-radius:50%; font-size:26px; font-weight:650; }
 [data-format="ppt"] #knn .neighbor-figure > p { font-size:23px; }
-[data-format="ppt"] #knn-imputation .knn-choice,[data-format="ppt"] #knn-imputation .knn-notes { display:none; }
-[data-format="ppt"] .ppt-knn-one { margin:.6rem 0; padding:.55rem .8rem; background:#2c4c45; color:#f4f7f1; }
 [data-format="ppt"] :is(#sampling,#smote) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:80px; }
 [data-format="ppt"] :is(#sampling,#smote) > .copy { width:100%; }
 [data-format="ppt"] :is(#sampling,#smote) .lead { font-size:28px; }
@@ -92,24 +89,15 @@ html[data-format="ppt"], html[data-format="ppt"] body { margin:0; height:100%; o
 [data-format="ppt"] .ppt-distribution-bar { display:flex; height:20px; width:100%; background:#dce5df; }
 [data-format="ppt"] #overview .copy { width:100%; display:grid; grid-template-columns:1fr 1fr; align-items:start; gap:12px 80px; }
 [data-format="ppt"] #overview .copy > :not(.data-ledger) { grid-column:1; }
-[data-format="ppt"] #overview .data-ledger { grid-area:1/2/span 6; margin:0; align-self:center; display:flex; flex-direction:column; gap:20px; padding:36px; background:#f0f4ef; }
+[data-format="ppt"] #overview .data-ledger { grid-area:1/2/span 8; margin:0; align-self:center; display:flex; flex-direction:column; gap:20px; padding:36px; background:#f0f4ef; }
+[data-format="ppt"] #overview #cohort-options { display:flex; flex-wrap:wrap; gap:8px; margin:.5rem 0; }
+[data-format="ppt"] #overview #cohort-options button { padding:6px 12px; font-size:17px; }
 [data-format="ppt"] #overview .data-ledger > div { display:flex; justify-content:space-between; align-items:baseline; padding-top:15px; }
 [data-format="ppt"] #overview .data-ledger span { font-size:24px; }
 [data-format="ppt"] #overview .data-ledger strong { font-size:56px; }
 [data-format="ppt"] #overview :is(h2,p) { margin:0; }
 [data-format="ppt"] #baseline-limits .baseline-limit-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:40px; list-style-position:inside; padding:0; }
 [data-format="ppt"] #baseline-limits .baseline-limit-list li { border-top:3px solid #658778; padding:24px 10px; font-size:34px; }
-[data-format="ppt"] #performance { display:grid; grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr); gap:14px 70px; align-content:center; align-items:start; }
-[data-format="ppt"] #performance > :not(#detail),[data-format="ppt"] #performance #detail > :not(#detail-matrix) { grid-column:1; margin:0; }
-[data-format="ppt"] #performance #detail { display:contents; }
-[data-format="ppt"] #performance #detail-title { font-size:28px; margin-top:20px; }
-[data-format="ppt"] #performance #detail-conditions { font-size:21px; }
-[data-format="ppt"] #performance #detail-matrix { grid-area:1/2/span 8; width:100%; max-width:none; margin:0; align-self:center; }
-[data-format="ppt"] #performance .ad-matrix { border-spacing:6px; }
-[data-format="ppt"] #performance .ad-matrix tbody td { padding:24px 5px; }
-[data-format="ppt"] #performance .ad-matrix td strong { font-size:52px; }
-[data-format="ppt"] #performance .ad-matrix :is(th,td span) { font-size:18px; }
-[data-format="ppt"] #performance .ad-heading { font-size:27px; }
 [data-format="ppt"] #limits { display:flex; flex-direction:column; justify-content:center; }
 [data-format="ppt"] #limits .study-table :is(th,td) { font-size:22px; padding:11px 14px; }
 [data-format="ppt"] #limits .lead { max-width:100%; font-size:23px; }

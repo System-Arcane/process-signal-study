@@ -1,24 +1,6 @@
 document.addEventListener("sensor-run-selected", event => {
   const {row, runs} = event.detail;
   showRecallGrid(row, runs);
-  const byId = id => document.getElementById(id);
-  const scores = [
-    ["accuracy", "정확도", "전체 시험 제품 중 판정을 맞힌 비율"],
-    ["precision", "정밀도", "불량 경보를 받은 제품 중 실제 불량 비율"],
-    ["recall", "재현율", "실제 불량 중 경보가 발생한 비율"],
-    ["f1", "불량 F1", "불량 정밀도와 재현율의 조화평균"]
-  ];
-  byId("metric-condition").textContent = row.model + " · " + byId("detail-conditions").textContent;
-  byId("leak-note").textContent = row.impute === "클래스" ? "클래스 대체는 시험 제품의 양불 정답을 사용했다." : "";
-  byId("scorecards").replaceChildren(...scores.map(([key, name, meaning]) => {
-    const item = document.createElement("div");
-    const label = document.createElement("strong"), value = document.createElement("b"), note = document.createElement("span");
-    label.textContent = name;
-    value.textContent = row[key].toFixed(3);
-    note.textContent = meaning;
-    item.append(label, value, note);
-    return item;
-  }));
 });
 
 function showRecallGrid(selected, runs) {
@@ -171,27 +153,37 @@ function showRecallGrid(selected, runs) {
     const best = bestFieldCandidate(seven);
     const selected = byId("selected-method-run");
     selected.textContent = best
-      ? "기준 7 · 재현율과 AUC를 충족한 현장 후보의 F1 최고 조합 · " + best.impute + " 대체 · " + best.sampling + "추출 · SMOTE " + best.smote + " · " + best.model
-        + " (불량 " + best.tp + "/" + (best.tp + best.fn) + " 검출, 양품 " + best.fp + "/" + (best.fp + best.tn)
-        + " 오경보, F1 " + best.f1.toFixed(3) + ", AUC " + best.auc.toFixed(3) + ")"
+      ? "재현율·AUC 기준을 충족한 현장 후보 중 " + best.impute + " 대체를 쓴 조합의 F1이 가장 높았다"
+        + " (F1 " + best.f1.toFixed(3) + ", AUC " + best.auc.toFixed(3) + ")."
       : "기준 7에서 재현율·AUC 조건을 모두 만족한 조합이 없다.";
     const reference = byId("method-reference-seven").tBodies[0];
     reference.replaceChildren();
     const comparisons = seven.filter(run =>
       run.model === "랜덤포레스트" && run.sampling === "계통" && run.smote === "적용"
     );
-    for (const impute of ["평균", "선형회귀", "결정나무", "KNN"]) {
-      const run = comparisons.find(candidate => candidate.impute === impute);
-      if (!run) continue;
+    function addResult(run, input, imputation) {
       const row = reference.insertRow();
       const label = document.createElement("th");
       label.scope = "row";
-      label.textContent = impute;
+      label.textContent = run.model;
+      const source = document.createElement("small");
+      source.textContent = input;
+      label.append(source);
       row.append(label);
+      row.insertCell().textContent = imputation;
+      row.insertCell().textContent = run.test + "개";
       row.insertCell().textContent = run.tp + " / " + (run.tp + run.fn);
       row.insertCell().textContent = run.fp + " / " + (run.fp + run.tn);
       row.insertCell().textContent = (100 * run.recall).toFixed(1) + "%";
       row.insertCell().textContent = run.f1.toFixed(3);
+    }
+    for (const impute of ["평균", "선형회귀", "결정나무", "KNN"]) {
+      const run = comparisons.find(candidate => candidate.impute === impute);
+      if (run) addResult(run, "공정 센서", impute);
+    }
+    for (const run of window.INTEGRATED.meta.decisionAlternatives) {
+      const imageModel = run.model === "CNN";
+      addResult(run, imageModel ? "합성 " + run.input : "공정 센서", imageModel ? "해당 없음" : "결정나무");
     }
   }
 

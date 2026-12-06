@@ -187,6 +187,16 @@ def collect(course, heatmap_output=None, knn_output_dir=None):
     return rows, deck
 
 
+def decision_alternatives(common_file):
+    rows = json.loads(common_file.read_text(encoding="utf-8-sig"))["rows"]
+    return [
+        {"model": row["모델"], "input": row["입력"], "test": row["시험제품"],
+         "tp": row["TP"], "fn": row["FN"], "fp": row["FP"], "tn": row["TN"],
+         "recall": row["재현율"], "f1": row["F1"]}
+        for row in rows if row["모델"] in ("오토인코더", "CNN")
+    ]
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("course", type=Path, help=f"Directory containing {ANALYSIS_FILE}, 데이터셋 and {RESULT_DIR}")
@@ -203,8 +213,11 @@ if __name__ == "__main__":
         os.replace(temp_path, args.output)
     finally:
         temp_path.unlink(missing_ok=True)
+    site_common = args.output.with_name("common-models.json")
+    if common.is_file():
+        shutil.copyfile(common, site_common)
+    if site_common.is_file():
+        deck["meta"]["decisionAlternatives"] = decision_alternatives(site_common)
     args.output.with_name("v9-presentation.js").write_text(
         "window.INTEGRATED = " + json.dumps(deck, ensure_ascii=False, allow_nan=False) + ";\n", encoding="utf-8")
-    if common.is_file():
-        shutil.copyfile(common, args.output.with_name("common-models.json"))
     print(f"{len(rows)} experiments -> {args.output}")

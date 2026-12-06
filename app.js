@@ -53,10 +53,15 @@
       note.colSpan = 6;
       note.textContent = "대치 예시를 불러오지 못했습니다.";
     }
-    const referenceCohort = meta.cohorts.find(row => row["이상치 기준"] === meta.referenceLimit);
-    byId("cohort-drop").textContent = "−" + referenceCohort["삭제 행"];
-    byId("cohort-keep").textContent = referenceCohort["남은 행"];
-    byId("cohort-balance").textContent = "남은 제품은 양품 " + referenceCohort["양품"] + "개와 불량 " + referenceCohort["불량"] + "개다.";
+    const thresholds = meta.cohorts.map(row => [row["이상치 기준"], row["이상치 기준"] + "개 이상"]);
+    choices("cohort-options", thresholds, meta.referenceLimit, limit => {
+      const cohort = meta.cohorts.find(row => row["이상치 기준"] === limit);
+      byId("cohort-total").textContent = cohort["남은 행"] + cohort["삭제 행"];
+      byId("cohort-drop").textContent = "−" + cohort["삭제 행"];
+      byId("cohort-keep").textContent = cohort["남은 행"];
+      byId("cohort-balance").textContent = "기준 " + limit + "에서 남은 제품은 양품 " +
+        cohort["양품"] + "개와 불량 " + cohort["불량"] + "개다.";
+    });
   }
   if (!integrated) {
     const profiles = meta.profiles;
@@ -129,7 +134,7 @@
     {name:"문제 정의 및 데이터셋 구축", short:"문제 정의", outline:"1.1 공정과 문제 영역 선정 · 1.2 문제와 분석 질문 정의 · 1.3 데이터셋 설계와 구축", pages:["process","question","dataset"]},
     {name:"수업에서 배운 방법을 적용한 기준 분석", short:"기준 분석", outline:"2.1 전처리 · 추출 방식 · 모델 · 기준 분석의 한계", pages:["preprocessing","cleaning","overview","correlation","missing","linear-imputation","knn-imputation","sampling-intro","sampling","smote","model-intro","models","forest","knn","baseline-limits"]},
     {name:"생성형 AI를 활용한 대안 개발", short:"대안 개발", outline:"3.1 두 가지 이상의 대안 설계와 구현", pages:["sensor-ae","autoencoder-model","image-models"]},
-    {name:"비교 및 최종 방법 선정", short:"비교·선정", outline:"4.1 결과 비교와 방법 선정 · 4.2 제조 의사결정 해석", pages:["common-models","imputation-smote","performance","metrics","roc","cutoff-comparison","limits","decision-use"]},
+    {name:"비교 및 최종 방법 선정", short:"비교·선정", outline:"4.1 센서 실험 비교 · 결측 대체와 SMOTE · 최종 모델 선정", pages:["common-models","imputation-smote","limits"]},
     {name:"실제 제조 현장 적용 및 활용 사례 전시", short:"현장 활용", pages:["factory"]},
     {name:"질의응답", pages:["qa"]}
   ] : [
@@ -143,8 +148,8 @@
     {name:"Conclusion & Insights", short:"결론", pages:["conclusion"]}
   ].filter(group => group.pages.every(id => byId(id)));
   const short = {
-    question:"1.2 분석 질문", "decision-use":"4.2 의사결정", "baseline-limits":"기준 분석의 한계", "sensor-ae":"두 대안 설계", "autoencoder-model":"오토인코더", "image-models":"이미지 CNN",
-    "common-models":"센서 실험 540건", "imputation-smote":"결측 대체·SMOTE", "cutoff-comparison":"이상치 기준 7", factory:"현장 활용", qa:"질의응답",
+    question:"1.2 분석 질문", "baseline-limits":"기준 분석의 한계", "sensor-ae":"두 대안 설계", "autoencoder-model":"오토인코더", "image-models":"이미지 CNN",
+    "common-models":"센서 실험 540건", "imputation-smote":"결측 대체·SMOTE", factory:"현장 활용", qa:"질의응답",
     alternatives:"오토인코더", "ae-results":"검출 결과",
     intro:"표지", agenda:"발표 순서", process:integrated ? "1.1 공정 선정" : "사출성형", product:"제품 소개", dataset:integrated ? "1.3 데이터셋 구축" : "자료 가공",
     preprocessing:"전처리", "sampling-intro":"추출 방식", "model-intro":"모델",
@@ -431,7 +436,16 @@
   }
   window.addEventListener("scroll", scheduleScroll, {passive:true});
   window.addEventListener("resize", scheduleScroll);
-  function followLegacyAppendix() {
+  function followLegacyLink() {
+    const replacement = integrated && {
+      "#performance":"common-models", "#metrics":"common-models", "#roc":"common-models",
+      "#cutoff-comparison":"overview", "#decision-use":"limits"
+    }[location.hash];
+    if (replacement) {
+      history.replaceState(null, "", "#" + replacement);
+      byId(replacement).scrollIntoView();
+      return;
+    }
     const target = {"#extra-1":"alternatives","#extra-2":"decision","#extra-3":"conclusion"}[location.hash];
     const archiveTarget = target || location.hash.slice(1);
     if (integrated && ["alternatives","ae-results","decision","conclusion"].includes(archiveTarget)) {
@@ -443,7 +457,7 @@
       byId(target).scrollIntoView();
     }
   }
-  window.addEventListener("hashchange", followLegacyAppendix);
-  followLegacyAppendix();
+  window.addEventListener("hashchange", followLegacyLink);
+  followLegacyLink();
   updateScroll();
 })();

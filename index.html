@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbfbfc"><meta name="description" content="RG3 사출 직후의 센서 경보와 냉각 후의 이미지 검사를 비교하는 v9 제조 데이터 분석.">
 <title>사출성형 외관 검사 결과 사전 예측 | 데이터기반제조 3조</title>
-<link rel="stylesheet" href="style.css?v=presentation16x9"><link rel="stylesheet" href="evaluation.css?v=limit7"><link rel="stylesheet" href="motion-details.css?v=limit7"><link rel="stylesheet" href="admin-detail.css?v=limit7"><link rel="stylesheet" href="v9.css?v=knn-visual"><link rel="stylesheet" href="common-models.css?v=limit7">
+<link rel="stylesheet" href="style.css?v=deck28"><link rel="stylesheet" href="evaluation.css?v=limit7"><link rel="stylesheet" href="motion-details.css?v=limit7"><link rel="stylesheet" href="v9.css?v=deck28"><link rel="stylesheet" href="common-models.css?v=limit7">
 <link rel="stylesheet" href="factory-line.css?v=limit7">
-<link rel="stylesheet" href="ppt-layout.css">
+<link rel="stylesheet" href="ppt-layout.css?v=deck28">
 <script>
 if (new URLSearchParams(location.search).get("format") === "ppt") {
   document.documentElement.dataset.format = "ppt";
@@ -100,9 +100,11 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <section class="baseline-page deck-page shell" data-title="이상치 처리 기준" id="overview"><div class="copy">
 <p class="kicker">2.1 <i></i> 기준 분석 · 전처리</p>
 <h2 class="slide-title">이상치 처리 기준</h2>
-<p class="lead">센서마다 IQR로 이상치를 표시한 뒤 제품별로 개수를 셌다. 센서 24개 중 7개 이상에서 이상치가 나온 제품을 제외했다.</p>
-<div class="data-ledger"><div><span>고유 제품</span><strong>728</strong></div><div><span>이상치 제외</span><strong id="cohort-drop">−39</strong></div><div><span>분석 대상</span><strong id="cohort-keep">689</strong></div></div>
-<p class="fine"><span id="cohort-balance">남은 제품은 양품 568개와 불량 121개다.</span> 이 제품들로 결측치를 보완하고 센서 모델을 비교했다.</p>
+<p class="lead">제품마다 24개 센서 중 몇 개가 이상치 경계를 벗어났는지 셌다. 선택한 기준 이상인 제품을 제외한다.</p>
+<div><p id="cohort-threshold-label">한 제품을 제외하는 이상치 개수</p><div class="choices" id="cohort-options" role="group" aria-labelledby="cohort-threshold-label"></div></div>
+<div class="data-ledger"><div><span>고유 제품</span><strong id="cohort-total">728</strong></div><div><span>이상치 제외</span><strong id="cohort-drop">−39</strong></div><div><span>분석 대상</span><strong id="cohort-keep">689</strong></div></div>
+<p class="fine" id="cohort-balance" aria-live="polite" aria-atomic="true">기준 7에서 남은 제품은 양품 568개와 불량 121개다.</p>
+<p class="fine">이후 결측 대치 예시와 대표 모델 비교에는 기준 7을 적용했다.</p>
 <details class="study-notes"><summary>센서별 이상치 계산식</summary><p>각 센서에서 사분위 범위(IQR)를 구했다. Q1 − 1.5×IQR보다 작거나 Q3 + 1.5×IQR보다 큰 값을 표시한 뒤 제품별로 개수를 셌다.</p></details></div></section>
 
 <section class="deck-page shell correlation-page" data-title="상관관계 히트맵" id="correlation">
@@ -148,60 +150,51 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <section class="baseline-page deck-page shell evidence-page" data-title="선형회귀 결측 대치" id="linear-imputation"><div class="copy">
 <p class="kicker">2.1 <i></i> 기준 분석 · 결측치 처리</p>
 <h2 class="slide-title">선형회귀 결측 대치</h2>
-<p class="lead">가소화 시간이 비어 있는 제품은 21개였다. 시간을 기록한 제품 668개에서 다른 센서와의 관계를 구하고, 그 관계로 빈칸을 채웠다.</p>
 <h3 class="rubric-item">실험에 쓴 방법</h3><p>빈칸이 있는 센서마다 피어슨 상관계수의 절댓값(|r|)이 큰 다른 센서를 최대 세 개 골랐다. 선택한 센서에도 빈칸이 있으면 그 센서의 중앙값을 넣어 회귀식을 계산했다.</p>
 <h3 class="rubric-item">검토한 개선안</h3><p>관계가 약한 센서까지 회귀식에 들어가는 것을 줄이려면 |r|이 0.6을 넘는 센서만 쓸 수 있다. 후보가 하나도 없을 때는 대상 센서의 중앙값을 넣는 방법이다. 이 조건의 분류 성능은 별도로 측정하지 않았다.</p>
-<details class="study-notes"><summary>기준 7에서 개선안을 적용하면</summary><p>결측이 있던 6개 센서 중 가소화 시간, 배럴 온도 4, 호퍼 온도에는 |r|이 0.6을 넘는 입력 후보가 없었다. 이 세 센서의 빈칸 64개에는 각 센서의 중앙값이 들어간다.</p><p>통합분석 v11의 540개 조합에서는 상관계수 하한을 두지 않았다. 입력 후보가 없거나 대상 센서 관측값이 10개 미만이면 대상 열의 평균을 쓰도록 했다. 학습·시험 분할 전에 대치했기 때문에 시험 제품의 센서 관측값도 회귀식에 반영됐다.</p></details>
-</div><figure class="regression-example"><figcaption>가소화 시간이 비어 있는 첫 제품<small>이상치 기준 7 · 가소화 시간과의 피어슨 상관계수</small></figcaption>
-<ul class="regression-correlations">
-<li><span>평균 배압</span><strong>−0.502</strong><span class="r-track" aria-hidden="true"><i style="width:50.2%"></i></span></li>
-<li><span>금형 온도 4</span><strong>−0.466</strong><span class="r-track" aria-hidden="true"><i style="width:46.6%"></i></span></li>
-<li><span>금형 온도 3</span><strong>−0.462</strong><span class="r-track" aria-hidden="true"><i style="width:46.2%"></i></span></li>
-</ul><p class="r-scale">막대 길이는 |r|, 점선은 개선안의 기준 0.6</p>
-<p>금형 온도는 각각 23.3°C, 22.0°C였다. 이 제품은 평균 배압도 비어 있어 해당 열의 중앙값 60.825를 사용했다.</p>
-<dl class="regression-values"><div><dt>실제 회귀 대치값</dt><dd>12.937초</dd></div><div><dt>개선안의 중앙값</dt><dd>12.920초</dd></div></dl>
-<p class="r-note">이 제품의 가소화 시간은 기록되지 않아 두 값의 실제 오차는 알 수 없다.</p></figure></section>
+<details class="study-notes"><summary>기준 7에서 개선안을 적용하면</summary><p>결측이 있던 센서 6종 중 3종에는 |r|이 0.6을 넘는 입력 후보가 없었다. 개선안을 적용하면 이 3종의 빈칸 64개를 센서별 중앙값으로 채운다.</p><p>통합분석 v11의 540개 조합에서는 상관계수 하한을 두지 않았다. 입력 후보가 없거나 대상 센서 관측값이 10개 미만이면 대상 열의 평균을 쓰도록 했다. 학습·시험 분할 전에 대치했기 때문에 시험 제품의 센서 관측값도 회귀식에 반영됐다.</p></details>
+</div><figure class="regression-example">
+<figcaption>금형 온도로 빈 센서값 추정하기<small>입력 센서 1개로 보는 회귀 대치 원리 · v9 이상치 제외 기준 7개</small></figcaption>
+<img src="linear-imputation-mold.png" width="1232" height="858" alt="관측된 금형 온도 3과 4를 나타낸 산점도와 회귀선. 온도 3의 23.60°C에서 점선을 따라가면 온도 4의 추정값은 24.91°C다.">
+<p>두 온도가 모두 기록된 제품 668개로 회귀선을 구했다. 금형 온도 4만 비어 있는 제품은 온도 3의 관측값에서 회귀선까지 따라가 대치값을 읽는다.</p></figure></section>
 <section class="deck-page shell knn-slide" data-title="KNN 결측 보정" id="knn-imputation">
 <p class="kicker">2.1 <i></i> 기준 분석 · 결측치 처리</p>
-<h2 class="slide-title">KNN 결측 보정</h2>
-<figure class="knn-split"><figcaption>이상치 기준 7을 적용한 689개 제품 <span>양품·불량 비율을 유지해 층화 분할</span></figcaption>
-<div class="knn-split-band"><div><b>학습 60%</b><span>413개</span></div><div><b>검증 20%</b><span>138개</span></div><div><b>최종 평가 20%</b><span>138개</span></div></div></figure>
-
-<div class="knn-demo">
-<div class="knn-demo-head"><h3>가소화 시간이 비어 있는 두 제품</h3>
-<fieldset class="knn-choice"><legend class="knn-sr">사용 가능한 입력 센서 수에 따라 실제 제품 예시 선택</legend>
-<label><input type="radio" name="knn-case" value="two" checked><span>입력 2개</span></label>
-<label><input type="radio" name="knn-case" value="one"><span>입력 1개</span></label></fieldset></div>
-<div class="knn-case" data-input="two">
-<div><h4>피어슨 |r| 상위 두 센서로 거리 계산</h4><dl class="knn-readings"><div><dt>평균 배압</dt><dd>61.09 MPa</dd></div><div><dt>금형 온도 3</dt><dd>22.46 °C</dd></div></dl></div>
-<span class="knn-arrow" aria-hidden="true">→</span>
-<div><h4>가까운 제품 8개의 가소화 시간 (초)</h4><ol class="knn-neighbors"><li>12.92</li><li>12.94</li><li>12.91</li><li>12.95</li><li>12.90</li><li>12.91</li><li>13.00</li><li>12.91</li></ol></div>
-<span class="knn-arrow" aria-hidden="true">→</span>
-<div class="knn-result"><h4>8개 이웃의 평균</h4><strong class="knn-prediction">12.930<small>초</small></strong></div></div>
-<div class="knn-case" data-input="one">
-<div><h4>관측된 금형 온도만으로 거리 계산</h4><dl class="knn-readings"><div><dt>평균 배압</dt><dd><span class="unmeasured">미기록</span></dd></div><div><dt>금형 온도 3</dt><dd>22.00 °C</dd></div></dl></div>
-<span class="knn-arrow" aria-hidden="true">→</span>
-<div><h4>가까운 제품 8개의 가소화 시간 (초)</h4><ol class="knn-neighbors"><li>12.93</li><li>12.95</li><li>12.91</li><li>12.91</li><li>12.95</li><li>12.89</li><li>12.99</li><li>12.95</li></ol></div>
-<span class="knn-arrow" aria-hidden="true">→</span>
-<div class="knn-result"><h4>8개 이웃의 평균</h4><strong class="knn-prediction">12.935<small>초</small></strong></div></div>
-<p class="knn-coverage"><strong>실제 결측 128칸 보완</strong><span>센서 두 개 사용 <b>125칸</b></span><span>한 개 사용 <b>3칸</b></span></p>
+<h2 class="slide-title">(5) KNN을 이용한 대체</h2>
+<figure class="knn-split"><figcaption>K-Nearest Neighbors(KNN) 회귀에 사용한 제품 689개 <span>이상치 기준 7 · 양불 비율을 유지한 층화 분할</span></figcaption>
+<div class="knn-split-band"><div><strong>학습 60%</strong><span>413개 · 입력 선택과 학습</span></div><div><strong>검증 20%</strong><span>138개 · k 선택</span></div><div><strong>최종 평가 20%</strong><span>138개 · 복원 오차</span></div></div></figure>
+<div class="knn-flow">
+<article><h3>함께 변하는 입력 센서 2개</h3><p>대상값이 있는 학습 행에서 피어슨 |r|이 가장 큰 두 열을 골랐다.</p>
+<dl class="knn-input-r"><div><dt>가소화 시간 ↔ 평균 배압</dt><dd>0.539</dd></div><div><dt>가소화 시간 ↔ 금형 온도 3</dt><dd>0.502</dd></div></dl></article>
+<article><h3>관측된 입력으로 거리 계산</h3><p>학습 행에서 구한 평균과 표준편차로 입력을 표준화했다.</p>
+<dl class="knn-paths"><div><dt>입력 2개 관측</dt><dd>두 센서로 거리 계산</dd></div><div><dt>입력 1개 관측</dt><dd>남은 센서로 거리 계산</dd></div></dl></article>
+<article><h3>가까운 이웃의 평균으로 대치</h3><p>표준화한 공간에서 거리가 짧은 제품부터 골라 그 제품들의 관측값을 평균냈다.</p>
+<div class="knn-neighbor-count"><div class="knn-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong>이웃 8개</strong></div></article>
 </div>
-
-<p class="knn-key"><b>복원 오차 비율</b> 센서별 KNN 평균 절대 오차(MAE) ÷ 평균 대치 MAE <span>· 6종 평균, 낮을수록 좋음</span></p>
 <div class="knn-evaluations">
-<figure class="knn-validation"><figcaption><span>검증 · 138개</span><h3>이웃 수 k를 3에서 10까지 비교</h3></figcaption>
-<img src="knn-validation-limit7.png" width="1111" height="334" alt="검증 오차 비율. k=3부터 10까지 차례로 0.6540, 0.6276, 0.6019, 0.5832, 0.5817, 0.5754, 0.5716, 0.5705. 강조한 점은 팀이 선택한 k=8이다.">
-<p><strong>k=8 채택.</strong> k=10까지 늘렸을 때의 추가 개선은 0.0049였다.</p></figure>
-<figure class="knn-final"><figcaption><span>최종 평가 · 138개</span><h3>따로 둔 제품의 값을 가려 복원</h3></figcaption>
-<div class="knn-error-bars"><div><span>평균 대치</span><i aria-hidden="true" style="--ratio:100%"></i><b>1.0000</b></div>
-<div><span>k=3</span><i aria-hidden="true" style="--ratio:67.45%"></i><b>0.6745</b></div>
-<div><span>k=8</span><i aria-hidden="true" style="--ratio:63.84%"></i><b>0.6384</b></div></div>
-<p>학습·검증 제품 551개로 다시 학습한 뒤 평가했다.</p></figure></div>
-<details class="study-notes knn-notes"><summary>오차 비율과 이웃을 구한 방법</summary>
-<p>두 그래프에서 작은 값은 복원 오차가 작다는 뜻이다. 이미 관측된 센서값을 가린 뒤 실제값과 예측값 사이의 평균 절대 오차(MAE)를 구했다. 센서별로 KNN의 MAE를 학습 자료의 평균으로 대치했을 때의 MAE로 나눈 뒤, 센서 6종의 비율을 같은 비중으로 평균했다. 검증 최저는 k=10에서 0.5705였다.</p>
-<p>복원하려는 값이 기록된 학습 제품에서 피어슨 상관계수를 구하고, 대상 열을 제외한 나머지 센서 중 |r|이 큰 두 개를 골랐다. 가소화 시간과의 학습 상관계수는 평균 배압 −0.539, 금형 온도 3 −0.502였다. 거리 계산에는 해당 입력이 모두 기록된 제품을 쓰고, 그 제품들로 입력을 표준화했다. 실제 빈칸을 채울 때는 관측값 전체로 다시 학습했다.</p>
-<p>입력 1개 예시에서는 금형 온도가 같은 후보가 63개였다. 같은 거리에서 어느 이웃을 택하느냐에 따라 마지막 자릿수가 달라질 수 있다. 두 사례의 가소화 시간은 원래 기록되지 않아 표시한 값은 추정값이다.</p></details>
-</section>
+<figure class="knn-validation"><figcaption>검증 · 팀의 Spyder 실험</figcaption><h3>k=3~10을 비교해 8 선택</h3>
+<dl class="knn-k-trend"><div><dt>k=3 → 8</dt><dd>오차 감소</dd></div><div><dt>k=8 → 9</dt><dd>약 0.02%p 감소</dd></div><div><dt>k=9 → 10</dt><dd>다시 증가</dd></div></dl>
+<p>아홉 번째 이웃부터 추가 개선 폭이 작아 가까운 여덟 개를 사용했다.</p></figure>
+<figure class="knn-final"><figcaption>독립 평가 · 팀의 Spyder 실험</figcaption><h3>평균 대치 오차를 100%로 놓으면</h3>
+<div class="knn-error-bars"><div><span>평균 대치</span><i aria-hidden="true" style="--ratio:100%"></i><b>100%</b></div><div><span>KNN 회귀</span><i aria-hidden="true" style="--ratio:63.41%"></i><b>63.41%</b></div></div>
+<p>551개로 다시 학습하고 따로 둔 138개에서 평가한 센서 6종의 평균 오차 비율이다.</p></figure>
+</div>
+<div class="knn-restored"><strong>실제 결측 <b>128칸 → 0칸</b></strong><span>입력 2개로 <b>125칸</b> · 입력 1개로 <b>3칸</b> 보완</span><span>제품 <b>689개</b> 유지</span></div>
+<details class="study-notes knn-notes"><summary>변수 선택, 오차 계산과 통합분석 재실행 수치</summary>
+<p>가소화 시간(<code>Plasticizing_Time</code>)에 선택된 입력은 <code>Average_Back_Pressure</code>와 <code>Mold_Temperature_3</code>다. 대상 센서별로 관측된 값만 거리 계산에 썼다. 실제 결측 128칸은 모두 입력이 하나 이상 있었다.</p>
+<div class="study-table-wrap" role="region" tabindex="0" aria-label="보정 대상 6개 센서별 입력 변수와 피어슨 상관계수 절댓값">
+<table class="study-table"><caption>v9 · 이상치 기준 7 · 학습 413개 중 대상 센서가 관측된 행에서 재계산한 |r|</caption>
+<thead><tr><th scope="col">보정 대상</th><th scope="col">입력 1</th><th scope="col">|r|</th><th scope="col">입력 2</th><th scope="col">|r|</th></tr></thead><tbody>
+<tr><th scope="row">Plasticizing_Time</th><td>Average_Back_Pressure</td><td>0.539</td><td>Mold_Temperature_3</td><td>0.502</td></tr>
+<tr><th scope="row">Max_Switch_Over_Pressure</th><td>Max_Injection_Speed</td><td>0.745</td><td>Max_Injection_Pressure</td><td>0.686</td></tr>
+<tr><th scope="row">Average_Back_Pressure</th><td>Max_Back_Pressure</td><td>0.815</td><td>Max_Switch_Over_Pressure</td><td>0.669</td></tr>
+<tr><th scope="row">Barrel_Temperature_4</th><td>Average_Back_Pressure</td><td>0.563</td><td>Max_Back_Pressure</td><td>0.430</td></tr>
+<tr><th scope="row">Hopper_Temperature</th><td>Max_Injection_Speed</td><td>0.500</td><td>Max_Back_Pressure</td><td>0.425</td></tr>
+<tr><th scope="row">Mold_Temperature_4</th><td>Mold_Temperature_3</td><td>0.866</td><td>Plasticizing_Time</td><td>0.461</td></tr>
+</tbody></table></div>
+<p>검증에서는 실제 값을 알고 있는 칸을 가리고 같은 칸에서 KNN의 평균 절대 오차(MAE)와 학습 열 평균으로 대치한 MAE를 비교했다. 센서별로 두 오차의 비율(KNN MAE ÷ 평균 대치 MAE × 100)을 구한 뒤 여섯 센서에 같은 비중을 줬다.</p>
+<p>최종 평가에서는 입력과 k를 고정하고 학습·검증 551개에서 모델과 평균 대치 기준선을 다시 구했다. 평가가 끝난 뒤 실제 빈칸을 채울 때는 관측된 전체 행으로 다시 적합했다.</p>
+<p>위의 63.41%와 검증 경향은 팀이 Spyder에서 보고한 값이다. v9 데이터로 통합분석 v11을 재실행한 결과, 독립 평가 k=8은 <strong>63.84%</strong>였다. 이 실행의 검증 오차는 k=8에서 57.54%, k=9에서 57.16%, k=10에서 57.05%로 조금 더 낮아졌다.</p>
+</details></section>
 <section id="sampling-intro" class="baseline-cover shell" data-title="추출 방식"><div><p class="kicker">2.1 <i></i> 수업 기준 분석</p><h2>추출 방식</h2></div><nav aria-label="추출 방식 세부 항목"><a href="#sampling">학습·시험 분할 <span aria-hidden="true">↗</span></a><a href="#smote">SMOTE 적용 여부 <span aria-hidden="true">↗</span></a></nav></section>
 <section class="baseline-page deck-page shell" data-title="데이터 추출" id="sampling"><div class="copy">
 <p class="kicker">2.1 <i></i> 기준 분석 · 추출 방식</p><h2 class="slide-title">데이터 추출 방식</h2>
@@ -324,33 +317,15 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <div hidden="" id="smote-recall-charts"></div>
 <p class="fine" hidden="" id="smote-recall-summary"><strong>검증 결과</strong>　<span id="smote-recall-summary-text"></span></p>
 </section>
-<section class="results shell" id="performance" data-title="혼동행렬">
-<p class="kicker">4.1 <i></i> 비교 및 최종 방법 선정</p><h2 class="slide-title">센서 실험 조건별 시험 제품과 혼동행렬</h2>
-<a class="text-link" href="#common-models">540건에서 다른 실험 선택 ↑</a>
-<div id="detail">
-<h3 id="detail-title"></h3><p id="detail-conditions"></p><p class="fine" id="leak-note"></p>
-<div id="detail-matrix"></div></div><a class="text-link" href="admin.html">전체 실험 비교표 열기 ↗</a></section>
-<section class="deck-page shell" id="metrics" data-title="정확도·정밀도·재현율·F1"><p class="kicker">4.1 <i></i> 비교 및 최종 방법 선정</p>
-<h2 class="slide-title">선택한 센서 실험의 정확도·정밀도·재현율·F1</h2><p class="lead" id="metric-condition"></p>
-<div class="v9-scores" id="scorecards"></div><a class="text-link" href="#common-models">실험 조건 바꾸기 ↑</a></section>
-<section class="deck-page shell" id="roc" data-title="ROC 곡선·AUC"><p class="kicker">4.1 <i></i> 비교 및 최종 방법 선정</p>
-<h2 class="slide-title">판정 문턱에 따른 불량 검출률과 양품 오검출률</h2><p class="lead">불량 판정 문턱을 옮길 때 양품 오검출률과 불량 검출률이 함께 변한다. 같은 전처리와 시험 제품을 사용한 세 모델의 곡선을 비교할 수 있다.</p>
-<div class="v9-curves"><div id="detail-roc"></div><div id="compare-roc"></div></div></section>
-<section class="deck-page shell" data-title="이상치 기준 7 적용 결과" id="cutoff-comparison">
-<p class="kicker" lang="en">Selecting an Outlier Removal Threshold</p><h2 class="slide-title">이상치 기준 7을 적용한 결과</h2>
-<p class="lead">제품마다 센서 24개를 확인했다. 센서별 IQR 범위를 벗어난 값이 7개 이상이면 그 제품을 분석에서 제외했다.</p>
-<div class="exp-trade" aria-label="고유 제품 728개의 분석 포함·제외 내역">
-<div><span>분석에 포함한 제품</span><strong>689<small>개</small></strong><p>양품 568개 · 불량 121개</p></div>
-<div><span>이상치로 제외한 제품</span><strong>39<small>개</small></strong><p>양품 33개 · 불량 6개</p></div></div>
-<p class="lead">계통추출로 나눈 시험 제품은 207개다. 다음 장에서는 같은 불량 37개와 양품 170개를 두고, 결측치 보완 방법에 따라 검출과 오경보가 어떻게 달라졌는지 비교한다.</p>
-</section>
 <section class="conclusion shell" data-title="최종 선정 · 랜덤포레스트" id="limits">
 <p class="kicker" lang="en">Select a method</p><h2 class="slide-title">사출 직후 경보 모델 선정</h2>
-<p class="lead"><strong>선정 조합</strong>　계통추출 · 학습 표본 SMOTE 적용 · 랜덤포레스트. 최종 결측 대체법은 팀이 별도로 지정하지 않았다.<br/><span id="selected-method-run"></span><br/><strong>기준 7 비교</strong>　동일 시험 제품 207개(불량 37개·양품 170개)에서 네 가지 결측 대체 방법의 검출과 오경보를 비교했다.</p><div aria-label="기준 7 · 계통추출 · SMOTE 적용 · 랜덤포레스트 시험 결과" class="study-table-wrap" role="region" tabindex="0"><table class="study-table" id="method-reference-seven"><caption>기준 7 · 계통추출 · SMOTE 적용 · 랜덤포레스트 시험 결과</caption><thead><tr><th scope="col">결측 대체</th><th scope="col">불량 검출 / 37</th><th scope="col">양품 오경보 / 170</th><th scope="col">재현율</th><th scope="col">F1(불량기준)</th></tr></thead><tbody></tbody></table></div>
-<p class="fine"><strong>비교 범위</strong>　시험 정답이 필요 없는 네 가지 결측 대체 방법을 비교했다.<br/><strong>평가 한계</strong>　클래스별 대체의 시험 정답 참조 · 분할 전 IQR 계산·결측치 대체·표준화로 시험 정보가 전처리에 반영</p>
+<p class="lead"><strong>사출 직후 경보</strong>　계통추출과 SMOTE를 적용한 센서 랜덤포레스트를 선정했다. <span id="selected-method-run"></span></p>
+<div aria-label="랜덤포레스트, 오토인코더, CNN의 시험 결과" class="study-table-wrap" role="region" tabindex="0">
+<table class="study-table" id="method-reference-seven"><caption>모델별 시험 결과 · 불량을 양성으로 계산</caption>
+<thead><tr><th scope="col">모델 · 입력</th><th scope="col">결측 대체</th><th scope="col">시험 제품</th><th scope="col">불량 검출</th><th scope="col">양품 오경보</th><th scope="col">재현율</th><th scope="col">불량 F1</th></tr></thead><tbody></tbody></table></div>
+<p class="fine"><strong>비교 범위</strong>　랜덤포레스트 네 행은 기준 7에서 같은 207개를 시험했다. 오토인코더와 CNN은 이미지가 연결된 같은 189개를 시험했다. CNN 결과는 수업용 합성 이미지에서 얻었다.</p>
+<p class="fine"><strong>평가 한계</strong>　랜덤포레스트는 학습·시험 분할 전에 이상치 처리, 결측 대체, 표준화를 했다. 현장 후보에서는 시험 정답이 필요한 클래스별 대체를 제외했다.</p>
 <div class="end-actions"><a class="text-link" href="#common-models">센서 실험 540건 다시 보기 ↑</a> · <a class="text-link" href="v6.html">이전 v6 발표와 오토인코더 실험 ↗</a></div></section>
-<section class="deck-page shell" data-title="4.2 제조 의사결정 해석" id="decision-use"><h2 class="rubric-title" lang="en">4.2 Interpret the choice for the manufacturing decision</h2><p class="rubric-ko">모델 선택이 생산 현장의 판단에 주는 의미</p><h3 class="rubric-item" lang="en">Visualize the finding</h3><div class="exp-trade"><div><span>불량 검출률</span><strong>83.8–86.5<small>%</small></strong><p>실제 불량 37개 중 31~32개에 경보</p></div><div><span>양품 오경보율</span><strong>0–0.6<small>%</small></strong><p>양품 170개 중 0~1개에 경보</p></div></div>
-<div class="exp-implication"><div><h3 class="rubric-item" lang="en">Answer the question</h3><p>이상치 기준 7에서 계통추출과 SMOTE를 쓴 랜덤포레스트는 결측 대체법 네 가지에 따라 불량 5~6개를 놓쳤다. 선형회귀로 결측치를 채운 경우 32개를 찾았고 양품에는 경보를 내지 않았다.</p></div><div><h3 class="rubric-item" lang="en">Apply the finding</h3><p>경보 제품은 냉각 뒤 먼저 검사한다. 경보가 이어지면 그 시간대의 온도·압력·사출 속도를 기준 조건과 대조한다.</p></div></div></section>
 <section class="deck-page shell" data-title="제조 현장 활용 시나리오" id="factory">
 <p class="kicker">현장 활용 <i></i> 실제 제조 현장 적용 및 활용 사례 전시</p>
 <div class="factory-heading"><h2 class="slide-title">경보가 뜬 제품을 우선검사로</h2><a class="text-link" href="https://system-arcane.github.io/rg3-inspection-lab/#line" target="_blank" rel="noopener">AI응용제조 사출 시연 ↗</a></div>
@@ -362,7 +337,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <h2 class="slide-title">감사합니다</h2><p lang="en">Q&amp;A</p>
 </section>
 </main><footer class="shell"><span>데이터기반제조 3조</span><a href="https://docs.google.com/presentation/d/1Enh9hyTy_KueNrRIWxwPwqL7CzOGOI1d4VquYTT_ZQ0/edit?slide=id.h155136edb7fff256_0_55#slide=id.h155136edb7fff256_0_55">발표 슬라이드</a><a href="#intro">처음으로 ↑</a></footer>
-<script src="v9-presentation.js?v=limit7examples"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=presentation16x9"></script><script src="admin-detail.js?v=limit7"></script><script src="app.js?v=methods17"></script><script src="v9-results.js?v=methods17"></script><script src="admin.js?v=limit7"></script>
+<script src="v9-presentation.js?v=deck28"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=presentation16x9"></script><script src="app.js?v=deck28"></script><script src="v9-results.js?v=deck28"></script><script src="admin.js?v=deck28"></script>
 <script src="factory-line.js?v=presentation16x9"></script>
-<script src="ppt-layout.js"></script>
+<script src="ppt-layout.js?v=deck28"></script>
 </body></html>

@@ -5,7 +5,7 @@
 
   const width = 1600, height = 900;
   const slides = Array.from(document.querySelectorAll("main section[data-title]"));
-  const resultSlides = new Set(["common-models", "imputation-smote", "performance", "metrics", "roc", "limits"]);
+  const resultSlides = new Set(["common-models", "imputation-smote", "limits"]);
   let active;
   let assetsReady = false;
   const frames = slides.map(slide => {
@@ -33,13 +33,7 @@
   addScene("intro", 0, "사출기 단면 · 호퍼에 수지 펠릿 투입");
   addScene("process", .67, "사출기 단면 · 스크루가 전진하며 노즐에서 수지를 사출");
   document.querySelectorAll("#cleaning details, #overview details").forEach(panel => { panel.open = true; });
-  const oneInput = document.querySelector('.knn-case[data-input="one"]');
-  const oneLine = document.createElement("p");
-  oneLine.className = "ppt-knn-one";
-  oneLine.textContent = "입력 1개 사례 · 평균 배압 미기록, 금형 온도 3 " +
-    oneInput.querySelector(".knn-readings div:last-child dd").textContent + " → 가소화 시간 " +
-    oneInput.querySelector(".knn-prediction").textContent;
-  oneInput.after(oneLine);
+
 
   // The projection shows all three splits and both SMOTE states side by side.
   const samples = window.INTEGRATED.meta.samples;
