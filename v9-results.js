@@ -86,7 +86,7 @@ function showRecallGrid(selected, runs) {
     byId("smote-results-status").textContent = topRuns.length ? "" : "이상치 기준 7개 실험 결과 없음";
     byId("smote-results-status").hidden = Boolean(topRuns.length);
     renderRecallCharts(runs);
-    renderMethodDecision(runs, rows);
+    renderMethodDecision(runs);
   }
 
   function renderRecallCharts(runs) {
@@ -167,7 +167,7 @@ function showRecallGrid(selected, runs) {
   }
 
 
-  function renderMethodDecision(seven, all) {
+  function renderMethodDecision(seven) {
     const best = bestFieldCandidate(seven);
     const selected = byId("selected-method-run");
     selected.textContent = best
@@ -175,28 +175,24 @@ function showRecallGrid(selected, runs) {
         + " (불량 " + best.tp + "/" + (best.tp + best.fn) + " 검출, 양품 " + best.fp + "/" + (best.fp + best.tn)
         + " 오경보, F1 " + best.f1.toFixed(3) + ", AUC " + best.auc.toFixed(3) + ")"
       : "기준 7에서 재현율·AUC 조건을 모두 만족한 조합이 없다.";
-    const cutoff = byId("cutoff-f1").tBodies[0], reference = byId("method-reference-seven").tBodies[0];
-    cutoff.replaceChildren(); reference.replaceChildren();
-    const increased = [], decreased = [], unchanged = [];
-    for (const impute of ["평균","선형회귀","결정나무","KNN"]) {
-      const runs = all.filter(r => r.impute === impute && r.model === "랜덤포레스트" && r.sampling === "계통" && r.smote === "적용");
-      const before = runs.find(r => r.limit === 7), after = runs.find(r => r.limit === 4);
-      if (!before || !after) continue;
-      const addRow = (body, values) => {
-        const row = body.insertRow(), head = document.createElement("th");
-        head.scope = "row"; head.textContent = impute; row.append(head);
-        for (const value of values) row.insertCell().textContent = value;
-      };
-      addRow(cutoff, [before.f1.toFixed(3), after.f1.toFixed(3)]);
-      addRow(reference, [before.tp + " / " + (before.tp + before.fn), before.fp + " / " + (before.fp + before.tn),
-        (100 * before.recall).toFixed(1) + "%", before.f1.toFixed(3)]);
-      if (after.f1 > before.f1) increased.push(impute);
-      else if (after.f1 < before.f1) decreased.push(impute);
-      else unchanged.push(impute);
+    const reference = byId("method-reference-seven").tBodies[0];
+    reference.replaceChildren();
+    const comparisons = seven.filter(run =>
+      run.model === "랜덤포레스트" && run.sampling === "계통" && run.smote === "적용"
+    );
+    for (const impute of ["평균", "선형회귀", "결정나무", "KNN"]) {
+      const run = comparisons.find(candidate => candidate.impute === impute);
+      if (!run) continue;
+      const row = reference.insertRow();
+      const label = document.createElement("th");
+      label.scope = "row";
+      label.textContent = impute;
+      row.append(label);
+      row.insertCell().textContent = run.tp + " / " + (run.tp + run.fn);
+      row.insertCell().textContent = run.fp + " / " + (run.fp + run.tn);
+      row.insertCell().textContent = (100 * run.recall).toFixed(1) + "%";
+      row.insertCell().textContent = run.f1.toFixed(3);
     }
-    const findings = [[increased,"상승"],[decreased,"하락"],[unchanged,"동일"]]
-      .filter(([names]) => names.length).map(([names,label]) => names.join("·") + "은 " + label);
-    byId("cutoff-observed").textContent = "검증 결과 · 7개에서 4개로 강화했을 때의 불량 F1 — " + findings.join(", ") + ". 시험 제품도 달라진다.";
   }
 
   function fitSensorTable() {

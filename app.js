@@ -53,45 +53,42 @@
       note.colSpan = 6;
       note.textContent = "대치 예시를 불러오지 못했습니다.";
     }
-    const cohorts = meta.cohorts;
-    choices("cohort-options", cohorts.map(row => [row["이상치 기준"], row["이상치 기준"] + "개"]), meta.referenceLimit, limit => {
-      const row = cohorts.find(item => item["이상치 기준"] === limit);
-      byId("cohort-drop").textContent = "−" + row["삭제 행"];
-      byId("cohort-keep").textContent = row["남은 행"];
-      byId("cohort-balance").textContent = "남은 제품은 양품 " + row["양품"] + "개와 불량 " + row["불량"] + "개다.";
-    });
+    const referenceCohort = meta.cohorts.find(row => row["이상치 기준"] === meta.referenceLimit);
+    byId("cohort-drop").textContent = "−" + referenceCohort["삭제 행"];
+    byId("cohort-keep").textContent = referenceCohort["남은 행"];
+    byId("cohort-balance").textContent = "남은 제품은 양품 " + referenceCohort["양품"] + "개와 불량 " + referenceCohort["불량"] + "개다.";
   }
-  const profiles = meta.profiles;
-  const profileUnits = {Barrel_Temperature_5: "°C", Plasticizing_Time: "초", Barrel_Temperature_2: "°C", Plasticizing_Position: "mm", Clamp_Close_Time: "초"};
-  choices("profile-options", profiles.map(p => [p.key, profileLabels[p.key] || p.key]), profiles[0].key, key => {
-    const profile = profiles.find(p => p.key === key);
-    const good = profile.goodBins.map(n => 100 * n / profile.goodCount);
-    const fail = profile.failBins.map(n => 100 * n / profile.failCount);
-    const ceiling = Math.ceil(Math.max(...good, ...fail) / 10) * 10;
-    const name = profileLabels[key] || key;
-    byId("profile-name").textContent = name;
-    byId("profile-r").textContent = "r = " + profile.r.toFixed(3);
-    byId("hist-scale").textContent = ceiling + "%";
-    const bars = good.map((pct,i) => {
-      const pair = document.createElement("div");
-      const left = document.createElement("i"), right = document.createElement("i");
-      left.style.height = (100*pct/ceiling) + "%";
-      right.style.height = (100*fail[i]/ceiling) + "%";
-      pair.title = profile.edges[i].toFixed(2) + "–" + profile.edges[i+1].toFixed(2)
-        + " · 양품 " + pct.toFixed(1) + "% / 불량 " + fail[i].toFixed(1) + "%";
-      pair.append(left,right);
-      return pair;
-    });
-    byId("hist").replaceChildren(...bars);
-    byId("hist").setAttribute("aria-label", name + " 히스토그램. " + bars.map(b => b.title).join(". "));
-    byId("hist-low").textContent = profile.edges[0].toFixed(2) + " " + profileUnits[key];
-    byId("hist-high").textContent = profile.edges.at(-1).toFixed(2) + " " + profileUnits[key];
-    byId("hist-note").textContent = "평균 · 양품 " + profile.meanGood.toFixed(2) + " " + profileUnits[key]
-      + ", 불량 " + profile.meanFail.toFixed(2) + " " + profileUnits[key]
-      + ". 관측된 양품 " + profile.goodCount + "개와 불량 " + profile.failCount + "개를 집단별 100%로 두고 비교했다.";
-  });
-
   if (!integrated) {
+    const profiles = meta.profiles;
+    const profileUnits = {Barrel_Temperature_5: "°C", Plasticizing_Time: "초", Barrel_Temperature_2: "°C", Plasticizing_Position: "mm", Clamp_Close_Time: "초"};
+    choices("profile-options", profiles.map(p => [p.key, profileLabels[p.key] || p.key]), profiles[0].key, key => {
+      const profile = profiles.find(p => p.key === key);
+      const good = profile.goodBins.map(n => 100 * n / profile.goodCount);
+      const fail = profile.failBins.map(n => 100 * n / profile.failCount);
+      const ceiling = Math.ceil(Math.max(...good, ...fail) / 10) * 10;
+      const name = profileLabels[key] || key;
+      byId("profile-name").textContent = name;
+      byId("profile-r").textContent = "r = " + profile.r.toFixed(3);
+      byId("hist-scale").textContent = ceiling + "%";
+      const bars = good.map((pct,i) => {
+        const pair = document.createElement("div");
+        const left = document.createElement("i"), right = document.createElement("i");
+        left.style.height = (100*pct/ceiling) + "%";
+        right.style.height = (100*fail[i]/ceiling) + "%";
+        pair.title = profile.edges[i].toFixed(2) + "–" + profile.edges[i+1].toFixed(2)
+          + " · 양품 " + pct.toFixed(1) + "% / 불량 " + fail[i].toFixed(1) + "%";
+        pair.append(left,right);
+        return pair;
+      });
+      byId("hist").replaceChildren(...bars);
+      byId("hist").setAttribute("aria-label", name + " 히스토그램. " + bars.map(b => b.title).join(". "));
+      byId("hist-low").textContent = profile.edges[0].toFixed(2) + " " + profileUnits[key];
+      byId("hist-high").textContent = profile.edges.at(-1).toFixed(2) + " " + profileUnits[key];
+      byId("hist-note").textContent = "평균 · 양품 " + profile.meanGood.toFixed(2) + " " + profileUnits[key]
+        + ", 불량 " + profile.meanFail.toFixed(2) + " " + profileUnits[key]
+        + ". 관측된 양품 " + profile.goodCount + "개와 불량 " + profile.failCount + "개를 집단별 100%로 두고 비교했다.";
+    });
+
     const imputationText = {
       mean: "학습 표본에서 관측된 사이클 시간의 평균을 사용한다.",
       median: "학습 표본의 사이클 시간을 정렬해 가운데 값을 사용한다.",
@@ -130,8 +127,8 @@
   });
   const groups = integrated ? [
     {name:"문제 정의 및 데이터셋 구축", short:"문제 정의", outline:"1.1 공정과 문제 영역 선정 · 1.2 문제와 분석 질문 정의 · 1.3 데이터셋 설계와 구축", pages:["process","question","dataset"]},
-    {name:"수업에서 배운 방법을 적용한 기준 분석", short:"기준 분석", outline:"2.1 전처리 · 추출 방식 · 모델 · 기준 분석의 한계", pages:["preprocessing","cleaning","overview","correlation","missing","knn-imputation","sampling-intro","sampling","smote","model-intro","models","forest","knn","baseline-limits"]},
-    {name:"생성형 AI를 활용한 대안 개발", short:"대안 개발", outline:"3.1 두 가지 이상의 대안 설계와 구현", pages:["sensor-ae","image-models"]},
+    {name:"수업에서 배운 방법을 적용한 기준 분석", short:"기준 분석", outline:"2.1 전처리 · 추출 방식 · 모델 · 기준 분석의 한계", pages:["preprocessing","cleaning","overview","correlation","missing","linear-imputation","knn-imputation","sampling-intro","sampling","smote","model-intro","models","forest","knn","baseline-limits"]},
+    {name:"생성형 AI를 활용한 대안 개발", short:"대안 개발", outline:"3.1 두 가지 이상의 대안 설계와 구현", pages:["sensor-ae","autoencoder-model","image-models"]},
     {name:"비교 및 최종 방법 선정", short:"비교·선정", outline:"4.1 결과 비교와 방법 선정 · 4.2 제조 의사결정 해석", pages:["common-models","imputation-smote","performance","metrics","roc","cutoff-comparison","limits","decision-use"]},
     {name:"실제 제조 현장 적용 및 활용 사례 전시", short:"현장 활용", pages:["factory"]},
     {name:"질의응답", pages:["qa"]}
@@ -146,13 +143,13 @@
     {name:"Conclusion & Insights", short:"결론", pages:["conclusion"]}
   ].filter(group => group.pages.every(id => byId(id)));
   const short = {
-    question:"1.2 분석 질문", "decision-use":"4.2 의사결정", "baseline-limits":"기준 분석의 한계", "sensor-ae":"오토인코더", "image-models":"이미지 CNN",
-    "common-models":"센서 실험 540건", "imputation-smote":"결측 대체·SMOTE", "cutoff-comparison":"이상치·SMOTE", factory:"현장 활용", qa:"질의응답",
+    question:"1.2 분석 질문", "decision-use":"4.2 의사결정", "baseline-limits":"기준 분석의 한계", "sensor-ae":"두 대안 설계", "autoencoder-model":"오토인코더", "image-models":"이미지 CNN",
+    "common-models":"센서 실험 540건", "imputation-smote":"결측 대체·SMOTE", "cutoff-comparison":"이상치 기준 7", factory:"현장 활용", qa:"질의응답",
     alternatives:"오토인코더", "ae-results":"검출 결과",
     intro:"표지", agenda:"발표 순서", process:integrated ? "1.1 공정 선정" : "사출성형", product:"제품 소개", dataset:integrated ? "1.3 데이터셋 구축" : "자료 가공",
     preprocessing:"전처리", "sampling-intro":"추출 방식", "model-intro":"모델",
-    cleaning:"기본 정리", overview:"이상치", correlation:"상관계수", "knn-imputation":"KNN 결측 보정", missing:"결측치", signals:"센서 분포",
-    sampling:integrated ? "학습·시험 분할" : "추출 방식", smote:integrated ? "SMOTE" : "샘플링", models:"결정나무", forest:"랜덤포레스트", knn:"KNN",
+    cleaning:"기본 정리", overview:"이상치", correlation:"상관관계 히트맵", "linear-imputation":"선형회귀 결측 보정", "knn-imputation":"KNN 결측 보정", missing:"결측치", signals:"센서 분포",
+    sampling:integrated ? "데이터 추출 방식" : "추출 방식", smote:integrated ? "SMOTE" : "샘플링", models:"결정나무", forest:"랜덤포레스트", knn:"KNN",
     performance:"혼동행렬", metrics:"네 가지 지표", roc:"ROC · AUC", limits:integrated ? "모델 선정" : "한계"
   };
   function pageLink(id, text) {
@@ -435,9 +432,6 @@
   window.addEventListener("scroll", scheduleScroll, {passive:true});
   window.addEventListener("resize", scheduleScroll);
   function followLegacyAppendix() {
-    if (integrated && location.hash === "#signals") {
-      byId("signals").open = true;
-    }
     const target = {"#extra-1":"alternatives","#extra-2":"decision","#extra-3":"conclusion"}[location.hash];
     const archiveTarget = target || location.hash.slice(1);
     if (integrated && ["alternatives","ae-results","decision","conclusion"].includes(archiveTarget)) {
