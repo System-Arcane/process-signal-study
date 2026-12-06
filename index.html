@@ -19,7 +19,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <header class="mast"><div class="head-inner">
 <a class="admin-entry" href="./admin.html">실험 비교표</a>
 <a class="brand" href="#intro"><img class="school-logo" src="school-logo.png" alt="서울과학기술대학교"><span>데이터기반제조</span><small>3조</small></a>
-<a class="ppt-download" href="presentation.pptx?v=knn-summary" download aria-label="발표 자료 PowerPoint 다운로드">PPT 다운로드</a>
+<a class="ppt-download" href="presentation.pptx?v=knn-fit-stages" download aria-label="발표 자료 PowerPoint 다운로드">PPT 다운로드</a>
 </div><div class="scroll-line"></div></header>
 <nav class="section-nav" aria-label="발표 목차"><div class="rail-inner">
 <button id="mobile-toc" type="button" aria-controls="section-links" aria-expanded="false">목차</button><div id="section-links"></div>
@@ -162,7 +162,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <h2 class="slide-title">KNN 기반 회귀 결측 보정</h2>
 <p class="knn-lead">먼저 제품 689개를 양품·불량 비율에 맞춰 학습·검증·최종 평가 데이터로 나눴다.</p>
 <dl class="knn-split" aria-label="689개 제품의 층화 분할">
-  <div><dt>학습 60%</dt><dd>413개 · 입력 열 선택과 모델 학습</dd></div>
+  <div><dt>학습 60%</dt><dd>413개 · 입력 선택과 검증용 모델 학습</dd></div>
   <div><dt>검증 20%</dt><dd>138개 · 이웃 수 K 선택</dd></div>
   <div><dt>최종 평가 20%</dt><dd>138개 · 복원 오차 평가</dd></div>
 </dl>
@@ -178,14 +178,13 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
     </dl>
   </article>
   <div class="knn-steps">
-    <h3>결측치 보정 순서</h3>
+    <h3>단계마다 어떤 제품으로 학습했나?</h3>
     <ol>
-      <li>학습 데이터에서 보정 대상 열과 피어슨 상관계수의 절댓값이 가장 큰 두 열을 고른다.</li>
-      <li>학습 데이터의 평균과 표준편차로 두 입력 열을 표준화한다.</li>
-      <li>대상값이 알려진 학습 제품 중 입력값이 가장 가까운 K개를 찾는다.</li>
-      <li>이웃 K개의 대상값을 평균해 결측값을 채운다.</li>
+      <li><strong>입력 선택과 검증.</strong> 학습 413개에서 대상 센서와 상관이 큰 두 입력을 고르고, 검증 138개에서 이웃 수 K=8을 선택했다.</li>
+      <li><strong>최종 평가.</strong> 입력과 K를 고정하고 학습·검증 551개로 다시 학습했다. 따로 둔 138개에서 복원 오차를 구했다.</li>
+      <li><strong>실제 결측 보정.</strong> 평가 후 전체 689개 중 대상값과 사용할 입력값이 함께 관측된 행으로 다시 학습했다.</li>
     </ol>
-    <p>결측 128칸 중 125칸은 두 입력으로, 3칸은 관측된 한 입력으로 거리를 계산해 채웠다.</p>
+    <p>단계별 학습 행을 기준으로 입력을 표준화하고 가까운 이웃의 대상값을 평균했다. 실제 결측 128칸 중 125칸은 두 입력으로, 3칸은 한 입력으로 채웠다.</p>
   </div>
 </div>
 </section>
