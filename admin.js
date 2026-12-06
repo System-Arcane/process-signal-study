@@ -33,7 +33,7 @@ function configure() {
     const select = filterInputs[key];
     select.add(new Option("전체", ""));
     for (const value of values) select.add(new Option(optionLabel(key, value), value));
-    select.addEventListener("change", filter);
+    select.addEventListener("change", () => filter());
   }
   for (const [key, label] of Object.entries(columns)) {
     const th = document.createElement("th");
@@ -56,7 +56,19 @@ function configure() {
   });
 }
 
-function filter() {
+function bestFieldCandidate(runs) {
+  return runs.filter(run => run.impute !== "클래스" && run.recall >= 0.8 && run.auc >= 0.95)
+    .sort((a, b) => b.f1 - a.f1 || b.auc - a.auc)[0];
+}
+
+function showReferenceResults() {
+  const limit = window.INTEGRATED.meta.referenceLimit;
+  for (const input of Object.values(filterInputs)) input.value = "";
+  filterInputs.limit.value = String(limit);
+  filter(bestFieldCandidate(experiments.filter(run => run.limit === limit)));
+}
+
+function filter(preferred) {
   for (const button of byId("column-heads").querySelectorAll("button")) {
     const th = button.parentElement;
     if (button.dataset.key === sortKey) th.setAttribute("aria-sort", ascending ? "ascending" : "descending");
@@ -72,10 +84,10 @@ function filter() {
   byId("count").textContent = matches.length + " / " + experiments.length + "건";
   byId("class-note").hidden = !matches.some(row => row.impute === "클래스");
   byId("split-note").hidden = Boolean(filterInputs.limit.value && filterInputs.sampling.value);
-  renderRows();
+  renderRows(preferred);
 }
 
-function renderRows() {
+function renderRows(preferred) {
   const tbody = byId("rows");
   tbody.replaceChildren();
   for (const item of matches) {
@@ -109,7 +121,10 @@ function renderRows() {
   tbody.closest(".table-wrap").scrollTop = 0;
   byId("detail").hidden = !matches.length;
   byId("compare-roc").hidden = !matches.length;
-  if (matches.length) select(matches[0], tbody.rows[0]);
+  if (matches.length) {
+    const index = Math.max(0, matches.indexOf(preferred));
+    select(matches[index], tbody.rows[index]);
+  }
 }
 
 function select(item, row) {
@@ -131,12 +146,12 @@ async function start() {
   configure();
   let published = [];
   try {
-    const response = await fetch("./admin-results.json?v=knn8");
+    const response = await fetch("./admin-results.json?v=limit7");
     if (!response.ok) throw new Error("HTTP " + response.status);
     published = await response.json();
     if (!Array.isArray(published) || !published.length) throw new Error("Empty dataset");
     experiments = published;
-    filter();
+    showReferenceResults();
     byId("status").hidden = true;
   } catch (error) {
     console.error(error);
@@ -146,8 +161,7 @@ async function start() {
   if (typeof setupRerun !== "function") return;
   setupRerun(published, rows => {
     experiments = rows;
-    for (const key of Object.keys(dimensions)) filterInputs[key].value = "";
-    filter();
+    showReferenceResults();
     byId("status").hidden = true;
   });
 }

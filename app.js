@@ -31,8 +31,30 @@
     Clamp_Close_Time: "금형 닫힘 시간"
   };
   if (integrated) {
+    const sensorNames = {
+      Plasticizing_Time: "가소화 시간 (초)", Max_Switch_Over_Pressure: "최대 전환 압력 (MPa)",
+      Average_Back_Pressure: "평균 배압 (MPa)", Barrel_Temperature_4: "배럴 온도 4 (°C)",
+      Hopper_Temperature: "호퍼 온도 (°C)", Mold_Temperature_4: "금형 온도 4 (°C)"
+    };
+    const exampleRows = byId("imputation-example-rows");
+    for (const {key, predictions} of meta.imputationExamples || []) {
+      const row = exampleRows.insertRow();
+      const label = document.createElement("th");
+      label.scope = "row";
+      label.textContent = sensorNames[key] || key;
+      row.append(label);
+      for (const method of ["mean", "class", "linear", "tree", "knn"]) {
+        const value = predictions[method];
+        row.insertCell().textContent = Number.isFinite(value) ? value.toFixed(3) : "미복원";
+      }
+    }
+    if (!exampleRows.rows.length) {
+      const note = exampleRows.insertRow().insertCell();
+      note.colSpan = 6;
+      note.textContent = "대치 예시를 불러오지 못했습니다.";
+    }
     const cohorts = meta.cohorts;
-    choices("cohort-options", cohorts.map(row => [row["이상치 기준"], row["이상치 기준"] + "개"]), 4, limit => {
+    choices("cohort-options", cohorts.map(row => [row["이상치 기준"], row["이상치 기준"] + "개"]), meta.referenceLimit, limit => {
       const row = cohorts.find(item => item["이상치 기준"] === limit);
       byId("cohort-drop").textContent = "−" + row["삭제 행"];
       byId("cohort-keep").textContent = row["남은 행"];
@@ -91,15 +113,16 @@
     systematic: "제품을 생산 시간순으로 정렬하고 무작위 시작점에서 일정 간격으로 뽑는다.",
     stratified: "양품과 불량을 나눈 뒤 각 집단의 비율을 유지하도록 뽑는다."
   };
-  choices("extract-options", [["random","단순임의"],["systematic","계통"],["stratified","층화"]], "random", key => {
+  const referenceSampling = integrated ? ({"단순임의":"random", "계통":"systematic", "층화":"stratified"})[meta.conditions.sampling] : "random";
+  choices("extract-options", [["random","단순임의"],["systematic","계통"],["stratified","층화"]], referenceSampling, key => {
     const sample = meta.samples[key];
     byId("extract-desc").textContent = extractionText[key] + (integrated ? " 시험은 양품 " + sample.testGood + "개, 불량 " + sample.testFail + "개다. 아래는 학습 표본이다." : "");
     byId("extract-bar").style.width = (100 * sample.good / meta.sampleSize) + "%";
     byId("extract-good").textContent = sample.good;
     byId("extract-bad").textContent = sample.fail;
   });
-  choices("smote-options", [["off","미적용"],["on","SMOTE 적용"]], "off", key => {
-    const {good, fail} = meta.samples.stratified;
+  choices("smote-options", [["off","미적용"],["on","SMOTE 적용"]], integrated && meta.conditions.smote === "적용" ? "on" : "off", key => {
+    const {good, fail} = meta.samples[integrated ? referenceSampling : "stratified"];
     if (integrated) byId("smote-good").textContent = good;
     const count = key === "on" ? good : fail;
     byId("smote-bar").style.width = (100 * count / good) + "%";
@@ -311,9 +334,9 @@
     const signal = {...window.PROCESS_SIGNALS[shot.sensor], ...meta.signals?.[shot.sensor]};
     caption.querySelector(".scene-step").textContent = String(index + 1).padStart(2, "0") + " / 07 · 공정 모식도";
     caption.querySelector(".scene-title").textContent = shot.title;
-    caption.querySelector(".scene-sensor").textContent = signal.label + " 중앙값 · 양품 " + signal.good.median
+    caption.querySelector(".scene-sensor").textContent = (integrated ? "기준 " + meta.referenceLimit + " · " : "") + signal.label + " 중앙값 · 양품 " + signal.good.median
       + " / 불량 " + signal.fail.median + " " + signal.unit;
-    caption.title = "이상치 처리 후 센서 관측값 기준 · 양품 " + signal.good.n + "개, 불량 " + signal.fail.n + "개";
+    caption.title = (integrated ? "이상치 제외 기준 " + meta.referenceLimit + " · " : "") + "센서 관측값 · 양품 " + signal.good.n + "개, 불량 " + signal.fail.n + "개";
   }
   function resetPreview() {
     cancelAnimationFrame(previewFrame);

@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbfbfc"><meta name="description" content="RG3 사출 직후의 센서 경보와 냉각 후의 이미지 검사를 비교하는 v9 제조 데이터 분석.">
 <title>사출성형 외관 검사 결과 사전 예측 | 데이터기반제조 3조</title>
-<link rel="stylesheet" href="style.css?v=cover-next"><link rel="stylesheet" href="evaluation.css?v=tree"><link rel="stylesheet" href="motion-details.css?v=ae"><link rel="stylesheet" href="admin-detail.css?v=compare"><link rel="stylesheet" href="v9.css?v=seo41"><link rel="stylesheet" href="common-models.css?v=review4">
-<link rel="stylesheet" href="factory-line.css?v=1">
+<link rel="stylesheet" href="style.css?v=limit7"><link rel="stylesheet" href="evaluation.css?v=limit7"><link rel="stylesheet" href="motion-details.css?v=limit7"><link rel="stylesheet" href="admin-detail.css?v=limit7"><link rel="stylesheet" href="v9.css?v=limit7"><link rel="stylesheet" href="common-models.css?v=limit7">
+<link rel="stylesheet" href="factory-line.css?v=limit7">
 </head>
 <body>
 <a href="#intro" class="skip">본문으로 이동</a>
@@ -74,40 +74,44 @@
 <section class="baseline-page deck-page shell" data-title="이상치 정리" id="overview"><div class="copy">
 <p class="kicker">2.1 <i></i> 기준 분석 · 전처리</p>
 <h2 class="slide-title">한 제품에서 몇 개 센서가 벗어나면 제외할까?</h2>
-<p class="lead">처음에는 7개 이상이면 제외해 689개가 남았다. 기준을 2~7개로 바꾸며 조사 대상이 어떻게 달라지는지 비교했다.</p>
-<div aria-label="제외 기준 선택" class="choices" id="cohort-options"></div><div class="data-ledger"><div><span>고유 제품</span><strong>728</strong></div><div><span>이상치 제외</span><strong id="cohort-drop">−53</strong></div><div><span>분석 대상</span><strong id="cohort-keep">675</strong></div></div>
-<p class="fine"><span id="cohort-balance"></span> 이후 센서 분포와 결측치 예시는 기준 4를 사용한다.</p>
+<p class="lead">기본 분석은 이상치가 7개 이상인 제품 39개를 제외한 689개로 진행했다. 기준을 2~7개로 바꾸며 조사 대상이 어떻게 달라지는지 비교했다.</p>
+<div aria-label="제외 기준 선택" class="choices" id="cohort-options"></div><div class="data-ledger"><div><span>고유 제품</span><strong>728</strong></div><div><span>이상치 제외</span><strong id="cohort-drop">−39</strong></div><div><span>분석 대상</span><strong id="cohort-keep">689</strong></div></div>
+<p class="fine"><span id="cohort-balance"></span> 이후 전처리와 성능 비교의 대표 기준은 7개다.</p>
 <details class="study-notes"><summary>센서별 이상치 계산식</summary><p>각 센서에서 사분위 범위(IQR)를 구했다. Q1 − 1.5×IQR보다 작거나 Q3 + 1.5×IQR보다 큰 값을 표시한 뒤 제품별로 개수를 셌다.</p></details></div></section>
 
 <section class="deck-page shell correlation-page" data-title="센서 상관계수 히트맵" id="correlation">
 <div class="correlation-copy">
 <p class="kicker">2.1 <i></i> 기준 분석 · 전처리</p>
 <h2 class="slide-title">함께 변하는 센서 찾기</h2>
-<p class="lead">이상치 제외 기준 4개에서 남은 675개 제품을 사용했다. 각 센서 쌍은 두 값이 모두 있는 기록으로 피어슨 상관계수를 구했다.</p>
+<p class="lead">이상치 제외 기준 7개에서 남은 689개 제품을 사용했다. 각 센서 쌍은 두 값이 모두 있는 기록으로 피어슨 상관계수를 구했다.</p>
 <dl class="correlation-examples">
-<div><dt>금형 온도 3 ↔ 금형 온도 4</dt><dd><strong>0.973</strong> 두 온도가 함께 움직여 빈칸을 추정할 입력 후보다.</dd></div>
-<div><dt>배럴 온도 5 ↔ 양불 판정</dt><dd><strong>0.148</strong> 전체 센서 중 양불과의 상관이 가장 컸지만, 이 온도 하나로 양품과 불량을 가르기는 어렵다.</dd></div>
+<div><dt>금형 온도 3 ↔ 금형 온도 4</dt><dd><strong>0.808</strong> 두 온도가 함께 움직여 빈칸을 추정할 입력 후보다.</dd></div>
+<div><dt>배럴 온도 5 ↔ 양불 판정</dt><dd><strong>0.150</strong> 전체 센서 중 양불과의 상관이 가장 컸지만, 이 온도 하나로 양품과 불량을 가르기는 어렵다.</dd></div>
 </dl></div>
 <figure class="correlation-figure">
 <figcaption>센서 24개와 외관 검사 판정의 상관계수</figcaption>
 <label class="heatmap-zoom"><input id="heatmap-zoom" type="checkbox"/> 셀 확대</label>
 <div aria-label="센서 상관계수 히트맵. 확대하면 가로와 세로로 스크롤할 수 있습니다." class="correlation-viewport" role="region" tabindex="0">
-<img alt="v9 상관행렬. 가로와 세로는 같은 25개 변수이며 각 칸은 두 변수의 상관계수다. 대각선은 1이고, 금형 온도 3과 4는 0.97이다." height="1757" src="v9-sensor-correlations.webp" width="2200"/></div>
+<img alt="v9 상관행렬. 가로와 세로는 같은 25개 변수이며 각 칸은 두 변수의 상관계수다. 대각선은 1이고, 기준 7에서 금형 온도 3과 4의 상관계수는 0.81이다." height="1757" src="v9-sensor-correlations.webp?v=limit7" width="2200"/></div>
 <p class="fine">첫 행과 첫 열은 외관 판정(PassOrFail, 불량=1)이다. 양수는 같은 방향, 음수는 반대 방향으로 변하는 경향을 뜻한다.</p>
 </figure></section>
 <section class="baseline-page deck-page shell evidence-page" data-title="결측치 처리" id="missing"><div class="copy">
 <p class="kicker">2.1 <i></i> 기준 분석 · 전처리</p>
-<h2 class="slide-title">센서값 127칸을 다섯 방법으로 채웠다</h2>
-<p class="lead">이상치 기준 4개를 적용한 675개 제품에서 센서 6종에 빈칸이 있었다. 같은 빈칸에 대치 방법만 바꿔 비교했다.</p>
+<h2 class="slide-title">센서값 128칸을 다섯 방법으로 채웠다</h2>
+<p class="lead">이상치 기준 7개를 적용한 689개 제품에서 센서 6종에 빈칸이 있었다. 같은 빈칸에 대치 방법만 바꿔 비교했다.</p>
 <p class="lead">전체 평균 · 클래스별 평균 · 선형회귀 · 결정나무 · KNN</p><p class="fine">클래스별 평균은 시험 제품의 실제 양불 정답까지 사용한다.</p><details class="study-notes"><summary>다섯 대치 방법과 주의점</summary><dl class="impute-methods">
 <div><dt>전체 평균</dt><dd>각 센서에서 관측된 값의 평균을 썼다.</dd></div>
 <div><dt>클래스별 평균</dt><dd>양품과 불량을 나눠 같은 집단의 센서 평균을 썼다. 이 방법은 시험 제품의 양불 정답도 사용한다.</dd></div>
 <div><dt>선형회귀</dt><dd>빈칸이 있는 센서마다 상관이 큰 다른 센서를 최대 세 개 골라 값을 추정했다.</dd></div>
 <div><dt>결정나무</dt><dd>대상 센서값이 기록된 행에서 나머지 센서로 회귀나무를 학습하고 빈칸을 예측했다.</dd></div>
-<div><dt>KNN</dt><dd>관측값이 비슷한 제품을 찾아 대상 센서의 값을 추정했다. 통합분석 v10은 상관이 큰 두 센서를 골라 이웃 8개로 빈칸을 채운다. 두 센서 중 하나만 기록됐으면 그 값으로 이웃을 찾는다. <a class="text-link" href="#knn-imputation">KNN 복원 결과 보기 ↓</a></dd></div>
+<div><dt>KNN</dt><dd>관측값이 비슷한 제품을 찾아 대상 센서의 값을 추정했다. 통합분석 v11은 상관이 큰 두 센서를 골라 이웃 8개로 빈칸을 채운다. 두 센서 중 하나만 기록됐으면 그 값으로 이웃을 찾는다. <a class="text-link" href="#knn-imputation">KNN 복원 결과 보기 ↓</a></dd></div>
 </dl></details>
+<details class="study-notes" id="imputation-examples"><summary>센서별 실제 빈칸에 들어간 대치값 비교</summary>
+<p>센서마다 기준 7을 적용한 자료에서 처음 비어 있던 칸 하나를 골랐다. 같은 행의 다섯 숫자는 같은 제품·같은 센서에 대한 추정값이다. 해당 칸의 실측값은 기록되지 않았다.</p>
+<div class="study-table-wrap" role="region" tabindex="0" aria-label="센서 6종의 결측 대체값"><table class="study-table"><caption>방법별 추정값 · 소수 셋째 자리까지 표시</caption>
+<thead><tr><th scope="col">센서 (단위)</th><th scope="col">전체 평균</th><th scope="col">클래스별 평균</th><th scope="col">선형회귀</th><th scope="col">결정나무</th><th scope="col">KNN</th></tr></thead><tbody id="imputation-example-rows"></tbody></table></div></details>
 <details class="study-notes"><summary>선형회귀 대치에서 검토한 개선안</summary><p>발표에서 제안한 방법은 입력 후보에 |r| &gt; 0.6 조건을 더하고, 조건을 충족하지 못한 센서는 중앙값을 쓰는 것이다. 게시한 540건에서는 상관계수 하한을 두지 않았다. 설명변수의 빈칸은 중앙값으로 먼저 채웠고, 회귀로 추정하지 못한 대상 센서값은 해당 열의 평균으로 채웠다.</p></details>
-</div><figure class="study-bars missing-counts"><figcaption>센서별 결측값 수 <small>v9 · 이상치 기준 4개</small></figcaption><dl><div><dt>배럴 온도 4</dt><dd><span aria-hidden="true" class="measure"><i style="width:100.000%"></i></span><b>22칸</b></dd></div><div><dt>가소화 시간</dt><dd><span aria-hidden="true" class="measure"><i style="width:95.455%"></i></span><b>21칸</b></dd></div><div><dt>최대 전환 압력</dt><dd><span aria-hidden="true" class="measure"><i style="width:95.455%"></i></span><b>21칸</b></dd></div><div><dt>평균 배압</dt><dd><span aria-hidden="true" class="measure"><i style="width:95.455%"></i></span><b>21칸</b></dd></div><div><dt>호퍼 온도</dt><dd><span aria-hidden="true" class="measure"><i style="width:95.455%"></i></span><b>21칸</b></dd></div><div><dt>금형 온도 4</dt><dd><span aria-hidden="true" class="measure"><i style="width:95.455%"></i></span><b>21칸</b></dd></div></dl></figure></section>
+</div><figure class="study-bars missing-counts"><figcaption>센서별 결측값 수 <small>v9 · 이상치 기준 7개</small></figcaption><dl><div><dt>배럴 온도 4</dt><dd><span aria-hidden="true" class="measure"><i style="width:100.000%"></i></span><b>22칸</b></dd></div><div><dt>가소화 시간</dt><dd><span aria-hidden="true" class="measure"><i style="width:95.455%"></i></span><b>21칸</b></dd></div><div><dt>최대 전환 압력</dt><dd><span aria-hidden="true" class="measure"><i style="width:100.000%"></i></span><b>22칸</b></dd></div><div><dt>평균 배압</dt><dd><span aria-hidden="true" class="measure"><i style="width:95.455%"></i></span><b>21칸</b></dd></div><div><dt>호퍼 온도</dt><dd><span aria-hidden="true" class="measure"><i style="width:95.455%"></i></span><b>21칸</b></dd></div><div><dt>금형 온도 4</dt><dd><span aria-hidden="true" class="measure"><i style="width:95.455%"></i></span><b>21칸</b></dd></div></dl></figure></section>
 <section class="baseline-page deck-page shell evidence-page" data-title="KNN 결측값 복원" id="knn-imputation"><div class="copy">
 <p class="kicker">2.1 <i></i> 기준 분석 · 결측치 처리</p>
 <h2 class="slide-title">센서 하나가 비어도 이웃을 찾을 수 있을까?</h2>
@@ -120,22 +124,22 @@
 <figure class="study-bars"><figcaption>센서 6종의 평균 복원 오차 비율<small>최종 평가 · 평균 대치의 오차를 1로 둔 값</small></figcaption>
 <div class="study-count"><span>평균 대치</span><strong>1.0000</strong><div aria-hidden="true" class="measure"><i style="width:100%"></i></div></div>
 <div class="study-count"><span>이웃 3개</span><strong>0.6745</strong><div aria-hidden="true" class="measure"><i style="width:67.45%"></i></div></div>
-<div class="study-count"><span>이웃 8개 · 통합분석 v10</span><strong>0.6384</strong><div aria-hidden="true" class="measure"><i style="width:63.84%"></i></div></div>
+<div class="study-count"><span>이웃 8개 · 통합분석 v11</span><strong>0.6384</strong><div aria-hidden="true" class="measure"><i style="width:63.84%"></i></div></div>
 <p>센서 두 개로 125칸, 한 개로 3칸을 채웠다.</p></figure></section>
 <section id="sampling-intro" class="baseline-cover shell" data-title="추출 방식"><div><p class="kicker">2.1 <i></i> 수업 기준 분석</p><h2>추출 방식</h2></div><nav aria-label="추출 방식 세부 항목"><a href="#sampling">학습·시험 분할 <span aria-hidden="true">↗</span></a><a href="#smote">SMOTE 적용 여부 <span aria-hidden="true">↗</span></a></nav></section>
 <section class="baseline-page deck-page shell" data-title="데이터 추출" id="sampling"><div class="copy">
-<p class="kicker">2.1 <i></i> 기준 분석 · 추출 방식</p><h2 class="slide-title">학습 472개와 시험 203개, 어떤 제품을 뽑을까?</h2>
-<p class="lead">이상치 기준 4개에서 남은 675개를 70:30으로 나눴다. 세 추출 방식에 따라 시험 제품의 구성은 달라진다.</p>
+<p class="kicker">2.1 <i></i> 기준 분석 · 추출 방식</p><h2 class="slide-title">학습 482개와 시험 207개, 어떤 제품을 뽑을까?</h2>
+<p class="lead">이상치 기준 7개에서 남은 689개를 70:30으로 나눴다. 세 추출 방식에 따라 시험 제품의 구성은 달라진다.</p>
 <div aria-label="추출 방식" class="choices" id="extract-options"></div><p class="method-desc" id="extract-desc"></p>
 <div aria-hidden="true" class="proportion"><i id="extract-bar"></i></div>
 <div class="pair-labels"><span>양품 <b id="extract-good"></b>개</span><span>불량 <b id="extract-bad"></b>개</span></div>
 </div></section>
 <section class="baseline-page deck-page shell" data-title="SMOTE 적용 여부" id="smote"><div class="copy">
 <p class="kicker">2.1 <i></i> 기준 분석 · 샘플링</p><h2 class="slide-title">학습 표본의 불량 비율을 바꿔 봤다</h2>
-<p class="lead">층화추출로 양불 비율을 유지한 뒤, 학습용 불량을 늘리면 검출률도 높아질까? SMOTE는 가까운 두 불량 표본 사이의 센서값을 보간한다.</p>
+<p class="lead">학습용 불량을 늘리면 검출률도 높아질까? SMOTE는 가까운 두 불량 표본 사이의 센서값을 보간한다.</p>
 <div aria-label="SMOTE 적용 여부" class="choices" id="smote-options"></div>
 <div class="smote-bars"><div><span>양품</span><div><i></i></div><b id="smote-good"></b></div><div><span>불량</span><div><i id="smote-bar"></i></div><b id="smote-bad"></b></div></div>
-<p class="fine">기준 4 · 층화추출 학습 표본의 구성이다. 센서값은 분할 전에 표준화했고, SMOTE는 분할 뒤 학습 표본에만 적용했다.</p>
+<p class="fine">기준 7 · 계통추출로 나눈 학습 표본(양품 398개·불량 84개)의 구성이다. 센서값은 분할 전에 표준화했고, SMOTE는 분할 뒤 학습 표본에만 적용했다.</p>
 </div></section>
 <section id="model-intro" class="baseline-cover shell" data-title="모델"><div><p class="kicker">2.1 <i></i> 수업 기준 분석</p><h2>모델</h2></div><nav aria-label="모델 세부 항목"><a href="#models">결정나무 <span aria-hidden="true">↗</span></a><a href="#forest">랜덤포레스트 <span aria-hidden="true">↗</span></a><a href="#knn">KNN <span aria-hidden="true">↗</span></a></nav></section>
 <section class="model-sheet deck-page shell" data-title="결정나무" id="models">
@@ -153,7 +157,7 @@
 <details class="study-notes"><summary>다른 생산일과 작업자 판정에 남은 한계</summary><p>불량 사례가 적었고 다른 생산일·온도 조건에서 같은 결과가 나오는지 확인하지 못했다. 육안 검사자의 판정이 달라지면 학습할 정답도 달라진다.</p></details><p class="lead">다음 실험에서는 양품의 센서 패턴과 몰딩 표면의 흔적을 각각 살폈다.</p>
 <details class="study-notes" id="signals">
 <summary>양품과 불량의 센서 분포 확인하기</summary>
-<p>이상치 제외 기준 4개를 적용한 675개 제품에서 센서값과 양불 판정 사이의 피어슨 상관계수를 구했다. 불량은 1, 양품은 0으로 두고 상관계수의 절댓값이 가장 큰 세 센서를 골랐다. 양품과 불량은 각각 관측값 전체를 100%로 두고 비교했다.</p>
+<p>이상치 제외 기준 7개를 적용한 689개 제품에서 센서값과 양불 판정 사이의 피어슨 상관계수를 구했다. 불량은 1, 양품은 0으로 두고 상관계수의 절댓값이 가장 큰 세 센서를 골랐다. 양품과 불량은 각각 관측값 전체를 100%로 두고 비교했다.</p>
 <div class="profile-chart"><div aria-label="공정 변수 선택" class="choices" id="profile-options"></div>
 <div class="chart-head"><h3 id="profile-name"></h3><span id="profile-r"></span></div>
 <div class="chart-legend"><span>양품</span><span>불량</span></div>
@@ -173,7 +177,7 @@
 <h3 class="rubric-item" lang="en">Set up the comparison</h3><p class="lead"><strong>비교 목적</strong>　불량 누락과 양품 오경보를 함께 고려한 경보 모델 선정<br/><strong>평가 지표</strong>　재현율(불량 검출 비율) · AUC(양품과 불량품의 점수 구분 성능) · F1(불량 정밀도와 재현율의 균형)</p>
 <p class="lead"><strong>재현율 ≥ 0.8　·　AUC ≥ 0.95　→　두 조건을 충족한 후보 중 F1(불량기준)이 가장 높은 조합 선정</strong><br/><small>현장 후보에서는 시험 정답이 필요한 클래스 대체를 제외한다. 다음 화면의 F1 상위 6개는 이 선별 전의 비교다.</small></p>
 <h3 class="rubric-item" lang="en">Compare results</h3>
-<p class="lead">v9 데이터셋을 통합분석 v10으로 540번 시험했다. 이상치 기준 6가지 × 결측 대체 5가지 × 추출 3가지 × SMOTE 2가지 × 모델 3종이다.</p>
+<p class="lead">v9 데이터셋으로 센서 분류 조건 540가지를 시험했다. 표를 열면 기본 기준인 7개를 적용한 90건이 먼저 보인다. 이상치 기준 6가지 × 결측 대체 5가지 × 추출 3가지 × SMOTE 2가지 × 모델 3종이다.</p>
 <div class="sensor-picker">
 <div class="section-line"><h2 id="filter-title">센서 실험 조건</h2><button id="show-all" type="button">전체 조건 보기</button></div>
 <div class="fields">
@@ -261,7 +265,7 @@
 <div><h3>이상치가 2개로 같아도 기준을 벗어난 방향이 다른 예</h3><div aria-label="제품별 이상치 방향 비교" class="study-table-wrap" role="region" tabindex="0"><table class="study-table"><thead><tr><th scope="col">제품</th><th scope="col">사출 시간</th><th scope="col">충전 시간</th><th scope="col">사출 압력</th><th scope="col">배럴 온도</th><th scope="col">이상치 개수</th></tr></thead><tbody><tr><th scope="row">A</th><td>↑ 높음</td><td>↑ 높음</td><td>범위 내</td><td>범위 내</td><td>2개</td></tr><tr><th scope="row">B</th><td>범위 내</td><td>범위 내</td><td>↓ 낮음</td><td>↑ 높음</td><td>2개</td></tr></tbody></table></div><ul><li><strong>원인 분석</strong>　동일한 이상치 개수(2개)라도 이탈 센서 종류와 방향에 따라 공정 상태 상이</li><li><strong>최종 결론</strong>　단순 개수 기반 기준 강화 시 보정 방법별 성능 편차 → 기존 기준(7개 이상) 유지</li></ul></div></section>
 <section class="conclusion shell" data-title="최종 선정 · 랜덤포레스트" id="limits">
 <p class="kicker" lang="en">Select a method</p><h2 class="slide-title">사출 직후 경보 모델 선정</h2>
-<p class="lead"><strong>선정 조합</strong>　계통추출 · 학습 표본 SMOTE 적용 · 랜덤포레스트. 최종 결측 대체법은 팀이 별도로 지정하지 않았다.<br/><span id="selected-method-run"></span><br/><strong>기준 4 비교</strong>　아래는 기준 4의 동일 시험 제품 203개에서 네 가지 결측 대체 방법을 비교한 참고 결과다.</p><div aria-label="기준 4 · 계통추출 · SMOTE 적용 · 랜덤포레스트 시험 결과" class="study-table-wrap" role="region" tabindex="0"><table class="study-table" id="method-reference-four"><caption>기준 4 · 계통추출 · SMOTE 적용 · 랜덤포레스트 시험 결과</caption><thead><tr><th scope="col">결측 대체</th><th scope="col">불량 검출 / 36</th><th scope="col">양품 오경보 / 167</th><th scope="col">재현율</th><th scope="col">F1(불량기준)</th></tr></thead><tbody></tbody></table></div>
+<p class="lead"><strong>선정 조합</strong>　계통추출 · 학습 표본 SMOTE 적용 · 랜덤포레스트. 최종 결측 대체법은 팀이 별도로 지정하지 않았다.<br/><span id="selected-method-run"></span><br/><strong>기준 7 비교</strong>　동일 시험 제품 207개(불량 37개·양품 170개)에서 네 가지 결측 대체 방법의 검출과 오경보를 비교했다.</p><div aria-label="기준 7 · 계통추출 · SMOTE 적용 · 랜덤포레스트 시험 결과" class="study-table-wrap" role="region" tabindex="0"><table class="study-table" id="method-reference-seven"><caption>기준 7 · 계통추출 · SMOTE 적용 · 랜덤포레스트 시험 결과</caption><thead><tr><th scope="col">결측 대체</th><th scope="col">불량 검출 / 37</th><th scope="col">양품 오경보 / 170</th><th scope="col">재현율</th><th scope="col">F1(불량기준)</th></tr></thead><tbody></tbody></table></div>
 <p class="fine"><strong>비교 범위</strong>　시험 정답이 필요 없는 네 가지 결측 대체 방법을 비교했다.<br/><strong>평가 한계</strong>　클래스별 대체의 시험 정답 참조 · 분할 전 IQR 계산·결측치 대체·표준화로 시험 정보가 전처리에 반영</p>
 <div class="end-actions"><a class="text-link" href="#common-models">센서 실험 540건 다시 보기 ↑</a> · <a class="text-link" href="v6.html">이전 v6 발표와 오토인코더 실험 ↗</a></div></section>
 <section class="deck-page shell" data-title="4.2 제조 의사결정 해석" id="decision-use"><h2 class="rubric-title" lang="en">4.2 Interpret the choice for the manufacturing decision</h2><p class="rubric-ko">모델 선택이 생산 현장의 판단에 주는 의미</p><h3 class="rubric-item" lang="en">Visualize the finding</h3><div class="exp-trade"><div><span>불량 검출률</span><strong>83.8–86.5<small>%</small></strong><p>실제 불량 37개 중 31~32개에 경보</p></div><div><span>양품 오경보율</span><strong>0–0.6<small>%</small></strong><p>양품 170개 중 0~1개에 경보</p></div></div>
@@ -279,6 +283,6 @@
 <details class="study-notes"><summary>시험 불량 8개로 현장 성능을 판단할 수 있나요?</summary><p>합성 이미지 8개를 모두 맞혀도 실제 촬영 조건에서 같은 결과가 나온다고 볼 수 없다. 촬영일·조명·불량 유형을 달리해 다시 검증해야 한다.</p></details>
 <a class="text-link" href="#common-models">센서 실험 540건 비교로 돌아가기 ↑</a></section>
 </main><footer class="shell"><span>데이터기반제조 3조</span><a href="https://docs.google.com/presentation/d/1Enh9hyTy_KueNrRIWxwPwqL7CzOGOI1d4VquYTT_ZQ0/edit?slide=id.h155136edb7fff256_0_55#slide=id.h155136edb7fff256_0_55">발표 슬라이드</a><a href="#intro">처음으로 ↑</a></footer>
-<script src="v9-presentation.js?v=knn8"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=resin"></script><script src="admin-detail.js?v=common"></script><script src="app.js?v=seo41"></script><script src="v9-results.js?v=seo41"></script><script src="admin.js?v=knn8"></script>
-<script src="factory-line.js?v=knn8"></script>
+<script src="v9-presentation.js?v=limit7examples"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=limit7"></script><script src="admin-detail.js?v=limit7"></script><script src="app.js?v=limit7examples"></script><script src="v9-results.js?v=limit7"></script><script src="admin.js?v=limit7"></script>
+<script src="factory-line.js?v=limit7"></script>
 </body></html>

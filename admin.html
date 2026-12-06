@@ -6,9 +6,10 @@
   <title>모델 성능 비교 · 데이터기반제조 3조</title>
   <link rel="stylesheet" href="admin.css?v=all540">
   <link rel="stylesheet" href="admin-detail.css?v=compare">
+  <script defer src="v9-presentation.js?v=limit7"></script>
   <script defer src="admin-detail.js?v=common"></script>
-  <script defer src="admin-rerun.js?v=knn8"></script>
-  <script defer src="admin.js?v=knn8"></script>
+  <script defer src="admin-rerun.js?v=limit7"></script>
+  <script defer src="admin.js?v=limit7"></script>
 </head>
 <body>
   <a class="skip" href="#main">본문으로 이동</a>
@@ -20,11 +21,11 @@
     <section class="intro">
       <p class="dataset">RG3 앞유리 몰딩 <span>/</span> <span id="dataset-source">게시 결과 · 데이터셋 v9</span></p>
       <h1>센서 분류 실험 540건</h1>
-      <p>540개 실험을 한 행씩 표시합니다. 이상치 기준·결측치 대체·추출 방식·SMOTE·모델을 고르면 해당 조건의 결과만 남습니다.</p>
+      <p>첫 화면은 이상치가 7개 이상인 제품을 제외한 90개 실험입니다. 전체 조건 보기를 누르면 기준 2~7에서 실행한 540건을 비교할 수 있습니다.</p>
       <details><summary>데이터 및 평가 기준</summary>
         <p id="dataset-summary">v9의 878행에서 중복 ID 150행을 제거했습니다. 고유 제품 728개 중 양품은 601개, 불량은 127개입니다. 시뮬레이션 변수 4개를 먼저 빼고, 변화가 없는 센서를 제외해 24개 공정 변수를 사용했습니다.</p>
         <p>센서 실험 540건에서는 공정 수치를 소수 둘째 자리로 반올림하고, 전체 데이터의 IQR로 이상치 셀을 판정한 뒤 선택한 개수 이상인 제품을 제외했습니다.</p>
-        <p id="rerun-method" hidden>재실행은 v9 통합분석 코드에 따라 결측치 대체와 표준화를 학습·테스트 분할 전에 수행합니다. 테스트 데이터가 전처리에 반영되어 실제 예측보다 성능이 높게 측정될 수 있습니다. 브라우저 실행 환경은 scikit-learn 1.7.0과 imbalanced-learn 0.14.0을 사용합니다. 팀 PC의 라이브러리 버전과 수치 연산 환경에 따라 결과가 달라질 수 있습니다.</p>
+        <p id="rerun-method" hidden>재실행은 v9 데이터를 사용한 통합분석 v11과 같이 결측치 대체와 표준화를 학습·테스트 분할 전에 수행합니다. 테스트 데이터가 전처리에 반영되어 실제 예측보다 성능이 높게 측정될 수 있습니다. 브라우저 실행 환경은 scikit-learn 1.7.0과 imbalanced-learn 0.14.0을 사용합니다. 팀 PC의 라이브러리 버전과 수치 연산 환경에 따라 결과가 달라질 수 있습니다.</p>
         <p>결측 대체와 표준화는 분할 전 전체 부분집합을 사용했습니다. 클래스 대체는 시험 정답까지 참조합니다. 학습 70%와 테스트 30%로 분할했습니다. SMOTE는 학습 표본에만 적용했습니다. 불량(N)을 양성으로 두고 테스트 표본에서 평가했습니다. ROC 곡선과 AUC는 모델의 불량 예측 확률로 계산했습니다.</p>
       </details>
     </section>

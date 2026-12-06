@@ -10,15 +10,17 @@ import runpy
 import shutil
 import tempfile
 from pathlib import Path
+from io import BytesIO
 
 import matplotlib
 import numpy as np
 import pandas as pd
+from PIL import Image
 
 matplotlib.use("Agg")
 
-ANALYSIS_FILE = "통합분석_v10_261206.py"
-RESULT_DIR = "결과_v10_261206"
+ANALYSIS_FILE = "통합분석_v11_261206.py"
+RESULT_DIR = "결과_v11_261206"
 
 KEYS = ["이상치 기준", "결측치", "추출", "SMOTE", "모델"]
 METRICS = {"accuracy": "정확도", "precision": "정밀도", "recall": "재현율", "f1": "F1", "auc": "AUC"}
@@ -27,7 +29,8 @@ COUNTS = {"tn": "TN", "fp": "FP", "fn": "FN", "tp": "TP", "train": "학습 행",
 
 def presentation(run, rows):
     # Use the same limit and population across the introductory charts.
-    frame = run["df3_by_limit"][4]
+    reference_limit = run["DEFAULT_OUTLIER_LIMIT"]
+    frame = run["df3_by_limit"][reference_limit]
     x = frame[run["target_sensors"]]
     y = frame["PassOrFail"].eq("N").astype(int)
     correlation = x.corrwith(y)
@@ -46,19 +49,21 @@ def presentation(run, rows):
                                "n": int(x.loc[y == category, col].count())}
                         for name, category in [("good", 0), ("fail", 1)]}
     methods = {"mean":"평균", "class":"클래스", "linear":"선형회귀", "tree":"결정나무", "knn":"KNN"}
-    example_col = "Plasticizing_Time"
-    index = x.index[x[example_col].isna()][0]
-    predictions = {key: float(run["impute"](method, x, y).loc[index, example_col])
-                   for key, method in methods.items()}
+    examples = [{"key": row["센서"], "missing": int(row["결측 칸 수"]),
+                 "predictions": {key: float(row[method]) for key, method in methods.items()}}
+                for row in run["default_examples"]]
+    predictions = next(item["predictions"] for item in examples if item["key"] == "Plasticizing_Time")
     samples = {}
     for key, method in [("random","단순임의"), ("systematic","계통"), ("stratified","층화")]:
         train, test = run["split_data"](frame, method)
         samples[key] = dict(good=int(train.PassOrFail.eq("Y").sum()), fail=int(train.PassOrFail.eq("N").sum()),
                             testGood=int(test.PassOrFail.eq("Y").sum()), testFail=int(test.PassOrFail.eq("N").sum()))
-    subset = [r for r in rows if r["limit"] == 4 and r["sampling"] == "층화" and r["impute"] != "클래스"]
-    best = max(subset, key=lambda r: (r["f1"], r["auc"]))
-    return dict(meta=dict(profiles=profiles, signals=signals, samples=samples, sampleSize=len(train),
-                          example=dict(predictions=predictions), cohorts=run["outlier_summary"].reset_index().to_dict("records"),
+    candidates = [r for r in rows if r["limit"] == reference_limit and r["impute"] != "클래스"
+                  and r["recall"] >= .8 and r["auc"] >= .95]
+    best = max(candidates, key=lambda r: (r["f1"], r["auc"]))
+    return dict(meta=dict(referenceLimit=reference_limit, profiles=profiles, signals=signals, samples=samples, sampleSize=len(train),
+                          example=dict(predictions=predictions), imputationExamples=examples,
+                          cohorts=run["outlier_summary"].reset_index().to_dict("records"),
                           conditions={k: best[k] for k in KEYS_WEB}),
                 runs=[{k: v for k,v in best.items() if k != "roc"}])
 
@@ -66,7 +71,43 @@ def presentation(run, rows):
 KEYS_WEB = ["limit", "impute", "sampling", "smote", "model"]
 
 
-def collect(course):
+def save_correlation_heatmap(matrix, destination):
+    # 같은 관측 쌍으로 계산한 25개 변수의 피어슨 상관행렬을 웹 해상도로 출력한다.
+    from matplotlib import pyplot as plt
+    from matplotlib.colors import Normalize
+
+    with plt.rc_context({"font.family": "DejaVu Sans", "axes.unicode_minus": False}):
+        fig = plt.figure(figsize=(12.45, 9.65), dpi=300, facecolor="white")
+        ax = fig.add_axes([.162, .196, .735, .790])
+        colors = matplotlib.colormaps["Spectral"]
+        norm = Normalize(vmin=-1, vmax=1)
+        plot = ax.imshow(matrix, cmap=colors, norm=norm, aspect="auto", interpolation="nearest")
+        ticks = range(len(matrix))
+        ax.set_xticks(ticks, labels=matrix.columns, rotation=90, fontsize=8.5)
+        ax.set_yticks(ticks, labels=matrix.index, fontsize=8.5)
+        ax.tick_params(length=2.4, pad=3, width=.65, color="#59636b", labelcolor="#141b20")
+        ax.spines[:].set_visible(False)
+        ax.get_xticklabels()[0].set_fontweight("bold")
+        ax.get_yticklabels()[0].set_fontweight("bold")
+        for (row, col), value in np.ndenumerate(matrix.to_numpy()):
+            rgb = np.array(colors(norm(value))[:3])
+            linear_rgb = np.where(rgb <= .04045, rgb / 12.92, ((rgb + .055) / 1.055) ** 2.4)
+            dark = linear_rgb @ [.2126, .7152, .0722] < .179
+            label = f"{value:.2f}".replace("-0.00", "0.00")
+            ax.text(col, row, label, ha="center", va="center", color="white" if dark else "black", fontsize=7.9)
+        colorbar = fig.colorbar(plot, cax=fig.add_axes([.920, .196, .020, .790]),
+                                ticks=np.linspace(-1, 1, 9), format="%.2f")
+        colorbar.outline.set_visible(False)
+        colorbar.ax.tick_params(labelsize=8.5, length=2.8, pad=3, width=.65)
+        buf = BytesIO()
+        fig.savefig(buf, format="png", bbox_inches="tight", pad_inches=.095)
+        plt.close(fig)
+    with Image.open(buf) as source:
+        source.convert("RGB").resize((2200, 1757), Image.Resampling.LANCZOS).save(
+            destination, format="WEBP", lossless=True, method=6)
+
+
+def collect(course, heatmap_output=None):
     # The course script writes its results beside itself. Run it in a temporary
     # directory so rebuilding the site preserves all original course files.
     with tempfile.TemporaryDirectory() as temp:
@@ -93,7 +134,13 @@ def collect(course):
             **{name: int(values[col]) for name, col in COUNTS.items()},
             "roc": list(zip(fpr.tolist(), tpr.tolist())),
         })
-    return rows, presentation(run, rows)
+    deck = presentation(run, rows)
+    if heatmap_output:
+        frame = run["df3_by_limit"][deck["meta"]["referenceLimit"]]
+        sensors = frame[run["target_sensors"]].copy()
+        sensors.insert(0, "PassOrFail", frame["PassOrFail"].eq("N").astype(int))
+        save_correlation_heatmap(sensors.corr(), heatmap_output)
+    return rows, deck
 
 
 if __name__ == "__main__":
@@ -102,9 +149,7 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=Path(__file__).with_name("admin-results.json"))
     args = parser.parse_args()
     common = args.course / RESULT_DIR / "v9_공통ID_모델성능.json"
-    if not common.is_file():
-        raise FileNotFoundError(f"{ANALYSIS_FILE}를 먼저 실행하세요: {common}")
-    rows, deck = collect(args.course.resolve())
+    rows, deck = collect(args.course.resolve(), args.output.with_name("v9-sensor-correlations.webp"))
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=args.output.parent, delete=False) as output:
         temp_path = Path(output.name)
     try:
@@ -115,5 +160,6 @@ if __name__ == "__main__":
         temp_path.unlink(missing_ok=True)
     args.output.with_name("v9-presentation.js").write_text(
         "window.INTEGRATED = " + json.dumps(deck, ensure_ascii=False, allow_nan=False) + ";\n", encoding="utf-8")
-    shutil.copyfile(common, args.output.with_name("common-models.json"))
+    if common.is_file():
+        shutil.copyfile(common, args.output.with_name("common-models.json"))
     print(f"{len(rows)} experiments -> {args.output}")

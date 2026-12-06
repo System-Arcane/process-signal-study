@@ -168,15 +168,14 @@ function showRecallGrid(selected, runs) {
 
 
   function renderMethodDecision(seven, all) {
-    const best = seven.filter(run => run.impute !== "클래스" && run.recall >= .8 && run.auc >= .95)
-      .sort((a,b) => b.f1 - a.f1 || b.auc - a.auc)[0];
+    const best = bestFieldCandidate(seven);
     const selected = byId("selected-method-run");
     selected.textContent = best
       ? "기준 7 · 재현율과 AUC를 충족한 현장 후보의 F1 최고 조합 · " + best.impute + " 대체 · " + best.sampling + "추출 · SMOTE " + best.smote + " · " + best.model
         + " (불량 " + best.tp + "/" + (best.tp + best.fn) + " 검출, 양품 " + best.fp + "/" + (best.fp + best.tn)
         + " 오경보, F1 " + best.f1.toFixed(3) + ", AUC " + best.auc.toFixed(3) + ")"
       : "기준 7에서 재현율·AUC 조건을 모두 만족한 조합이 없다.";
-    const cutoff = byId("cutoff-f1").tBodies[0], reference = byId("method-reference-four").tBodies[0];
+    const cutoff = byId("cutoff-f1").tBodies[0], reference = byId("method-reference-seven").tBodies[0];
     cutoff.replaceChildren(); reference.replaceChildren();
     const increased = [], decreased = [], unchanged = [];
     for (const impute of ["평균","선형회귀","결정나무","KNN"]) {
@@ -189,8 +188,8 @@ function showRecallGrid(selected, runs) {
         for (const value of values) row.insertCell().textContent = value;
       };
       addRow(cutoff, [before.f1.toFixed(3), after.f1.toFixed(3)]);
-      addRow(reference, [after.tp + " / " + (after.tp + after.fn), after.fp + " / " + (after.fp + after.tn),
-        (100 * after.recall).toFixed(1) + "%", after.f1.toFixed(3)]);
+      addRow(reference, [before.tp + " / " + (before.tp + before.fn), before.fp + " / " + (before.fp + before.tn),
+        (100 * before.recall).toFixed(1) + "%", before.f1.toFixed(3)]);
       if (after.f1 > before.f1) increased.push(impute);
       else if (after.f1 < before.f1) decreased.push(impute);
       else unchanged.push(impute);

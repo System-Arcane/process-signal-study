@@ -12,7 +12,7 @@ function setupRerun(published, displayRows) {
   const summary = get("dataset-summary");
   const sourcePublished = source.textContent;
   const summaryPublished = summary.textContent;
-  const storageKey = "process-signal-study.rerun.v9.20261206-knn8";
+  const storageKey = "process-signal-study.rerun.v11.20261206-limit7";
   let worker = null;
 
   function setRunning(running) {
