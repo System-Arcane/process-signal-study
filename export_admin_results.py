@@ -1,11 +1,13 @@
 """Export the aggregate v9 dashboard data from a local copy of the course experiment.
 
-Example: python export_admin_results.py ../03_과제
+Example: python export_admin_results.py ../03_과제 --selection-dir ../결과_v15_261206/v4.3
 Requires the same Python packages as the course experiment.
 """
 import argparse
 import json
 import os
+import re
+from html import escape
 import runpy
 import shutil
 import tempfile
@@ -187,35 +189,82 @@ def collect(course, heatmap_output=None, knn_output_dir=None):
     return rows, deck
 
 
-def matched_comparison(course):
-    summary = course / RESULT_DIR / "공통ID_3모델" / "공통ID_3모델_집계.json"
-    study = json.loads(summary.read_text(encoding="utf-8-sig"))
-    cohort = study["cohort"]
-    for split in ("train", "test"):
-        raw, keep, drop = (cohort[stage][split] for stage in ("raw", "eligible", "excluded"))
-        for key in ("n", "good", "fail"):
-            if keep[key] + drop[key] != raw[key]:
-                raise ValueError(f"공통 ID 제외 집계 불일치: {split}, {key}")
-    test = cohort["eligible"]["test"]
-    by_key = {row["key"]: row for row in study["models"]}
-    if len(study["models"]) != 3 or set(by_key) != {"rf", "ae", "cnn"}:
-        raise ValueError("랜덤포레스트, 오토인코더, CNN의 공통 시험 결과가 필요합니다.")
-    rows = []
-    for key in ("rf", "ae", "cnn"):
-        model = by_key[key]
-        if model["tp"] + model["fn"] != test["fail"] or model["tn"] + model["fp"] != test["good"]:
-            raise ValueError(f"공통 시험 양불 수 불일치: {key}")
-        rows.append({k: model[k] for k in ("key", "name", "threshold", "tp", "fp", "fn", "tn",
-                                            "recall", "f1", "roc_auc")})
-    return dict(cohort={s: cohort[s] for s in ("raw", "eligible", "excluded")}, models=rows,
-                ae={k: study["ae"][k] for k in ("normal_fit", "normal_calibration", "sensor_count")},
-                cnn={k: study["cnn"][k] for k in ("oof_fail", "oof_detected")})
+def matched_comparison(result_dir):
+    """Read the v15 model selection on the systematic split of the limit-7 cohort."""
+    manifest = pd.read_csv(result_dir / "기준7_계통추출_제품ID.csv", index_col="_id")
+    images = pd.read_csv(result_dir / "v9_정렬이미지_제품별예측.csv", index_col="_id")
+    selected = pd.read_csv(result_dir / "기준7_모델선정표.csv")
+    ae = json.loads((result_dir / "기준7_오토인코더_학습정보.json").read_text(encoding="utf-8-sig"))
+    test_scores = pd.read_csv(result_dir / "v9_공통ID_시험예측.csv", index_col="_id")
+    if (not manifest.index.is_unique or not images.index.is_unique
+            or set(manifest.index) != set(images.index)):
+        raise ValueError("센서와 이미지 제품 ID 명단이 일치해야 합니다.")
+    images = images.loc[manifest.index]
+    splits = images["분할"].map({"시험": "시험", "학습 내 교차검증": "학습"})
+    if not splits.equals(manifest["분할"]) or not images.PassOrFail.equals(manifest.PassOrFail):
+        raise ValueError("센서와 이미지의 분할·양불 라벨이 다릅니다.")
+    cohort = {}
+    for key, split in (("train", "학습"), ("test", "시험")):
+        labels = manifest.loc[manifest["분할"].eq(split), "PassOrFail"]
+        if labels.empty or not labels.isin(["Y", "N"]).all():
+            raise ValueError(f"잘못된 분할 또는 양불 라벨: {split}")
+        cohort[key] = dict(n=len(labels), good=int(labels.eq("Y").sum()), fail=int(labels.eq("N").sum()))
+    truth = manifest.loc[manifest["분할"].eq("시험"), "PassOrFail"]
+    if not test_scores.index.is_unique or set(truth.index) != set(test_scores.index):
+        raise ValueError("시험 예측과 센서 분할의 제품 ID가 다릅니다.")
+    test_scores = test_scores.loc[truth.index]
+    if not truth.equals(test_scores.PassOrFail):
+        raise ValueError("시험 예측의 양불 라벨이 다릅니다.")
+    models = []
+    for row in selected.to_dict("records"):
+        name, method = row["모델"], row["결측대체"]
+        prefix = f"선정_RF_{method}" if name == "랜덤포레스트" else name
+        pred = test_scores[prefix + "_경보"]
+        if not pred.isin([0, 1]).all():
+            raise ValueError(f"0 또는 1이 아닌 예측: {prefix}")
+        for metric, label, flag in (("TN", "Y", 0), ("FP", "Y", 1), ("FN", "N", 0), ("TP", "N", 1)):
+            if row[metric] != (truth.eq(label) & pred.eq(flag)).sum():
+                raise ValueError(f"선정표와 제품별 예측이 다릅니다: {prefix}, {metric}")
+        models.append(dict(name=name, imputation=method, input=row["입력"],
+                           tn=row["TN"], fp=row["FP"], fn=row["FN"], tp=row["TP"],
+                           recall=row["재현율"], f1=row["F1"], roc_auc=row["AUC"]))
+    expected = {("랜덤포레스트", m) for m in ("평균", "선형회귀", "결정나무", "KNN")}
+    expected.update({("오토인코더", "결정나무"), ("CNN", "해당 없음")})
+    if len(models) != 6 or {(m["name"], m["imputation"]) for m in models} != expected:
+        raise ValueError("선정표에는 랜덤포레스트 네 조건 및 오토인코더와 CNN이 필요합니다.")
+    order = ["평균", "선형회귀", "결정나무", "KNN"]
+    models.sort(key=lambda row: order.index(row["imputation"]) if row["name"] == "랜덤포레스트"
+                else 4 if row["name"] == "오토인코더" else 5)
+    held_out = images.loc[splits.eq("학습") & images.PassOrFail.eq("N"), "CNN_448x64_경보"]
+    return dict(version="v15", cohort=cohort, models=models,
+                ae={k: ae[k] for k in ("normal_fit", "normal_calibration", "sensor_count", "threshold")},
+                cnn=dict(oof_fail=len(held_out), oof_detected=int(held_out.sum())))
 
 
 DECK_PREFIX = "window.INTEGRATED = "
 
 
 def write_deck(path, deck, comparison):
+    # Keep the six decision rows readable when the HTML is opened without JavaScript.
+    page = path.with_name("index.html")
+    if page.exists():
+        models_html = []
+        for model in comparison["models"]:
+            name = model["name"]
+            source = "합성 이미지 448×64" if name == "CNN" else "공정 센서"
+            tp, fp, fn, tn = (model[k] for k in ("tp", "fp", "fn", "tn"))
+            cells = (model["imputation"], f"{tp+fp+fn+tn}개", f"{tp} / {tp+fn}", f"{fp} / {tn+fp}",
+                     f"{model['recall']:.1%}", f"{model['f1']:.3f}", f"{model['roc_auc']:.4f}")
+            models_html.append(f'<tr><th scope="row">{escape(name)}<small>{source}</small></th>' +
+                               "".join(f"<td>{escape(cell)}</td>" for cell in cells) + "</tr>")
+        html = page.read_text(encoding="utf-8")
+        pattern = r'(<table\b[^>]*\bid="method-reference-seven"[^>]*>(?:(?!</table>).)*?<tbody>).*?(</tbody>)'
+        updated, count = re.subn(pattern, lambda m: m[1] + "\n" + "\n".join(models_html) + "\n" + m[2],
+                                 html, flags=re.DOTALL)
+        if count != 1:
+            raise ValueError(f"모델 선정 표를 찾을 수 없습니다: {page}")
+        if html != updated:
+            page.write_text(updated, encoding="utf-8")
     deck["meta"].pop("decisionAlternatives", None)
     deck["meta"]["matchedComparison"] = comparison
     path.write_text(DECK_PREFIX + json.dumps(deck, ensure_ascii=False, allow_nan=False) + ";\n", encoding="utf-8")
@@ -223,18 +272,19 @@ def write_deck(path, deck, comparison):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("course", type=Path, help="Course directory with the v12 sensor grid and matched-ID results")
+    parser.add_argument("course", type=Path, help="Course directory with the v12 sensor grid")
     parser.add_argument("--output", type=Path, default=Path(__file__).with_name("admin-results.json"))
     parser.add_argument("--comparison-only", action="store_true", help="Update the shared-ID results in an existing deck")
+    parser.add_argument("--selection-dir", type=Path, help="Directory containing v15 기준7_모델선정표.csv")
     args = parser.parse_args()
     deck_file = args.output.with_name("v9-presentation.js")
-    comparison = matched_comparison(args.course)
+    comparison = matched_comparison(args.selection_dir or args.course / "결과_v15_261206" / "v4.3")
     if args.comparison_only:
         existing = deck_file.read_text(encoding="utf-8-sig").strip()
         if not existing.startswith(DECK_PREFIX) or not existing.endswith(";"):
             raise ValueError(f"Unexpected presentation data format: {deck_file}")
         write_deck(deck_file, json.loads(existing[len(DECK_PREFIX):-1]), comparison)
-        print(f"3 matched-ID models -> {deck_file}")
+        print(f"6 model selection rows -> {deck_file}")
         raise SystemExit(0)
 
     rows, deck = collect(args.course.resolve(), args.output.with_name("v9-sensor-correlations.webp"),

@@ -230,7 +230,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <h3 class="rubric-item" lang="en">Generate options with AI</h3><p>불량 제품은 적고, 외관 검사 결과는 작업자의 판단에 달려 있다. 팀은 센서와 제품 사진으로 각각 하나의 대안을 만들었다.</p>
 <h3 class="rubric-item" lang="en">Design “at least TWO” alternatives</h3>
 <ol class="alternative-options"><li><a href="#autoencoder-model">센서 오토인코더</a><p>양품의 공정 기록을 학습해 평소와 다른 센서 패턴을 찾는다.</p></li><li><a href="#image-models">이미지 CNN</a><p>냉각 후 제품 표면에 남은 흔적으로 양품과 불량을 구분한다.</p></li></ol>
-<h3 class="rubric-item" lang="en">Implement each in Python</h3><p>센서 기록과 이미지의 제품 ID를 연결했다. 랜덤포레스트와 두 대안은 학습용 제품 <span data-shared="train"></span>개와 시험용 제품 <span data-shared="test"></span>개를 공유한다.</p>
+<h3 class="rubric-item" lang="en">Implement each in Python</h3><p>v15에서는 센서값의 원래 소수 정밀도를 유지하고, 값이 모두 0인 열 11개를 제외해 센서 25개를 남겼다. 센서와 합성 이미지를 제품 ID로 연결한 뒤 이상치 기준 7을 통과한 689개를 계통추출로 나눴다. 세 모델은 학습용 제품 <span data-shared="train"></span>개와 시험용 제품 <span data-shared="test"></span>개를 공유한다.</p>
 </section>
 <section class="deck-page shell" data-title="센서 오토인코더" id="autoencoder-model">
 <p class="kicker">3.1 <i></i> 생성형 AI를 활용한 대안 개발</p><h2 class="slide-title">센서 오토인코더</h2>
@@ -242,14 +242,14 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <figure class="exp-result"><figcaption>공통 시험 제품 <span data-shared="test"></span>개</figcaption><dl><div><dt>불량 검출</dt><dd><span data-shared="aeTP"></span> <small>/ <span data-shared="testFail"></span></small></dd></div><div><dt>양품 오경보</dt><dd><span data-shared="aeFP"></span> <small>/ <span data-shared="testGood"></span></small></dd></div></dl></figure></div></div>
 <details class="study-notes"><summary>전처리와 학습 설정</summary><p>결측값을 채울 결정나무와 센서별 표준화 기준은 학습 양품 <span data-shared="aeFit"></span>개로 구했다. 매 학습 회차에 표준편차 0.1의 정규 잡음을 입력에 더했다. 은닉층은 ReLU, 최적화는 Adam을 사용했고, 배치 32개·학습률 0.001로 200회 학습했다. 시험 제품에는 잡음을 더하지 않았다.</p></details>
 </section>
-<section class="deck-page shell" data-title="대안 2 · 이미지 CNN" id="image-models"><p class="kicker">3.1 <i></i> 생성형 AI를 활용한 대안 개발</p><h2 class="slide-title">방향을 맞춘 몰딩에서 CNN이 본 외관</h2><p class="lead">양불과 불량 사유를 참고해 만든 수업용 합성 이미지 628장을 제품 ID로 연결했다. 몰딩의 두꺼운 쪽을 왼쪽에 맞추고 배경을 잘라, 비율을 유지한 448×64픽셀에 담았다.</p>
-<div class="exp-vision"><figure class="exp-specimens"><figcaption>시험에 사용한 합성 이미지 예시</figcaption><div><span>양품</span><img alt="양품으로 기록된 몰딩" height="105" src="inspection-good.webp" width="800"/></div><div><span>가스</span><img alt="몰딩 중앙에 밝은 흔적이 있는 가스 불량 예시" height="114" src="inspection-gas.webp" width="800"/></div><div><span>미성형</span><img alt="오른쪽 끝 모양이 불완전한 미성형 예시" height="126" src="inspection-short.webp" width="800"/></div></figure><div><figure class="exp-result"><figcaption>CNN · 시험 제품 <span data-shared="test"></span>개</figcaption><dl><div><dt>불량 검출</dt><dd><span data-shared="cnnTP"></span> <small>/ <span data-shared="testFail"></span></small></dd></div><div><dt>양품 오경보</dt><dd><span data-shared="cnnFP"></span> <small>/ <span data-shared="testGood"></span></small></dd></div></dl></figure><p>학습 제품 <span data-shared="train"></span>개의 3겹 교차검증에서는 불량 <span data-shared="cnnOofFail"></span>개 중 <span data-shared="cnnOofDetected"></span>개를 찾았다. 실제 촬영 제품의 성능은 별도 검증이 필요하다.</p></div></div><details class="study-notes"><summary>정렬 전후와 학습 조건</summary><figure class="alignment-study"><div><img alt="넓은 배경에 몰딩이 비스듬하게 놓인 정렬 전 예시" height="440" src="molding-before.webp" width="550"/><span>정렬 전</span></div><div><img alt="두꺼운 끝이 왼쪽으로 오도록 회전하고 몰딩 주위의 배경을 자른 예시" height="128" src="molding-aligned.webp" width="900"/><span>목표 방향과 여백</span></div><figcaption>팀이 전처리 기준으로 사용한 예시 이미지</figcaption></figure><p>제품의 긴 축을 돌린 뒤 양 끝이 남도록 잘랐다. CNN은 학습 이미지에서 구한 채널별 평균과 표준편차로 픽셀값을 표준화하고, 학습 집합의 3겹 교차검증에서 불량 F1이 가장 높은 경보 기준을 선택했다.</p></details></section>
+<section class="deck-page shell" data-title="대안 2 · 이미지 CNN" id="image-models"><p class="kicker">3.1 <i></i> 생성형 AI를 활용한 대안 개발</p><h2 class="slide-title">방향을 맞춘 몰딩에서 CNN이 본 외관</h2><p class="lead">검사 라벨과 불량 사유를 참고해 만든 수업용 합성 이미지를 v9의 고유 제품 728개 모두에 연결했다. 몰딩의 두꺼운 쪽을 왼쪽에 맞추고 배경을 잘라, 비율을 유지한 448×64픽셀에 담았다.</p>
+<div class="exp-vision"><figure class="exp-specimens"><figcaption>수업용 합성 이미지 예시</figcaption><div><span>양품</span><img alt="양품으로 기록된 몰딩" height="105" src="inspection-good.webp" width="800"/></div><div><span>가스</span><img alt="몰딩 중앙에 밝은 흔적이 있는 가스 불량 예시" height="114" src="inspection-gas.webp" width="800"/></div><div><span>미성형</span><img alt="오른쪽 끝 모양이 불완전한 미성형 예시" height="126" src="inspection-short.webp" width="800"/></div></figure><div><figure class="exp-result"><figcaption>CNN · 시험 제품 <span data-shared="test"></span>개</figcaption><dl><div><dt>불량 검출</dt><dd><span data-shared="cnnTP"></span> <small>/ <span data-shared="testFail"></span></small></dd></div><div><dt>양품 오경보</dt><dd><span data-shared="cnnFP"></span> <small>/ <span data-shared="testGood"></span></small></dd></div></dl></figure><p>학습 제품 <span data-shared="train"></span>개의 3겹 교차검증에서는 불량 <span data-shared="cnnOofFail"></span>개 중 <span data-shared="cnnOofDetected"></span>개를 찾았다. 시험 불량 37개 중 31개는 이미지를 추가 합성한 제품이다. CNN은 이 중 30개, 기존 합성 불량 6개 중 5개를 찾았다.</p></div></div><details class="study-notes"><summary>정렬 전후와 학습 조건</summary><figure class="alignment-study"><div><img alt="넓은 배경에 몰딩이 비스듬하게 놓인 정렬 전 예시" height="440" src="molding-before.webp" width="550"/><span>정렬 전</span></div><div><img alt="두꺼운 끝이 왼쪽으로 오도록 회전하고 몰딩 주위의 배경을 자른 예시" height="128" src="molding-aligned.webp" width="900"/><span>목표 방향과 여백</span></div><figcaption>팀이 전처리 기준으로 사용한 예시 이미지</figcaption></figure><p>제품의 긴 축을 돌린 뒤 양 끝이 남도록 잘랐다. CNN은 학습 이미지에서 구한 채널별 평균과 표준편차로 픽셀값을 표준화하고, 학습 집합의 3겹 교차검증에서 불량 F1이 가장 높은 경보 기준을 선택했다.</p></details></section>
 <section class="deck-page shell" data-title="센서 실험 540건 비교" id="common-models">
 <p class="rubric-step" lang="en">Step 4. Comparison and Final Selection</p><h2 class="rubric-title" lang="en">4.1 Compare the results and choose a final approach</h2><p class="rubric-ko">센서 실험 비교 및 최종 방법 선정</p>
 <h3 class="rubric-item" lang="en">Set up the comparison</h3><p class="lead"><strong>비교 목적</strong>　불량 누락과 양품 오경보를 함께 고려한 경보 모델 선정<br/><strong>평가 지표</strong>　재현율(불량 검출 비율) · AUC(양품과 불량품의 점수 구분 성능) · F1(불량 정밀도와 재현율의 균형)</p>
-<p class="lead"><strong>재현율 ≥ 0.8　·　AUC ≥ 0.95　→　두 조건을 충족한 센서 조합 중 불량 F1이 가장 높은 후보 선택</strong><br/><small>현장 후보에서는 시험 정답이 필요한 클래스 대체를 제외한다. 다음 화면의 F1 상위 6개는 이 선별 전의 비교다. 최종 모델 선정에서는 이미지가 연결된 제품만 모아 세 모델을 다시 평가했다.</small></p>
+<p class="lead"><strong>재현율 ≥ 0.8　·　AUC ≥ 0.95　→　두 조건을 충족한 센서 조합 중 불량 F1이 가장 높은 후보 선택</strong><br/><small>현장 후보에서는 시험 정답이 필요한 클래스 대체를 제외한다. 다음 화면의 F1 상위 6개는 이 선별 전의 비교다. 최종 선정 표는 v15에서 같은 시험 제품 207개로 다시 계산했다.</small></p>
 <h3 class="rubric-item" lang="en">Compare results</h3>
-<p class="lead">v9 데이터셋으로 센서 분류 조건 540가지를 시험했다. 표를 열면 기본 기준인 7개를 적용한 90건이 먼저 보인다. 이상치 기준 6가지 × 결측 대체 5가지 × 추출 3가지 × SMOTE 2가지 × 모델 3종이다.</p>
+<p class="lead">통합분석 v12에서 v9 데이터셋으로 센서 분류 조건 540가지를 시험했다. 표를 열면 기본 기준인 7개를 적용한 90건이 먼저 보인다. 이상치 기준 6가지 × 결측 대체 5가지 × 추출 3가지 × SMOTE 2가지 × 모델 3종이다.</p>
 <div class="sensor-picker">
 <div class="section-line"><h2 id="filter-title">센서 실험 조건</h2><button id="show-all" type="button">전체 조건 보기</button></div>
 <div class="fields">
@@ -278,7 +278,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <section class="deck-page shell" data-title="결측치 처리 방법별 F1과 SMOTE 적용 효과" id="imputation-smote">
 <p class="kicker">4.1 <i></i> 비교 및 최종 방법 선정</p>
 <h2 class="slide-title">결측치 처리 방법별 F1과 SMOTE 적용 효과</h2>
-<h3>이상치 기준 7개 · F1(불량기준) 상위 6개 조건</h3>
+<h3>v12 센서 실험 · 이상치 기준 7개에서 불량 F1 상위 6조건</h3>
 <p id="smote-results-status" role="status">실험 결과 불러오는 중</p>
 <div hidden="" id="smote-top-runs">
 <div aria-label="이상치 기준 7개에서 F1 상위 조건" class="study-table-wrap" role="region" tabindex="0">
@@ -319,32 +319,32 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 </section>
 <section class="conclusion shell" data-title="최종 선정 · 랜덤포레스트" id="limits">
 <p class="kicker" lang="en">Select a method</p><h2 class="slide-title">사출 직후 경보 모델 선정</h2>
-<p class="lead"><strong>사출 직후 경보</strong>　계통추출과 SMOTE를 적용한 센서 랜덤포레스트를 선정했다. 재현율·AUC 기준을 충족한 현장 후보 중 선형회귀 대체를 쓴 조합의 F1이 가장 높았다 (F1 0.928, AUC 0.959).</p>
+<p class="lead"><strong>사출 직후 경보</strong>　랜덤포레스트는 결측 대체 네 방식 모두 불량 37개 중 31개를 검출했고 양품 오경보는 없었다(F1 0.912). AUC는 0.922~0.924로, 현장 후보에 정한 0.95에 미치지 못했다.</p>
 <div aria-label="랜덤포레스트, 오토인코더, CNN의 시험 결과" class="study-table-wrap" role="region" tabindex="0">
 <table class="study-table" id="method-reference-seven"><caption>모델별 시험 결과 · 불량을 양성으로 계산</caption>
-<thead><tr><th scope="col">모델 · 입력</th><th scope="col">결측 대체</th><th scope="col">시험 제품</th><th scope="col">불량 검출</th><th scope="col">양품 오경보</th><th scope="col">재현율</th><th scope="col">불량 F1</th></tr></thead><tbody>
-<tr><th scope="row">랜덤포레스트<small>공정 센서</small></th><td>평균</td><td>207개</td><td>31 / 37</td><td>1 / 170</td><td>83.8%</td><td>0.899</td></tr>
-<tr><th scope="row">랜덤포레스트<small>공정 센서</small></th><td>선형회귀</td><td>207개</td><td>32 / 37</td><td>0 / 170</td><td>86.5%</td><td>0.928</td></tr>
-<tr><th scope="row">랜덤포레스트<small>공정 센서</small></th><td>결정나무</td><td>207개</td><td>32 / 37</td><td>1 / 170</td><td>86.5%</td><td>0.914</td></tr>
-<tr><th scope="row">랜덤포레스트<small>공정 센서</small></th><td>KNN</td><td>207개</td><td>31 / 37</td><td>1 / 170</td><td>83.8%</td><td>0.899</td></tr>
-<tr><th scope="row">오토인코더<small>공정 센서</small></th><td>결정나무</td><td>189개</td><td>0 / 8</td><td>5 / 181</td><td>0.0%</td><td>0.000</td></tr>
-<tr><th scope="row">CNN<small>합성 이미지 448×64</small></th><td>해당 없음</td><td>189개</td><td>8 / 8</td><td>0 / 181</td><td>100.0%</td><td>1.000</td></tr>
+<thead><tr><th scope="col">모델 · 입력</th><th scope="col">결측 대체</th><th scope="col">시험 제품</th><th scope="col">불량 검출</th><th scope="col">양품 오경보</th><th scope="col">재현율</th><th scope="col">불량 F1</th><th scope="col">AUC</th></tr></thead><tbody>
+<tr><th scope="row">랜덤포레스트<small>공정 센서</small></th><td>평균</td><td>207개</td><td>31 / 37</td><td>0 / 170</td><td>83.8%</td><td>0.912</td><td>0.9218</td></tr>
+<tr><th scope="row">랜덤포레스트<small>공정 센서</small></th><td>선형회귀</td><td>207개</td><td>31 / 37</td><td>0 / 170</td><td>83.8%</td><td>0.912</td><td>0.9238</td></tr>
+<tr><th scope="row">랜덤포레스트<small>공정 센서</small></th><td>결정나무</td><td>207개</td><td>31 / 37</td><td>0 / 170</td><td>83.8%</td><td>0.912</td><td>0.9240</td></tr>
+<tr><th scope="row">랜덤포레스트<small>공정 센서</small></th><td>KNN</td><td>207개</td><td>31 / 37</td><td>0 / 170</td><td>83.8%</td><td>0.912</td><td>0.9234</td></tr>
+<tr><th scope="row">오토인코더<small>공정 센서</small></th><td>결정나무</td><td>207개</td><td>3 / 37</td><td>24 / 170</td><td>8.1%</td><td>0.094</td><td>0.3369</td></tr>
+<tr><th scope="row">CNN<small>합성 이미지 448×64</small></th><td>해당 없음</td><td>207개</td><td>35 / 37</td><td>0 / 170</td><td>94.6%</td><td>0.972</td><td>0.9997</td></tr>
 </tbody></table></div>
-<p class="fine"><strong>비교 범위</strong>　랜덤포레스트 네 행은 기준 7에서 같은 207개를 시험했다. 오토인코더와 CNN은 이미지가 연결된 같은 189개를 시험했다. CNN 결과는 수업용 합성 이미지에서 얻었다.</p>
-<p class="fine"><strong>평가 한계</strong>　랜덤포레스트는 학습·시험 분할 전에 이상치 처리, 결측 대체, 표준화를 했다. 현장 후보에서는 시험 정답이 필요한 클래스별 대체를 제외했다.</p>
+<p class="fine"><strong>비교 범위</strong>　v15에서 여섯 조건 모두 같은 제품 207개(불량 37개, 양품 170개)로 시험했다. CNN은 냉각 후 외관을 모사한 합성 이미지에서 불량 35개를 검출했다. 실제 촬영품에서의 성능은 별도 검증이 필요하다.</p>
+<p class="fine"><strong>평가 한계</strong>　이상치 기준은 분할 전에 적용했다. 랜덤포레스트는 결측 대체와 표준화도 분할 전에 수행해 시험 자료의 영향을 받을 수 있다. 시험 정답이 필요한 클래스별 대체는 현장 후보에서 제외했다.</p>
 <div class="end-actions"><a class="text-link" href="#common-models">센서 실험 540건 다시 보기 ↑</a> · <a class="text-link" href="v6.html">이전 v6 발표와 오토인코더 실험 ↗</a></div></section>
 <section class="deck-page shell" data-title="실제 제조 분야 적용" id="factory">
 <p class="kicker">현장 활용 <i></i> 실제 제조 현장 적용 및 활용 사례 전시</p>
 <div class="factory-heading"><h2 class="slide-title">실제 제조 분야 적용</h2></div>
 <p class="lead"><strong>가동 시작</strong>을 누르세요. 경보가 뜨면 <strong>조치 취하기</strong>로 해당 제품의 외관검사를 앞당길 수 있습니다.</p>
 <div id="production-line"></div>
-<p class="factory-note">이상치 기준 7에서 KNN으로 결측치를 채운 실험입니다. 앞서 진행한 센서 기준 분석의 시험 제품 207개 중 12개를 시연용으로 재생하며 경보 사례를 앞쪽에 배치했습니다. 현장에서의 조치 효과는 아직 측정하지 않았습니다.</p>
+<p class="factory-note">이상치 기준 7에서 KNN으로 결측치를 채운 실험입니다. v12 센서 기준 분석의 시험 제품 207개 중 12개를 시연용으로 재생하며 경보 사례를 앞쪽에 배치했습니다. 현장에서의 조치 효과는 아직 측정하지 않았습니다.</p>
 </section>
 <section class="deck-page shell" data-title="질의응답" id="qa">
 <h2 class="slide-title">감사합니다</h2><p lang="en">Q&amp;A</p>
 </section>
 </main><footer class="shell"><span>데이터기반제조 3조</span><a href="https://docs.google.com/presentation/d/1Enh9hyTy_KueNrRIWxwPwqL7CzOGOI1d4VquYTT_ZQ0/edit?slide=id.h155136edb7fff256_0_55#slide=id.h155136edb7fff256_0_55">발표 슬라이드</a><a href="#intro">처음으로 ↑</a></footer>
-<script src="v9-presentation.js?v=shared12"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=presentation16x9"></script><script src="app.js?v=deck28"></script><script src="v9-results.js?v=selection26"></script><script src="admin.js?v=deck28"></script>
+<script src="v9-presentation.js?v=selection15"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=presentation16x9"></script><script src="app.js?v=deck28"></script><script src="v9-results.js?v=selection15"></script><script src="admin.js?v=deck28"></script>
 <script src="factory-line.js?v=continuous"></script>
 <script src="ppt-layout.js?v=continuous"></script>
 </body></html>

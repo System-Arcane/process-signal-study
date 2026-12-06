@@ -149,13 +149,13 @@ function showRecallGrid(selected, runs) {
 
 
   function renderMatchedModelDetails(study) {
-    const {train, test} = study.cohort.eligible;
-    const ae = study.models.find(model => model.key === "ae");
-    const cnn = study.models.find(model => model.key === "cnn");
+    const {train, test} = study.cohort;
+    const ae = study.models.find(model => model.name === "오토인코더");
+    const cnn = study.models.find(model => model.name === "CNN");
     const values = {
       train: train.n, test: test.n, testFail: test.fail, testGood: test.good,
       aeFit: study.ae.normal_fit, aeCalibration: study.ae.normal_calibration,
-      aeInputs: study.ae.sensor_count, aeThreshold: ae.threshold.toFixed(4),
+      aeInputs: study.ae.sensor_count, aeThreshold: study.ae.threshold.toFixed(4),
       aeTP: ae.tp, aeFP: ae.fp, cnnTP: cnn.tp, cnnFP: cnn.fp,
       cnnOofFail: study.cnn.oof_fail, cnnOofDetected: study.cnn.oof_detected
     };
