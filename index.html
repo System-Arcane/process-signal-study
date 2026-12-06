@@ -19,7 +19,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <header class="mast"><div class="head-inner">
 <a class="admin-entry" href="./admin.html">실험 비교표</a>
 <a class="brand" href="#intro"><img class="school-logo" src="school-logo.png" alt="서울과학기술대학교"><span>데이터기반제조</span><small>3조</small></a>
-<a class="ppt-download" href="presentation.pptx?v=knn29" download aria-label="발표 자료 PowerPoint 다운로드">PPT 다운로드</a>
+<a class="ppt-download" href="presentation.pptx?v=linear29" download aria-label="발표 자료 PowerPoint 다운로드">PPT 다운로드</a>
 </div><div class="scroll-line"></div></header>
 <nav class="section-nav" aria-label="발표 목차"><div class="rail-inner">
 <button id="mobile-toc" type="button" aria-controls="section-links" aria-expanded="false">목차</button><div id="section-links"></div>
@@ -138,7 +138,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <p>센서마다 기준 7을 적용한 자료에서 처음 비어 있던 칸 하나를 골랐다. 같은 행의 다섯 숫자는 같은 제품·같은 센서에 대한 추정값이다. 해당 칸의 실측값은 기록되지 않았다.</p>
 <div class="study-table-wrap" role="region" tabindex="0" aria-label="센서 6종의 결측 대체값"><table class="study-table"><caption>방법별 추정값 · 소수 셋째 자리까지 표시</caption>
 <thead><tr><th scope="col">센서 (단위)</th><th scope="col">전체 평균</th><th scope="col">클래스별 평균</th><th scope="col">선형회귀</th><th scope="col">결정나무</th><th scope="col">KNN</th></tr></thead><tbody id="imputation-example-rows"></tbody></table></div></details>
-<p class="fine"><a href="#linear-imputation">선형회귀 대치 예시와 개선안 보기 ↓</a></p>
+<p class="fine"><a href="#linear-imputation">선형회귀 결측치 보정 예시와 개선안 보기 ↓</a></p>
 </div><figure class="imputation-guide"><figcaption>결측치 보정 방법별 원리</figcaption>
 <table id="imputation-methods-table"><thead><tr><th scope="col">방법</th><th scope="col">결측값을 채우는 기준</th></tr></thead><tbody>
 <tr><th scope="row">대표값</th><td>변수의 평균·중앙값·최빈값 등 관측값을 대표하는 값으로 채운다.</td></tr>
@@ -147,9 +147,9 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <tr><th scope="row">결정나무</th><td>다른 변수의 값으로 데이터를 나눈 뒤, 같은 말단 노드에 모인 관측값의 평균을 쓴다.</td></tr>
 <tr><th scope="row">KNN</th><td>특성이 비슷한 이웃 K개의 관측값을 이용한다. 이번 결측 보정에서는 이웃 8개의 평균을 썼다.</td></tr>
 </tbody></table></figure></section>
-<section class="baseline-page deck-page shell evidence-page" data-title="선형회귀 결측 대치" id="linear-imputation"><div class="copy">
+<section class="baseline-page deck-page shell evidence-page" data-title="선형회귀 결측치 보정" id="linear-imputation"><div class="copy">
 <p class="kicker">2.1 <i></i> 기준 분석 · 결측치 처리</p>
-<h2 class="slide-title">선형회귀 결측 대치</h2>
+<h2 class="slide-title">선형회귀 결측치 보정</h2>
 <h3 class="rubric-item">실험에 쓴 방법</h3><p>빈칸이 있는 센서마다 피어슨 상관계수의 절댓값(|r|)이 큰 다른 센서를 최대 세 개 골랐다. 선택한 센서에도 빈칸이 있으면 그 센서의 중앙값을 넣어 회귀식을 계산했다.</p>
 <h3 class="rubric-item">검토한 개선안</h3><p>관계가 약한 센서까지 회귀식에 들어가는 것을 줄이려면 |r|이 0.6을 넘는 센서만 쓸 수 있다. 후보가 하나도 없을 때는 대상 센서의 중앙값을 넣는 방법이다. 이 조건의 분류 성능은 별도로 측정하지 않았다.</p>
 <details class="study-notes"><summary>기준 7에서 개선안을 적용하면</summary><p>결측이 있던 센서 6종 중 3종에는 |r|이 0.6을 넘는 입력 후보가 없었다. 개선안을 적용하면 이 3종의 빈칸 64개를 센서별 중앙값으로 채운다.</p><p>통합분석 v11의 540개 조합에서는 상관계수 하한을 두지 않았다. 입력 후보가 없거나 대상 센서 관측값이 10개 미만이면 대상 열의 평균을 쓰도록 했다. 학습·시험 분할 전에 대치했기 때문에 시험 제품의 센서 관측값도 회귀식에 반영됐다.</p></details>
@@ -371,7 +371,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <h2 class="slide-title">감사합니다</h2><p lang="en">Q&amp;A</p>
 </section>
 </main><footer class="shell"><span>데이터기반제조 3조</span><a href="https://docs.google.com/presentation/d/1Enh9hyTy_KueNrRIWxwPwqL7CzOGOI1d4VquYTT_ZQ0/edit?slide=id.h155136edb7fff256_0_55#slide=id.h155136edb7fff256_0_55">발표 슬라이드</a><a href="#intro">처음으로 ↑</a></footer>
-<script src="v9-presentation.js?v=selection15"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=presentation16x9"></script><script src="app.js?v=knn29"></script><script src="v9-results.js?v=selection15"></script><script src="admin.js?v=deck28"></script>
+<script src="v9-presentation.js?v=selection15"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=presentation16x9"></script><script src="app.js?v=linear29"></script><script src="v9-results.js?v=selection15"></script><script src="admin.js?v=deck28"></script>
 <script src="factory-line.js?v=continuous"></script>
 <script src="ppt-layout.js?v=continuous"></script>
 </body></html>
