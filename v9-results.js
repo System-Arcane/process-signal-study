@@ -68,7 +68,6 @@ function showRecallGrid(selected, runs) {
     byId("smote-results-status").textContent = topRuns.length ? "" : "이상치 기준 7개 실험 결과 없음";
     byId("smote-results-status").hidden = Boolean(topRuns.length);
     renderRecallCharts(runs);
-    renderMethodDecision(runs);
   }
 
   function renderRecallCharts(runs) {
@@ -149,43 +148,47 @@ function showRecallGrid(selected, runs) {
   }
 
 
-  function renderMethodDecision(seven) {
-    const best = bestFieldCandidate(seven);
-    const selected = byId("selected-method-run");
-    selected.textContent = best
-      ? "재현율·AUC 기준을 충족한 현장 후보 중 " + best.impute + " 대체를 쓴 조합의 F1이 가장 높았다"
-        + " (F1 " + best.f1.toFixed(3) + ", AUC " + best.auc.toFixed(3) + ")."
-      : "기준 7에서 재현율·AUC 조건을 모두 만족한 조합이 없다.";
-    const reference = byId("method-reference-seven").tBodies[0];
-    reference.replaceChildren();
-    const comparisons = seven.filter(run =>
-      run.model === "랜덤포레스트" && run.sampling === "계통" && run.smote === "적용"
-    );
-    function addResult(run, input, imputation) {
-      const row = reference.insertRow();
-      const label = document.createElement("th");
-      label.scope = "row";
-      label.textContent = run.model;
-      const source = document.createElement("small");
-      source.textContent = input;
-      label.append(source);
-      row.append(label);
-      row.insertCell().textContent = imputation;
-      row.insertCell().textContent = run.test + "개";
-      row.insertCell().textContent = run.tp + " / " + (run.tp + run.fn);
-      row.insertCell().textContent = run.fp + " / " + (run.fp + run.tn);
-      row.insertCell().textContent = (100 * run.recall).toFixed(1) + "%";
-      row.insertCell().textContent = run.f1.toFixed(3);
+  function renderMatchedComparison(study) {
+    const {raw, eligible, excluded} = study.cohort;
+    const {train, test} = eligible;
+    const ae = study.models.find(model => model.key === "ae");
+    const cnn = study.models.find(model => model.key === "cnn");
+    const values = {
+      matched: raw.train.n + raw.test.n, rawTrain: raw.train.n, rawTest: raw.test.n,
+      dropTrain: excluded.train.n, dropTest: excluded.test.n, train: train.n,
+      trainGood: train.good, trainFail: train.fail, test: test.n, testFail: test.fail, testGood: test.good,
+      aeFit: study.ae.normal_fit, aeCalibration: study.ae.normal_calibration,
+      aeInputs: study.ae.sensor_count, aeThreshold: ae.threshold.toFixed(4),
+      aeTP: ae.tp, aeFP: ae.fp, cnnTP: cnn.tp, cnnFP: cnn.fp,
+      cnnOofFail: study.cnn.oof_fail, cnnOofDetected: study.cnn.oof_detected
+    };
+    document.querySelectorAll("[data-shared]").forEach(node => {
+      node.textContent = values[node.dataset.shared];
+    });
+    const body = byId("method-reference-seven").tBodies[0];
+    body.replaceChildren();
+    for (const model of study.models) {
+      const row = body.insertRow();
+      const heading = document.createElement("th");
+      heading.scope = "row";
+      heading.textContent = model.name;
+      const input = document.createElement("small");
+      input.textContent = model.key === "cnn" ? "합성 이미지 448×64" : "사출 공정 센서";
+      heading.append(input);
+      row.append(heading);
+      for (const value of [model.tp + " / " + test.fail, model.fp + " / " + test.good,
+        (100 * model.recall).toFixed(1) + "%", model.f1.toFixed(3), model.roc_auc.toFixed(3)]) {
+        row.insertCell().textContent = value;
+      }
     }
-    for (const impute of ["평균", "선형회귀", "결정나무", "KNN"]) {
-      const run = comparisons.find(candidate => candidate.impute === impute);
-      if (run) addResult(run, "공정 센서", impute);
-    }
-    for (const run of window.INTEGRATED.meta.decisionAlternatives) {
-      const imageModel = run.model === "CNN";
-      addResult(run, imageModel ? "합성 " + run.input : "공정 센서", imageModel ? "해당 없음" : "결정나무");
-    }
+    const candidates = study.models.filter(model => model.key !== "cnn" && model.recall >= .8 && model.roc_auc >= .95)
+      .sort((a, b) => b.f1 - a.f1 || b.roc_auc - a.roc_auc);
+    byId("sensor-selection").textContent = candidates.length
+      ? "재현율 80% 이상, AUC 0.95 이상인 센서 후보 중 " + candidates[0].name + "의 불량 F1이 가장 높았다."
+      : "두 센서 모델 모두 선정 기준(불량 재현율 80% 이상, AUC 0.95 이상)에 미치지 못해 사출 직후 경보 모델 선정은 보류했다.";
   }
+
+  renderMatchedComparison(window.INTEGRATED.meta.matchedComparison);
 
   function fitSensorTable() {
     const wrapper = byId("sensor-table-scroll");

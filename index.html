@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbfbfc"><meta name="description" content="RG3 사출 직후의 센서 경보와 냉각 후의 이미지 검사를 비교하는 v9 제조 데이터 분석.">
 <title>사출성형 외관 검사 결과 사전 예측 | 데이터기반제조 3조</title>
-<link rel="stylesheet" href="style.css?v=deck28"><link rel="stylesheet" href="evaluation.css?v=limit7"><link rel="stylesheet" href="motion-details.css?v=limit7"><link rel="stylesheet" href="v9.css?v=deck28"><link rel="stylesheet" href="common-models.css?v=limit7">
+<link rel="stylesheet" href="style.css?v=deck28"><link rel="stylesheet" href="evaluation.css?v=limit7"><link rel="stylesheet" href="motion-details.css?v=limit7"><link rel="stylesheet" href="v9.css?v=shared12"><link rel="stylesheet" href="common-models.css?v=limit7">
 <link rel="stylesheet" href="factory-line.css?v=limit7">
-<link rel="stylesheet" href="ppt-layout.css?v=deck28">
+<link rel="stylesheet" href="ppt-layout.css?v=shared12">
 <script>
 if (new URLSearchParams(location.search).get("format") === "ppt") {
   document.documentElement.dataset.format = "ppt";
@@ -230,24 +230,24 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <h3 class="rubric-item" lang="en">Generate options with AI</h3><p>불량 제품은 적고, 외관 검사 결과는 작업자의 판단에 달려 있다. 팀은 센서와 제품 사진으로 각각 하나의 대안을 만들었다.</p>
 <h3 class="rubric-item" lang="en">Design “at least TWO” alternatives</h3>
 <ol class="alternative-options"><li><a href="#autoencoder-model">센서 오토인코더</a><p>양품의 공정 기록을 학습해 평소와 다른 센서 패턴을 찾는다.</p></li><li><a href="#image-models">이미지 CNN</a><p>냉각 후 제품 표면에 남은 흔적으로 양품과 불량을 구분한다.</p></li></ol>
-<h3 class="rubric-item" lang="en">Implement each in Python</h3><p>이미지가 있는 628개 제품을 ID로 연결하고, 같은 시험 제품 189개에서 두 모델의 결과를 확인했다.</p>
+<h3 class="rubric-item" lang="en">Implement each in Python</h3><p>센서 기록과 이미지의 제품 ID를 연결했다. 랜덤포레스트와 두 대안은 학습용 제품 <span data-shared="train"></span>개와 시험용 제품 <span data-shared="test"></span>개를 공유한다.</p>
 </section>
 <section class="deck-page shell" data-title="센서 오토인코더" id="autoencoder-model">
 <p class="kicker">3.1 <i></i> 생성형 AI를 활용한 대안 개발</p><h2 class="slide-title">센서 오토인코더</h2>
-<p class="lead">학습용 양품 336개의 센서값에 작은 잡음을 더하고, 모델이 원래 값을 복원하도록 학습했다. 새 제품에서는 입력값과 복원값이 얼마나 다른지 본다.</p>
+<p class="lead">학습용 양품 <span data-shared="aeFit"></span>개의 센서값에 작은 잡음을 더하고, 모델이 원래 값을 복원하도록 학습했다. 새 제품에서는 입력값과 복원값이 얼마나 다른지 본다.</p>
 <div class="exp-ae-layout"><figure class="ae-architecture"><figcaption>양품 센서값을 압축하고 복원하는 과정</figcaption>
-<ol class="ae-layers"><li><span>입력</span><strong>23</strong></li><li><span>압축</span><strong>16</strong></li><li><span>잠재층</span><strong>10</strong></li><li><span>복원</span><strong>16</strong></li><li><span>출력</span><strong>23</strong></li></ol>
-<p>학습 양품에서 값이 달라지는 센서 23개를 썼다. 가운데 층은 이 센서들의 조합을 숫자 10개로 표현한다.</p>
-</figure><div class="exp-ae-diagram"><h3>경보를 내는 기준</h3><p>제품마다 센서 23개의 입력값과 복원값 차이를 제곱해 평균을 구한다. 이 값이 클수록 양품에서 배운 패턴과 거리가 멀다.</p><p class="exp-rule"><span>별도로 둔 양품 84개의 복원오차 95백분위수</span><b>0.8254</b><small>이 기준을 초과하면 경보</small></p>
-<figure class="exp-result"><figcaption>공통 시험 제품 189개</figcaption><dl><div><dt>불량 검출</dt><dd>0 <small>/ 8</small></dd></div><div><dt>양품 오경보</dt><dd>5 <small>/ 181</small></dd></div></dl></figure></div></div>
-<details class="study-notes"><summary>전처리와 학습 설정</summary><p>결측값을 채울 결정나무와 센서별 표준화 기준은 학습 양품 336개로 구했다. 매 학습 회차에 표준편차 0.1의 정규 잡음을 입력에 더했다. 은닉층은 ReLU, 최적화는 Adam을 사용했고, 배치 32개·학습률 0.001로 200회 학습했다. 시험 제품에는 잡음을 더하지 않았다.</p></details>
+<ol class="ae-layers"><li><span>입력</span><strong data-shared="aeInputs"></strong></li><li><span>압축</span><strong>16</strong></li><li><span>잠재층</span><strong>10</strong></li><li><span>복원</span><strong>16</strong></li><li><span>출력</span><strong data-shared="aeInputs"></strong></li></ol>
+<p>학습 양품에서 값이 달라지는 센서 <span data-shared="aeInputs"></span>개를 썼다. 가운데 층은 이 센서들의 조합을 숫자 10개로 표현한다.</p>
+</figure><div class="exp-ae-diagram"><h3>경보를 내는 기준</h3><p>제품마다 센서 <span data-shared="aeInputs"></span>개의 입력값과 복원값 차이를 제곱해 평균을 구한다. 이 값이 클수록 양품에서 배운 패턴과 거리가 멀다.</p><p class="exp-rule"><span>별도로 둔 양품 <span data-shared="aeCalibration"></span>개의 복원오차 95백분위수</span><b data-shared="aeThreshold"></b><small>이 기준을 초과하면 경보</small></p>
+<figure class="exp-result"><figcaption>공통 시험 제품 <span data-shared="test"></span>개</figcaption><dl><div><dt>불량 검출</dt><dd><span data-shared="aeTP"></span> <small>/ <span data-shared="testFail"></span></small></dd></div><div><dt>양품 오경보</dt><dd><span data-shared="aeFP"></span> <small>/ <span data-shared="testGood"></span></small></dd></div></dl></figure></div></div>
+<details class="study-notes"><summary>전처리와 학습 설정</summary><p>결측값을 채울 결정나무와 센서별 표준화 기준은 학습 양품 <span data-shared="aeFit"></span>개로 구했다. 매 학습 회차에 표준편차 0.1의 정규 잡음을 입력에 더했다. 은닉층은 ReLU, 최적화는 Adam을 사용했고, 배치 32개·학습률 0.001로 200회 학습했다. 시험 제품에는 잡음을 더하지 않았다.</p></details>
 </section>
 <section class="deck-page shell" data-title="대안 2 · 이미지 CNN" id="image-models"><p class="kicker">3.1 <i></i> 생성형 AI를 활용한 대안 개발</p><h2 class="slide-title">방향을 맞춘 몰딩에서 CNN이 본 외관</h2><p class="lead">양불과 불량 사유를 참고해 만든 수업용 합성 이미지 628장을 제품 ID로 연결했다. 몰딩의 두꺼운 쪽을 왼쪽에 맞추고 배경을 잘라, 비율을 유지한 448×64픽셀에 담았다.</p>
-<div class="exp-vision"><figure class="exp-specimens"><figcaption>시험에 사용한 합성 이미지 예시</figcaption><div><span>양품</span><img alt="양품으로 기록된 몰딩" height="105" src="inspection-good.webp" width="800"/></div><div><span>가스</span><img alt="몰딩 중앙에 밝은 흔적이 있는 가스 불량 예시" height="114" src="inspection-gas.webp" width="800"/></div><div><span>미성형</span><img alt="오른쪽 끝 모양이 불완전한 미성형 예시" height="126" src="inspection-short.webp" width="800"/></div></figure><div><figure class="exp-result"><figcaption>CNN · 시험 제품 189개</figcaption><dl><div><dt>불량 검출</dt><dd>8 <small>/ 8</small></dd></div><div><dt>양품 오경보</dt><dd>0 <small>/ 181</small></dd></div></dl></figure><p>학습 제품 439개의 3겹 교차검증에서는 불량 19개 중 12개를 찾았다. 실제 촬영 제품의 성능은 별도 검증이 필요하다.</p></div></div><details class="study-notes"><summary>정렬 전후와 학습 조건</summary><figure class="alignment-study"><div><img alt="넓은 배경에 몰딩이 비스듬하게 놓인 정렬 전 예시" height="440" src="molding-before.webp" width="550"/><span>정렬 전</span></div><div><img alt="두꺼운 끝이 왼쪽으로 오도록 회전하고 몰딩 주위의 배경을 자른 예시" height="128" src="molding-aligned.webp" width="900"/><span>목표 방향과 여백</span></div><figcaption>팀이 전처리 기준으로 사용한 예시 이미지</figcaption></figure><p>제품의 긴 축을 돌린 뒤 양 끝이 남도록 잘랐다. CNN은 학습 이미지에서 구한 채널별 평균과 표준편차로 픽셀값을 표준화하고, 학습 집합의 3겹 교차검증에서 불량 F1이 가장 높은 경보 기준을 선택했다.</p></details></section>
+<div class="exp-vision"><figure class="exp-specimens"><figcaption>시험에 사용한 합성 이미지 예시</figcaption><div><span>양품</span><img alt="양품으로 기록된 몰딩" height="105" src="inspection-good.webp" width="800"/></div><div><span>가스</span><img alt="몰딩 중앙에 밝은 흔적이 있는 가스 불량 예시" height="114" src="inspection-gas.webp" width="800"/></div><div><span>미성형</span><img alt="오른쪽 끝 모양이 불완전한 미성형 예시" height="126" src="inspection-short.webp" width="800"/></div></figure><div><figure class="exp-result"><figcaption>CNN · 시험 제품 <span data-shared="test"></span>개</figcaption><dl><div><dt>불량 검출</dt><dd><span data-shared="cnnTP"></span> <small>/ <span data-shared="testFail"></span></small></dd></div><div><dt>양품 오경보</dt><dd><span data-shared="cnnFP"></span> <small>/ <span data-shared="testGood"></span></small></dd></div></dl></figure><p>학습 제품 <span data-shared="train"></span>개의 3겹 교차검증에서는 불량 <span data-shared="cnnOofFail"></span>개 중 <span data-shared="cnnOofDetected"></span>개를 찾았다. 실제 촬영 제품의 성능은 별도 검증이 필요하다.</p></div></div><details class="study-notes"><summary>정렬 전후와 학습 조건</summary><figure class="alignment-study"><div><img alt="넓은 배경에 몰딩이 비스듬하게 놓인 정렬 전 예시" height="440" src="molding-before.webp" width="550"/><span>정렬 전</span></div><div><img alt="두꺼운 끝이 왼쪽으로 오도록 회전하고 몰딩 주위의 배경을 자른 예시" height="128" src="molding-aligned.webp" width="900"/><span>목표 방향과 여백</span></div><figcaption>팀이 전처리 기준으로 사용한 예시 이미지</figcaption></figure><p>제품의 긴 축을 돌린 뒤 양 끝이 남도록 잘랐다. CNN은 학습 이미지에서 구한 채널별 평균과 표준편차로 픽셀값을 표준화하고, 학습 집합의 3겹 교차검증에서 불량 F1이 가장 높은 경보 기준을 선택했다.</p></details></section>
 <section class="deck-page shell" data-title="센서 실험 540건 비교" id="common-models">
 <p class="rubric-step" lang="en">Step 4. Comparison and Final Selection</p><h2 class="rubric-title" lang="en">4.1 Compare the results and choose a final approach</h2><p class="rubric-ko">센서 실험 비교 및 최종 방법 선정</p>
 <h3 class="rubric-item" lang="en">Set up the comparison</h3><p class="lead"><strong>비교 목적</strong>　불량 누락과 양품 오경보를 함께 고려한 경보 모델 선정<br/><strong>평가 지표</strong>　재현율(불량 검출 비율) · AUC(양품과 불량품의 점수 구분 성능) · F1(불량 정밀도와 재현율의 균형)</p>
-<p class="lead"><strong>재현율 ≥ 0.8　·　AUC ≥ 0.95　→　두 조건을 충족한 후보 중 F1(불량기준)이 가장 높은 조합 선정</strong><br/><small>현장 후보에서는 시험 정답이 필요한 클래스 대체를 제외한다. 다음 화면의 F1 상위 6개는 이 선별 전의 비교다.</small></p>
+<p class="lead"><strong>재현율 ≥ 0.8　·　AUC ≥ 0.95　→　두 조건을 충족한 센서 조합 중 불량 F1이 가장 높은 후보 선택</strong><br/><small>현장 후보에서는 시험 정답이 필요한 클래스 대체를 제외한다. 다음 화면의 F1 상위 6개는 이 선별 전의 비교다. 최종 모델 선정에서는 이미지가 연결된 제품만 모아 세 모델을 다시 평가했다.</small></p>
 <h3 class="rubric-item" lang="en">Compare results</h3>
 <p class="lead">v9 데이터셋으로 센서 분류 조건 540가지를 시험했다. 표를 열면 기본 기준인 7개를 적용한 90건이 먼저 보인다. 이상치 기준 6가지 × 결측 대체 5가지 × 추출 3가지 × SMOTE 2가지 × 모델 3종이다.</p>
 <div class="sensor-picker">
@@ -317,27 +317,29 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <div hidden="" id="smote-recall-charts"></div>
 <p class="fine" hidden="" id="smote-recall-summary"><strong>검증 결과</strong>　<span id="smote-recall-summary-text"></span></p>
 </section>
-<section class="conclusion shell" data-title="최종 선정 · 랜덤포레스트" id="limits">
-<p class="kicker" lang="en">Select a method</p><h2 class="slide-title">사출 직후 경보 모델 선정</h2>
-<p class="lead"><strong>사출 직후 경보</strong>　계통추출과 SMOTE를 적용한 센서 랜덤포레스트를 선정했다. <span id="selected-method-run"></span></p>
-<div aria-label="랜덤포레스트, 오토인코더, CNN의 시험 결과" class="study-table-wrap" role="region" tabindex="0">
-<table class="study-table" id="method-reference-seven"><caption>모델별 시험 결과 · 불량을 양성으로 계산</caption>
-<thead><tr><th scope="col">모델 · 입력</th><th scope="col">결측 대체</th><th scope="col">시험 제품</th><th scope="col">불량 검출</th><th scope="col">양품 오경보</th><th scope="col">재현율</th><th scope="col">불량 F1</th></tr></thead><tbody></tbody></table></div>
-<p class="fine"><strong>비교 범위</strong>　랜덤포레스트 네 행은 기준 7에서 같은 207개를 시험했다. 오토인코더와 CNN은 이미지가 연결된 같은 189개를 시험했다. CNN 결과는 수업용 합성 이미지에서 얻었다.</p>
-<p class="fine"><strong>평가 한계</strong>　랜덤포레스트는 학습·시험 분할 전에 이상치 처리, 결측 대체, 표준화를 했다. 현장 후보에서는 시험 정답이 필요한 클래스별 대체를 제외했다.</p>
+<section class="conclusion shell" data-title="모델 선정 · 동일 제품 비교" id="limits">
+<p class="kicker" lang="en">Select a method</p><h2 class="slide-title">같은 제품에서 비교한 세 모델</h2>
+<p class="lead">이미지가 연결된 <span data-shared="matched"></span>개 제품을 양불 비율에 맞춰 70:30으로 나눴다. 학습 제품에서 구한 IQR 경계로 이상 센서가 7개 이상인 제품을 제외했다.</p>
+<div class="data-ledger common-ledger"><div><span>공통 학습 제품</span><strong data-shared="train"></strong></div><div><span>공통 시험 제품</span><strong data-shared="test"></strong></div><div><span>시험 제품 중 불량</span><strong data-shared="testFail"></strong></div></div>
+<div aria-label="같은 시험 제품에 대한 세 모델의 결과" class="study-table-wrap" role="region" tabindex="0">
+<table class="study-table" id="method-reference-seven"><caption>시험 제품 <span data-shared="test"></span>개 · 양품 <span data-shared="testGood"></span>개 · 불량 <span data-shared="testFail"></span>개</caption>
+<thead><tr><th scope="col">모델 · 입력</th><th scope="col">불량 검출</th><th scope="col">양품 오경보</th><th scope="col">재현율</th><th scope="col">불량 F1</th><th scope="col">ROC AUC</th></tr></thead><tbody></tbody></table></div>
+<p class="decision-reading"><strong>사출 직후 경보</strong> <span id="sensor-selection"></span></p>
+<p class="decision-reading"><strong>냉각 후 외관 검사</strong> CNN은 양불 판정과 불량 사유를 참고해 만든 합성 이미지로 시험했다. 실제 촬영 이미지의 검출률은 아직 측정하지 않았다.</p>
+<details class="study-notes"><summary>학습·시험 ID와 모델별 학습 조건</summary><p>분할 시드는 1234다. 최초 학습 <span data-shared="rawTrain"></span>개에서 <span data-shared="dropTrain"></span>개, 시험 <span data-shared="rawTest"></span>개에서 <span data-shared="dropTest"></span>개를 같은 규칙으로 제외했다. 학습 명단에는 양품 <span data-shared="trainGood"></span>개와 불량 <span data-shared="trainFail"></span>개가 남았다. 세 모델은 남은 시험 ID 전체를 한 번씩 예측했다.</p><p>랜덤포레스트는 학습 자료로 선형회귀 결측 대치와 표준화를 하고 SMOTE를 적용했다. 오토인코더는 공통 학습 제품의 양품만 사용해 복원 모델과 경보 기준을 정했다. CNN은 공통 학습 제품 안에서 3겹 교차검증으로 경보 기준을 정했다.</p></details>
 <div class="end-actions"><a class="text-link" href="#common-models">센서 실험 540건 다시 보기 ↑</a> · <a class="text-link" href="v6.html">이전 v6 발표와 오토인코더 실험 ↗</a></div></section>
 <section class="deck-page shell" data-title="제조 현장 활용 시나리오" id="factory">
 <p class="kicker">현장 활용 <i></i> 실제 제조 현장 적용 및 활용 사례 전시</p>
 <div class="factory-heading"><h2 class="slide-title">경보가 뜬 제품을 우선검사로</h2><a class="text-link" href="https://system-arcane.github.io/rg3-inspection-lab/#line" target="_blank" rel="noopener">AI응용제조 사출 시연 ↗</a></div>
 <p class="lead"><strong>가동 시작</strong>을 누르세요. 경보가 뜨면 <strong>조치 취하기</strong>로 해당 제품의 외관검사를 앞당길 수 있습니다.</p>
 <div id="production-line"></div>
-<p class="factory-note">이상치 기준 7에서 KNN으로 결측치를 채운 실험입니다. v9 시험 제품 207개 중 12개의 기록을 재생하며 경보 사례를 앞쪽에 배치했습니다. 현장에서의 조치 효과는 아직 측정하지 않았습니다.</p>
+<p class="factory-note">이상치 기준 7에서 KNN으로 결측치를 채운 실험입니다. 앞서 진행한 센서 기준 분석의 시험 제품 207개 중 12개를 시연용으로 재생하며 경보 사례를 앞쪽에 배치했습니다. 현장에서의 조치 효과는 아직 측정하지 않았습니다.</p>
 </section>
 <section class="deck-page shell" data-title="질의응답" id="qa">
 <h2 class="slide-title">감사합니다</h2><p lang="en">Q&amp;A</p>
 </section>
 </main><footer class="shell"><span>데이터기반제조 3조</span><a href="https://docs.google.com/presentation/d/1Enh9hyTy_KueNrRIWxwPwqL7CzOGOI1d4VquYTT_ZQ0/edit?slide=id.h155136edb7fff256_0_55#slide=id.h155136edb7fff256_0_55">발표 슬라이드</a><a href="#intro">처음으로 ↑</a></footer>
-<script src="v9-presentation.js?v=deck28"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=presentation16x9"></script><script src="app.js?v=deck28"></script><script src="v9-results.js?v=deck28"></script><script src="admin.js?v=deck28"></script>
+<script src="v9-presentation.js?v=shared12"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=presentation16x9"></script><script src="app.js?v=deck28"></script><script src="v9-results.js?v=shared12"></script><script src="admin.js?v=deck28"></script>
 <script src="factory-line.js?v=presentation16x9"></script>
-<script src="ppt-layout.js?v=deck28"></script>
+<script src="ppt-layout.js?v=shared12"></script>
 </body></html>

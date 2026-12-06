@@ -428,5 +428,8 @@ h2.slide-title,.rubric-title { font-size:clamp(30px,3.5vw,60px); line-height:1.1
 #dataset .variable-sheet code { display:inline-block; max-width:100%; margin-right:.45em; overflow-wrap:anywhere; font-family:Consolas,monospace; font-size:clamp(.78rem,.85vw,.9rem); }
 #dataset .variable-sheet tbody:last-child tr > * { border-top:2px solid #90a9a1; border-bottom:0; }
 #method-reference-seven th small { display:block; color:var(--muted); font-size:.8em; font-weight:480; }
-#method-reference-seven tbody tr:nth-child(5) > * { border-top:2px solid #90a9a1; }
+#limits .common-ledger { margin:1.2rem 0 .45rem; }
+#limits .decision-reading { margin:.45rem 0; max-width:85ch; }
+#limits .decision-reading strong { color:#224d44; margin-right:.45em; }
+#limits .study-table-wrap { margin-block:.7rem; }
 @media (max-width:400px) { #dataset .variable-sheet tbody th { width:4.05rem; } }

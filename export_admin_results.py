@@ -19,8 +19,8 @@ from PIL import Image
 
 matplotlib.use("Agg")
 
-ANALYSIS_FILE = "통합분석_v11_261206.py"
-RESULT_DIR = "결과_v11_261206"
+ANALYSIS_FILE = "통합분석_v12_261206.py"
+RESULT_DIR = "결과_v12_261206"
 
 KEYS = ["이상치 기준", "결측치", "추출", "SMOTE", "모델"]
 METRICS = {"accuracy": "정확도", "precision": "정밀도", "recall": "재현율", "f1": "F1", "auc": "AUC"}
@@ -187,22 +187,56 @@ def collect(course, heatmap_output=None, knn_output_dir=None):
     return rows, deck
 
 
-def decision_alternatives(common_file):
-    rows = json.loads(common_file.read_text(encoding="utf-8-sig"))["rows"]
-    return [
-        {"model": row["모델"], "input": row["입력"], "test": row["시험제품"],
-         "tp": row["TP"], "fn": row["FN"], "fp": row["FP"], "tn": row["TN"],
-         "recall": row["재현율"], "f1": row["F1"]}
-        for row in rows if row["모델"] in ("오토인코더", "CNN")
-    ]
+def matched_comparison(course):
+    summary = course / RESULT_DIR / "공통ID_3모델" / "공통ID_3모델_집계.json"
+    study = json.loads(summary.read_text(encoding="utf-8-sig"))
+    cohort = study["cohort"]
+    for split in ("train", "test"):
+        raw, keep, drop = (cohort[stage][split] for stage in ("raw", "eligible", "excluded"))
+        for key in ("n", "good", "fail"):
+            if keep[key] + drop[key] != raw[key]:
+                raise ValueError(f"공통 ID 제외 집계 불일치: {split}, {key}")
+    test = cohort["eligible"]["test"]
+    by_key = {row["key"]: row for row in study["models"]}
+    if len(study["models"]) != 3 or set(by_key) != {"rf", "ae", "cnn"}:
+        raise ValueError("랜덤포레스트, 오토인코더, CNN의 공통 시험 결과가 필요합니다.")
+    rows = []
+    for key in ("rf", "ae", "cnn"):
+        model = by_key[key]
+        if model["tp"] + model["fn"] != test["fail"] or model["tn"] + model["fp"] != test["good"]:
+            raise ValueError(f"공통 시험 양불 수 불일치: {key}")
+        rows.append({k: model[k] for k in ("key", "name", "threshold", "tp", "fp", "fn", "tn",
+                                            "recall", "f1", "roc_auc")})
+    return dict(cohort={s: cohort[s] for s in ("raw", "eligible", "excluded")}, models=rows,
+                ae={k: study["ae"][k] for k in ("normal_fit", "normal_calibration", "sensor_count")},
+                cnn={k: study["cnn"][k] for k in ("oof_fail", "oof_detected")})
+
+
+DECK_PREFIX = "window.INTEGRATED = "
+
+
+def write_deck(path, deck, comparison):
+    deck["meta"].pop("decisionAlternatives", None)
+    deck["meta"]["matchedComparison"] = comparison
+    path.write_text(DECK_PREFIX + json.dumps(deck, ensure_ascii=False, allow_nan=False) + ";\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("course", type=Path, help=f"Directory containing {ANALYSIS_FILE}, 데이터셋 and {RESULT_DIR}")
+    parser.add_argument("course", type=Path, help="Course directory with the v12 sensor grid and matched-ID results")
     parser.add_argument("--output", type=Path, default=Path(__file__).with_name("admin-results.json"))
+    parser.add_argument("--comparison-only", action="store_true", help="Update the shared-ID results in an existing deck")
     args = parser.parse_args()
-    common = args.course / RESULT_DIR / "v9_공통ID_모델성능.json"
+    deck_file = args.output.with_name("v9-presentation.js")
+    comparison = matched_comparison(args.course)
+    if args.comparison_only:
+        existing = deck_file.read_text(encoding="utf-8-sig").strip()
+        if not existing.startswith(DECK_PREFIX) or not existing.endswith(";"):
+            raise ValueError(f"Unexpected presentation data format: {deck_file}")
+        write_deck(deck_file, json.loads(existing[len(DECK_PREFIX):-1]), comparison)
+        print(f"3 matched-ID models -> {deck_file}")
+        raise SystemExit(0)
+
     rows, deck = collect(args.course.resolve(), args.output.with_name("v9-sensor-correlations.webp"),
                          args.output.parent)
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=args.output.parent, delete=False) as output:
@@ -213,11 +247,5 @@ if __name__ == "__main__":
         os.replace(temp_path, args.output)
     finally:
         temp_path.unlink(missing_ok=True)
-    site_common = args.output.with_name("common-models.json")
-    if common.is_file():
-        shutil.copyfile(common, site_common)
-    if site_common.is_file():
-        deck["meta"]["decisionAlternatives"] = decision_alternatives(site_common)
-    args.output.with_name("v9-presentation.js").write_text(
-        "window.INTEGRATED = " + json.dumps(deck, ensure_ascii=False, allow_nan=False) + ";\n", encoding="utf-8")
+    write_deck(deck_file, deck, comparison)
     print(f"{len(rows)} experiments -> {args.output}")
