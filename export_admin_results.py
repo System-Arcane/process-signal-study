@@ -19,7 +19,7 @@ from io import BytesIO
 import matplotlib
 import numpy as np
 import pandas as pd
-from sklearn.metrics import auc as integrate_roc, roc_auc_score
+from sklearn.metrics import auc as integrate_roc, roc_auc_score, roc_curve
 from PIL import Image
 
 matplotlib.use("Agg")
@@ -208,7 +208,8 @@ def matched_comparison(result_dir, data_path):
     images = pd.read_csv(result_dir / "v9_정렬이미지_제품별예측.csv", index_col="_id")
     selected = pd.read_csv(result_dir / "기준7_모델선정표.csv")
     ae = json.loads((result_dir / "기준7_오토인코더_학습정보.json").read_text(encoding="utf-8-sig"))
-    test_scores = pd.read_csv(result_dir / "v9_공통ID_시험예측.csv", index_col="_id")
+    common_results = pd.read_csv(result_dir / "v9_공통ID_모델성능비교.csv", index_col="모델", float_precision="round_trip")
+    test_scores = pd.read_csv(result_dir / "v9_공통ID_시험예측.csv", index_col="_id", float_precision="round_trip")
     if (not manifest.index.is_unique or not images.index.is_unique
             or set(manifest.index) != set(images.index)):
         raise ValueError("센서와 이미지 제품 ID 명단이 일치해야 합니다.")
@@ -241,9 +242,23 @@ def matched_comparison(result_dir, data_path):
         score = test_scores[prefix + "_점수"]
         if not np.isclose(roc_auc_score(truth.eq("N"), score), row["AUC"]):
             raise ValueError(f"선정표와 제품별 AUC가 다릅니다: {prefix}")
-        models.append(dict(name=name, imputation=method, input=row["입력"],
-                           tn=row["TN"], fp=row["FP"], fn=row["FN"], tp=row["TP"],
-                           recall=row["재현율"], f1=row["F1"], roc_auc=row["AUC"]))
+        model = dict(name=name, imputation=method, input=row["입력"],
+                     tn=row["TN"], fp=row["FP"], fn=row["FN"], tp=row["TP"],
+                     recall=row["재현율"], f1=row["F1"], roc_auc=row["AUC"])
+        if name in ("오토인코더", "CNN"):
+            threshold = float(common_results.at[name, "임계값"])
+            alert = score.gt(threshold) if name == "오토인코더" else score.ge(threshold)
+            if not alert.equals(pred.eq(1)):
+                raise ValueError(f"판정 임계값과 시험 경보가 다릅니다: {name}")
+            is_defect = truth.eq("N")
+            accuracy = float(alert.eq(is_defect).mean())
+            precision = float(is_defect[alert].mean()) if alert.any() else 0.0
+            if not np.allclose([accuracy, precision], [row["정확도"], row["정밀도"]]):
+                raise ValueError(f"선정표와 제품별 정확도·정밀도가 다릅니다: {name}")
+            fpr, tpr, _ = roc_curve(is_defect, score)
+            model.update(roc=np.column_stack((fpr, tpr)).tolist(), threshold=threshold,
+                         accuracy=accuracy, precision=precision)
+        models.append(model)
     expected = {("랜덤포레스트", m) for m in ("평균", "선형회귀", "결정나무", "KNN")}
     expected.update({("오토인코더", "결정나무"), ("CNN", "해당 없음")})
     if len(models) != 6 or {(m["name"], m["imputation"]) for m in models} != expected:

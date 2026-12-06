@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>모델 성능 비교 · 데이터기반제조 3조</title>
-  <link rel="stylesheet" href="admin.css?v=all540">
-  <link rel="stylesheet" href="admin-detail.css?v=compare">
-  <script defer src="v9-presentation.js?v=full15"></script>
-  <script defer src="admin-detail.js?v=common"></script>
-  <script defer src="admin-rerun.js?v=v15"></script>
-  <script defer src="admin.js?v=full15"></script>
+  <link rel="stylesheet" href="admin.css?v=v15-models">
+  <link rel="stylesheet" href="admin-detail.css?v=v15-models">
+  <script defer src="v9-presentation.js?v=v15-models"></script>
+  <script defer src="admin-detail.js?v=v15-models"></script>
+  <script defer src="admin-rerun.js?v=v15-models"></script>
+  <script defer src="admin.js?v=v15-models"></script>
 </head>
 <body>
   <a class="skip" href="#main">본문으로 이동</a>
@@ -20,18 +20,18 @@
   <main id="main" class="wrap">
     <section class="intro">
       <p class="dataset">RG3 앞유리 몰딩 <span>/</span> <span id="dataset-source">게시 결과 · 통합분석 v15 · 입력 데이터셋 v9 · Python 3.12.10</span></p>
-      <h1>센서 분류 실험 540건</h1>
-      <p><a href="v15-sensor-results.csv" download>게시된 센서 실험 540건 CSV 다운로드</a></p>
-      <p>첫 화면은 이상치가 7개 이상인 제품을 제외한 90개 실험입니다. 전체 조건 보기를 누르면 기준 2~7에서 실행한 540건을 비교할 수 있습니다.</p>
+      <h1>모델 성능 비교</h1>
+      <p>센서 분류 실험 540건과 오토인코더·CNN 각 1건을 비교합니다. 두 추가 모델은 이상치 기준 7을 적용하고 계통추출로 나눈 같은 제품 207개를 시험했습니다.</p>
+      <p class="download-links"><a id="download-published" download="v15-모델성능비교-542건.csv" hidden>전체 542건 CSV 다운로드</a><a href="v15-sensor-results.csv" download>센서 실험 540건 원본 CSV</a></p>
       <details><summary>데이터 및 평가 기준</summary>
         <p id="dataset-summary">v9의 878행에서 중복 ID 150행을 제거했습니다. 고유 제품 728개 중 양품은 601개, 불량은 127개입니다. 시뮬레이션 변수 4개를 입력에서 제외했습니다. 공정 센서 36개 중 값이 모두 0인 11개를 빼고 25개를 사용했습니다.</p>
         <p>센서 실험 540건에서는 CSV에 기록된 정밀도를 유지했습니다. 전체 데이터의 IQR로 이상치 셀을 판정한 뒤 선택한 개수 이상인 제품을 제외했습니다.</p>
         <p id="rerun-method" hidden>재실행은 게시한 통합분석 v15와 같이 결측치 대체와 표준화를 학습·테스트 분할 전에 수행합니다. 테스트 데이터가 전처리에 반영되어 실제 예측보다 성능이 높게 측정될 수 있습니다. 브라우저 실행 환경은 scikit-learn 1.7.0과 imbalanced-learn 0.14.0을 사용합니다. 팀 PC의 라이브러리 버전과 수치 연산 환경에 따라 결과가 달라질 수 있습니다.</p>
-        <p>결측 대체와 표준화는 분할 전 전체 부분집합을 사용했습니다. 클래스 대체는 시험 정답까지 참조합니다. 학습 70%와 테스트 30%로 분할했습니다. SMOTE는 학습 표본에만 적용했습니다. 불량(N)을 양성으로 두고 테스트 표본에서 평가했습니다. ROC 곡선과 AUC는 모델의 불량 예측 확률로 계산했습니다.</p>
+        <p>센서 분류 실험은 결측 대체와 표준화에 분할 전 전체 부분집합을 사용했습니다. 클래스 대체는 시험 정답까지 참조합니다. 학습 70%와 테스트 30%로 분할했습니다. SMOTE는 학습 표본에만 적용했습니다. 불량(N)을 양성으로 두고 테스트 표본에서 평가했습니다. ROC 곡선과 AUC는 모델의 불량 점수로 계산했습니다. 오토인코더에서는 복원 오차를 불량 점수로 사용했습니다.</p>
       </details>
     </section>
     <section id="common-models" class="filters" aria-labelledby="filter-title">
-      <div class="section-line"><h2 id="filter-title">센서 실험 조건</h2><button id="show-all" type="button">전체 조건 보기</button></div>
+      <div class="section-line"><h2 id="filter-title">실험 조건</h2><div class="filter-actions"><button id="show-additional" type="button" disabled>추가 모델 2건 보기</button><button id="show-all" type="button">전체 조건 보기</button></div></div>
       <div class="fields">
         <label>이상치 제외 기준<select data-factor="limit" id="limit"></select></label>
         <label>결측치 대체<select data-factor="impute" id="impute"></select></label>
@@ -41,7 +41,7 @@
       </div>
     </section>
     <section class="comparison" aria-labelledby="compare-title">
-      <div class="section-line"><h2 id="compare-title">조건별 센서 성능 <small id="count" role="status"></small></h2>
+      <div class="section-line"><h2 id="compare-title">조건별 모델 성능 <small id="count" role="status"></small></h2>
         <p class="sort-help">열 제목을 누르면 정렬 방향이 바뀝니다.</p></div>
       <p id="status" role="status">실험 결과를 불러오는 중입니다.</p>
       <p id="class-note" class="notice" hidden>클래스 대체는 테스트 제품의 실제 양불을 참조합니다. 해당 점수는 정답을 모르는 현장 예측보다 높을 수 있습니다.</p>
@@ -54,6 +54,7 @@
     <section id="compare-roc" aria-label="모델별 ROC 곡선 비교"></section>
     <section id="detail" aria-labelledby="detail-title" hidden>
       <p class="dataset">선택한 실험</p><h2 id="detail-title"></h2><div id="detail-conditions"></div>
+      <dl id="additional-scores" hidden></dl>
       <div class="detail-grid"><div id="detail-matrix"></div><div id="detail-roc"></div></div>
     </section>
     <section class="rerun" aria-labelledby="rerun-title">

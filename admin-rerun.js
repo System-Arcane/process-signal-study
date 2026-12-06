@@ -36,7 +36,7 @@ function setupRerun(published, displayRows) {
     if (!Array.isArray(rows) || rows.length !== 540 || !Number.isInteger(uniqueRows)) {
       throw new Error("540개 실험 결과를 확인하지 못했습니다.");
     }
-    displayRows(rows);
+    displayRows(rows, false);
     source.textContent = name + " · 재실행 " + new Date(time).toLocaleString("ko-KR");
     summary.textContent = "입력 " + inputRows + "행에서 중복 ID " + (inputRows - uniqueRows) +
       "행을 제외했습니다. 고유 제품 " + uniqueRows + "개, 공정 변수 " + features + "개를 사용했습니다.";
@@ -57,7 +57,7 @@ function setupRerun(published, displayRows) {
   setRunning(false);
   cancelButton.addEventListener("click", () => finish("실행을 취소했습니다."));
   restore.addEventListener("click", () => {
-    displayRows(published);
+    displayRows(published, true);
     source.textContent = sourcePublished;
     summary.textContent = summaryPublished;
     get("rerun-method").hidden = true;

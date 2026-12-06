@@ -3,6 +3,7 @@
 const byId = id => document.getElementById(id);
 const detailPanel = byId("detail");
 const recallGrid = byId("recall-by-method");
+const additionalButton = byId("show-additional");
 const dimensions = {
   limit: [2, 3, 4, 5, 6, 7],
   impute: ["평균", "클래스", "선형회귀", "결정나무", "KNN"],
@@ -24,6 +25,31 @@ const filterInputs = Object.fromEntries(
   Array.from(document.querySelectorAll("select[data-factor]"), input => [input.dataset.factor, input])
 );
 
+// The presentation and the CSV rerun show only the sensor classification grid.
+function additionalResults() {
+  const {models, cohort, ae} = window.INTEGRATED.meta.matchedComparison;
+  return models.filter(m => m.name === "오토인코더" || m.name === "CNN").map(m => ({
+    additional:true, model:m.name, input:m.name === "CNN" ? "합성 이미지 448×64" : "공정 센서",
+    limit:window.INTEGRATED.meta.referenceLimit, impute:m.imputation, sampling:"계통", smote:"미적용",
+    train:m.name === "CNN" ? cohort.train.n : ae.normal_fit, test:cohort.test.n,
+    tn:m.tn, fp:m.fp, fn:m.fn, tp:m.tp, accuracy:m.accuracy, precision:m.precision,
+    recall:m.recall, f1:m.f1, auc:m.roc_auc, roc:m.roc, threshold:m.threshold
+  }));
+}
+
+function prepareDownload(rows) {
+  const link = byId("download-published");
+  const fields = {...conditionNames, input:"입력", train:"학습 행", test:"시험 제품",
+    tn:"TN", fp:"FP", fn:"FN", tp:"TP", ...metricNames};
+  const records = [Object.values(fields)];
+  for (const row of rows) {
+    records.push(Object.keys(fields).map(key => key === "input" ? (row.input || "공정 센서") : row[key]));
+  }
+  const csv = records.map(record => record.join(",")).join("\r\n");
+  link.href = URL.createObjectURL(new Blob(["\uFEFF", csv], {type:"text/csv;charset=utf-8"}));
+  link.hidden = false;
+}
+
 function optionLabel(key, value) {
   if (key === "limit") return value + "개 이상";
   if (key === "model" && value === "KNN") return "KNN (k=3)";
@@ -36,6 +62,23 @@ function configure() {
     select.add(new Option("전체", ""));
     for (const value of values) select.add(new Option(optionLabel(key, value), value));
     select.addEventListener("change", () => filter());
+  }
+  if (additionalButton) {
+    for (const [key, value, label] of [
+      ["impute", "해당 없음", "해당 없음"],
+      ["model", "additional", "오토인코더·CNN"],
+      ["model", "오토인코더", "오토인코더"],
+      ["model", "CNN", "CNN"]
+    ]) {
+      const opt = new Option(label, value);
+      opt.dataset.additional = "";
+      filterInputs[key].add(opt);
+    }
+    additionalButton.addEventListener("click", () => {
+      for (const input of Object.values(filterInputs)) input.value = "";
+      filterInputs.model.value = "additional";
+      filter();
+    });
   }
   for (const [key, label] of Object.entries(columns)) {
     const th = document.createElement("th");
@@ -67,7 +110,7 @@ function showReferenceResults() {
   const limit = window.INTEGRATED.meta.referenceLimit;
   for (const input of Object.values(filterInputs)) input.value = "";
   filterInputs.limit.value = String(limit);
-  filter(bestFieldCandidate(experiments.filter(run => run.limit === limit)));
+  filter(bestFieldCandidate(experiments.filter(run => run.limit === limit && !run.additional)));
 }
 
 function filter(preferred) {
@@ -76,9 +119,11 @@ function filter(preferred) {
     if (button.dataset.key === sortKey) th.setAttribute("aria-sort", ascending ? "ascending" : "descending");
     else th.removeAttribute("aria-sort");
   }
-  matches = experiments.filter(row => Object.keys(dimensions).every(key =>
-    !filterInputs[key].value || String(row[key]) === filterInputs[key].value
-  )).sort((a,b) => {
+  matches = experiments.filter(row => Object.keys(dimensions).every(key => {
+    const value = filterInputs[key].value;
+    if (key === "model" && value === "additional") return row.additional;
+    return !value || String(row[key]) === value;
+  })).sort((a,b) => {
     const left = a[sortKey], right = b[sortKey];
     const order = typeof left === "number" ? left - right : collator.compare(left, right);
     return ascending ? order : -order;
@@ -111,6 +156,12 @@ function renderRows(preferred) {
       (detailPanel || recallGrid).scrollIntoView({block:"start"});
     });
     cell.append(button);
+    if (item.additional) {
+      const input = document.createElement("small");
+      input.className = "model-input";
+      input.textContent = item.input;
+      cell.append(input);
+    }
     for (const key of ["limit", "impute", "sampling", "smote"]) {
       row.insertCell().textContent = optionLabel(key, item[key]);
     }
@@ -142,8 +193,9 @@ function select(item, row) {
   row.classList.add("selected");
   row.querySelector("button").setAttribute("aria-pressed","true");
   if (detailPanel) {
-    const peers = experiments.filter(other => other.limit === item.limit && other.impute === item.impute
-      && other.sampling === item.sampling && other.smote === item.smote);
+    const peers = item.additional ? experiments.filter(other => other.additional)
+      : experiments.filter(other => !other.additional && other.limit === item.limit && other.impute === item.impute
+        && other.sampling === item.sampling && other.smote === item.smote);
     window.renderAdminComparison(peers);
     window.renderAdminDetail(item);
   }
@@ -153,13 +205,25 @@ function select(item, row) {
 async function start() {
   configure();
   let published = [];
+  let additions = [];
+  function displayRows(rows, isPublished) {
+    experiments = isPublished ? rows.concat(additions) : rows;
+    if (additionalButton) {
+      additionalButton.disabled = !isPublished;
+      for (const opt of document.querySelectorAll("option[data-additional]")) opt.disabled = !isPublished;
+    }
+    showReferenceResults();
+  }
   try {
     const response = await fetch("./admin-results.json?v=v15");
     if (!response.ok) throw new Error("HTTP " + response.status);
     published = await response.json();
     if (!Array.isArray(published) || !published.length) throw new Error("Empty dataset");
-    experiments = published;
-    showReferenceResults();
+    if (additionalButton) {
+      additions = additionalResults();
+      prepareDownload(published.concat(additions));
+    }
+    displayRows(published, true);
     byId("status").hidden = true;
   } catch (error) {
     console.error(error);
@@ -167,9 +231,8 @@ async function start() {
     byId("status").hidden = false;
   }
   if (typeof setupRerun !== "function") return;
-  setupRerun(published, rows => {
-    experiments = rows;
-    showReferenceResults();
+  setupRerun(published, (rows, isPublished) => {
+    displayRows(rows, isPublished);
     byId("status").hidden = true;
   });
 }

@@ -74,6 +74,8 @@
     { key: "결정나무", label: "결정나무", style: "ad-tree" },
     { key: "랜덤포레스트", label: "랜덤포레스트", style: "ad-forest" },
     { key: "KNN", label: "KNN (k=3)", style: "ad-knn" },
+    { key: "오토인코더", label: "오토인코더", style: "ad-ae" },
+    { key: "CNN", label: "CNN", style: "ad-cnn" },
   ];
 
   function legendLine(style) {
@@ -101,7 +103,7 @@
       <p class="ad-compare-conditions"></p>
       <div class="ad-comparison-grid">
         <svg class="ad-roc" viewBox="0 0 400 216" role="img" aria-labelledby="ad-compare-title ad-compare-desc">
-          <title id="ad-compare-title">같은 조건에서 평가한 모델의 ROC 곡선</title>
+          <title id="ad-compare-title">같은 시험 제품에서 평가한 모델의 ROC 곡선</title>
           <desc id="ad-compare-desc">판정 문턱을 바꿔가며 구한 양품 오검출률과 불량 검출률입니다. 각 모델의 AUC는 범례에 표시됩니다.</desc>
           ${axes}
           ${curves.join("")}
@@ -113,15 +115,39 @@
         </div>
       </div></div>`;
     const { limit, impute, sampling, smote } = rows[0];
-    node.querySelector(".ad-compare-conditions").textContent =
-      `이상치 ${limit}개 이상 제거 · ${impute} 대체 · ${sampling} 추출 · SMOTE ${smote}`;
+    node.querySelector(".ad-compare-conditions").textContent = rows[0].additional
+      ? `이상치 기준 ${limit} · ${sampling}추출 · 공통 시험 제품 ${rows[0].test}개 · 공정 센서와 합성 이미지`
+      : `이상치 ${limit}개 이상 제거 · ${impute} 대체 · ${sampling} 추출 · SMOTE ${smote}`;
   };
 
   window.renderAdminDetail = function renderAdminDetail(row) {
     document.getElementById("detail-title").textContent = row.model === "KNN" ? "KNN (k=3)" : row.model;
-    const training = row.smote === "적용" ? "학습(SMOTE 적용 후)" : "학습";
-    document.getElementById("detail-conditions").textContent =
-      `이상치 ${row.limit}개 이상 제거 · ${row.impute} 대체 · ${row.sampling} 추출 · SMOTE ${row.smote} · ${training} ${count.format(row.train)}행 · 테스트 ${count.format(row.test)}행`;
+    const conditions = document.getElementById("detail-conditions");
+    const scores = document.getElementById("additional-scores");
+    scores.hidden = !row.additional;
+    if (row.additional) {
+      const {cohort, ae} = window.INTEGRATED.meta.matchedComparison;
+      const cutoff = row.threshold.toFixed(5);
+      const method = row.model === "CNN"
+        ? `합성 이미지 448×64 · 학습 제품의 3겹 교차검증으로 정한 불량 확률 기준 ${cutoff}`
+        : `공정 센서 · 결정나무 결측 대체 · 양품 ${ae.normal_fit}개로 학습하고 별도 양품 ${ae.normal_calibration}개로 정한 복원 오차 기준 ${cutoff}`;
+      conditions.textContent =
+        `이상치 기준 ${row.limit} · 계통추출 · 학습 분할 ${cohort.train.n}개 · 공통 시험 ${row.test}개. ${method}.`;
+      scores.replaceChildren();
+      for (const [key, label] of Object.entries(metricNames)) {
+        const group = document.createElement("div");
+        const term = document.createElement("dt");
+        const value = document.createElement("dd");
+        term.textContent = label;
+        value.textContent = row[key].toFixed(4);
+        group.append(term, value);
+        scores.append(group);
+      }
+    } else {
+      const training = row.smote === "적용" ? "학습(SMOTE 적용 후)" : "학습";
+      conditions.textContent =
+        `이상치 ${row.limit}개 이상 제거 · ${row.impute} 대체 · ${row.sampling} 추출 · SMOTE ${row.smote} · ${training} ${count.format(row.train)}행 · 테스트 ${count.format(row.test)}행`;
+    }
     renderMatrix(document.getElementById("detail-matrix"), row);
     renderRoc(document.getElementById("detail-roc"), row);
   };
