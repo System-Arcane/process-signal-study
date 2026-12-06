@@ -85,7 +85,6 @@
   tableLink.textContent = "전체 실험표 열기 ↗";
   picker.before(tableNote);
   tableNote.append("기준 7의 90개 조건 중 불량 F1 상위 10개　", tableLink);
-  document.querySelector("#factory .factory-heading a").dataset.pptLink = "";
 
   function fit(slide) {
     const frame = slide.parentElement;

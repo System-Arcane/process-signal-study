@@ -5,6 +5,7 @@
   const phases = ["금형 닫힘", "충전", "냉각", "취출", "외관검사"];
   const duration = [500, 650, 650, 550, 850];
   const speedOptions = [1, 2, 5, 10];
+  const alarmReviewMs = 3000;
   const lanes = ["양품", "불량"];
   // 재생용 예시: v9 · 기준 7 · KNN 대체(k=8) · 계통 · SMOTE · 랜덤포레스트.
   const featureLabels = ["배럴 온도 1","최대 사출 압력","최대 사출 속도","사이클 시간"];
@@ -174,6 +175,11 @@
     timer = null;
   }
 
+  function inspectionDuration() {
+    // 경보가 뜨면 현재 배속에서도 작업자가 우선검사를 접수할 시간을 준다.
+    return pendingAlarm ? alarmReviewMs * requestedRate : duration[phases.length - 1];
+  }
+
   function reset() {
     stopTimer();
     playing = false; phase = -1; total = 0; alerts = 0; sinceAction = 0;
@@ -198,7 +204,7 @@
       record.inspected = true;
       chooseProduct();
       phase = phases.length - 1;
-      remaining = duration[phase];
+      remaining = inspectionDuration();
       paint();
     }
   }
@@ -211,7 +217,8 @@
     const rate = requestedRate;
     stage.dataset.rate = String(rate);
     const note = get("[data-ln-rate]");
-    const message = recovered && sinceAction === 0 ? "우선검사 접수" : "";
+    const message = record?.acted && !record.inspected ? "우선검사 접수" :
+      pendingAlarm?.slowed && rate === 1 ? "경보 감속 10× → 1×" : "";
     if (note.textContent !== message) note.textContent = message;
     // Keep the machinery and the clock at the same rate, even halfway through a stage.
     for (const animation of stage.getAnimations({subtree:true})) {
@@ -225,11 +232,10 @@
       step.className = phase === i ? "current" : "";
       if (phase === i) step.setAttribute("aria-current", "step"); else step.removeAttribute("aria-current");
     });
-    const label = pendingAlarm ? "조치 대기" : !playing && phase>=0 ? "일시정지" : playing ? "가동 중" : "대기";
+    const label = playing ? (pendingAlarm ? "경보 · 가동 중" : "가동 중") : phase>=0 ? "일시정지" : "대기";
     put("[data-ln-status]",label);
     const ctl = get("[data-ln-control]");
     ctl.innerHTML = playing ? '<span aria-hidden="true">Ⅱ</span> 일시정지' : phase>=0 ? '<span aria-hidden="true">▶</span> 이어서 가동' : '<span aria-hidden="true">▶</span> 가동 시작';
-    ctl.disabled = Boolean(pendingAlarm);
     get("[data-ln-reset]").disabled = phase<0 && total === 0;
     get("[data-ln-act]").disabled = !pendingAlarm;
   }
@@ -246,8 +252,8 @@
     const inspected = record?.inspected;
     get(".ln-inspection").dataset.match = inspected ? String(record.truth === Number(record.fail)) : "pending";
     put("[data-ln-product]", record ? "#"+String(record.n).padStart(3,"0") : "");
-    put("[data-ln-inspection]", inspected ? lanes[record.truth] : record && !pendingAlarm ? "검사 중" : "검사 대기");
-    put("[data-ln-agreement]", record?.acted ? "우선검사 접수 · "+(inspected ? agreement(record) : "검사 중") : inspected ? agreement(record) : pendingAlarm ? "우선검사 접수 전" : "");
+    put("[data-ln-inspection]", inspected ? lanes[record.truth] : record ? "검사 중" : "검사 대기");
+    put("[data-ln-agreement]", record?.acted ? "우선검사 접수 · "+(inspected ? agreement(record) : "검사 중") : inspected ? agreement(record) : pendingAlarm ? "우선검사 가능" : "");
     units.forEach((_, i) => {
       const v = record?.raw[i];
       put('[data-ln-value="'+i+'"]', v != null && Number.isFinite(v) ? Number(v.toFixed(2)).toLocaleString("ko-KR") : "—");
@@ -292,7 +298,12 @@
     total++;
     alerts += Number(sample.fail);
     record = {...sample, n:total, inspected:false, acted:false};
-    if (record.fail) pendingAlarm = record;
+    pendingAlarm = record.fail ? record : null;
+    if (playing && pendingAlarm && requestedRate === 10) {
+      requestedRate = 1;
+      get("[data-ln-speed]").value = "1";
+      pendingAlarm.slowed = true;
+    }
     history.unshift(record);
     if (history.length > 6) history.pop();
     sinceAction++;
@@ -317,27 +328,22 @@
       if (!playing || document.hidden) { pause(); return; }
       if (phase===phases.length-1) {
         record.inspected = true;
+        pendingAlarm = null;
         phase = 0;
         paint();
       } else {
         phase++;
         if (phase===phases.length-1) {
           chooseProduct();
-          if (pendingAlarm) {
-            playing = false;
-            remaining = duration[phase];
-            paint();
-            return;
-          }
           paint();
         } else showStage();
       }
-      schedule(duration[phase]);
+      schedule(phase === phases.length - 1 ? inspectionDuration() : duration[phase]);
     },delay);
   }
 
   function play() {
-    if (document.hidden || playing || pendingAlarm) return;
+    if (document.hidden || playing) return;
     playing = true;
     if (phase<0) { phase = 0; remaining = duration[phase]; }
     showStage();
@@ -356,8 +362,10 @@
     pendingAlarm.acted = true;
     pendingAlarm = null;
     sinceAction = 0; recovered = true;
+    const expedited = Math.min(playing ? unfinishedStage() : remaining, duration[phase]);
+    if (playing) schedule(expedited);
+    else remaining = expedited;
     paint();
-    play();
   }
 
   initialize();
