@@ -413,7 +413,13 @@ h2.slide-title,.rubric-title { font-size:clamp(30px,3.5vw,60px); line-height:1.1
 .knn-decision { border-top:2px solid #638478; padding-top:1.1rem; }
 .knn-decision h3 { font-size:clamp(1.15rem,1.35vw,1.35rem); }
 .knn-decision h3 strong { display:block; margin-top:.25rem; color:var(--knn-green); font-size:clamp(2.25rem,3.2vw,3.2rem); line-height:1.18; }
-.knn-decision p { margin:.8rem 0 0; }
+.knn-decision .knn-summary {
+  display:grid; gap:.8rem; margin:.85rem 0 .55rem;
+  font-size:clamp(.9375rem,1.14vw,1.125rem); line-height:1.5; word-break:keep-all;
+}
+.knn-summary dt { margin-bottom:.12rem; color:var(--knn-green); font-weight:680; }
+.knn-summary dd { font-variant-numeric:tabular-nums; }
+.knn-decision > .text-link { font-size:.875rem; }
 [data-format="ppt"] .ppt-frame > section.knn-slide[data-title] { justify-content:flex-start; padding:70px 74px 42px; }
 @media(max-width:1050px) {
   html:not([data-format="ppt"]) .knn-validation-layout { grid-template-columns:1fr; gap:1.1rem; }

@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbfbfc"><meta name="description" content="RG3 사출 직후의 센서 경보와 냉각 후의 이미지 검사를 비교하는 v9 제조 데이터 분석.">
 <title>사출성형 외관 검사 결과 사전 예측 | 데이터기반제조 3조</title>
-<link rel="stylesheet" href="style.css?v=deck28"><link rel="stylesheet" href="evaluation.css?v=limit7"><link rel="stylesheet" href="motion-details.css?v=limit7"><link rel="stylesheet" href="v9.css?v=full15"><link rel="stylesheet" href="common-models.css?v=limit7">
+<link rel="stylesheet" href="style.css?v=deck28"><link rel="stylesheet" href="evaluation.css?v=limit7"><link rel="stylesheet" href="motion-details.css?v=limit7"><link rel="stylesheet" href="v9.css?v=knn-summary"><link rel="stylesheet" href="common-models.css?v=limit7">
 <link rel="stylesheet" href="factory-line.css?v=limit7">
 <link rel="stylesheet" href="ppt-layout.css?v=shared12">
 <script>
@@ -19,7 +19,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <header class="mast"><div class="head-inner">
 <a class="admin-entry" href="./admin.html">실험 비교표</a>
 <a class="brand" href="#intro"><img class="school-logo" src="school-logo.png" alt="서울과학기술대학교"><span>데이터기반제조</span><small>3조</small></a>
-<a class="ppt-download" href="presentation.pptx?v=full15" download aria-label="발표 자료 PowerPoint 다운로드">PPT 다운로드</a>
+<a class="ppt-download" href="presentation.pptx?v=knn-summary" download aria-label="발표 자료 PowerPoint 다운로드">PPT 다운로드</a>
 </div><div class="scroll-line"></div></header>
 <nav class="section-nav" aria-label="발표 목차"><div class="rail-inner">
 <button id="mobile-toc" type="button" aria-controls="section-links" aria-expanded="false">목차</button><div id="section-links"></div>
@@ -202,8 +202,17 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
   </figure>
   <div class="knn-decision">
     <h3>선택한 이웃 수 <strong>K = 8</strong></h3>
-    <p>팀의 Spyder 실험에서 이웃을 8개에서 9개로 늘려도 오차 비율은 56.512%에서 56.497%로 <strong>0.015%p</strong>만 낮아졌다. 10개에서는 56.736%로 다시 높아져, 가장 가까운 8개의 관측값을 사용했다.</p>
-    <p>통합분석 v15에서는 K=8의 검증 오차 비율이 <strong>56.71%</strong>로 가장 낮았다. 별도 최종 평가에서는 63.76%였다. <a class="text-link" href="knn-validation-limit7.png" target="_blank" rel="noopener">v15 검증 결과 보기 ↗</a></p>
+    <dl class="knn-summary">
+      <div>
+        <dt>팀 Spyder 실험</dt>
+        <dd>K=8과 9의 오차 비율은 약 56.5%로 비슷했고, K=10에서 56.7%로 올랐다.</dd>
+      </div>
+      <div>
+        <dt>통합분석 v15</dt>
+        <dd>K=8의 오차 비율은 검증 56.7%(최저), 최종 평가 63.8%였다.</dd>
+      </div>
+    </dl>
+    <a class="text-link" href="knn-validation-limit7.png" target="_blank" rel="noopener">v15 검증 결과 보기 ↗</a>
   </div>
 </div>
 </section>
