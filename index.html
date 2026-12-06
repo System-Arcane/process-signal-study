@@ -125,7 +125,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 </figure></section>
 <section class="baseline-page deck-page shell evidence-page" data-title="결측치 처리" id="missing"><div class="copy">
 <p class="kicker">2.1 <i></i> 기준 분석 · 전처리</p>
-<h2 class="slide-title">결측치 보완 방법</h2>
+<h2 class="slide-title">결측치 보정 방법</h2>
 <p class="lead">이상치 제외 기준 7개를 적용하고 남은 689개 제품에서 센서 6종의 128칸이 비어 있었다. 같은 빈칸에 대치 방법만 바꿔 비교했다.</p>
 <p class="fine">실험에서는 대표값으로 전체 평균과 클래스별 평균을 각각 사용했다. 클래스별 평균은 시험 제품의 양불 정답까지 참조한다.</p><details class="study-notes"><summary>실험에 적용한 다섯 설정</summary><dl class="impute-methods">
 <div><dt>전체 평균</dt><dd>각 센서에서 관측된 값의 평균을 썼다.</dd></div>
@@ -139,7 +139,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <div class="study-table-wrap" role="region" tabindex="0" aria-label="센서 6종의 결측 대체값"><table class="study-table"><caption>방법별 추정값 · 소수 셋째 자리까지 표시</caption>
 <thead><tr><th scope="col">센서 (단위)</th><th scope="col">전체 평균</th><th scope="col">클래스별 평균</th><th scope="col">선형회귀</th><th scope="col">결정나무</th><th scope="col">KNN</th></tr></thead><tbody id="imputation-example-rows"></tbody></table></div></details>
 <p class="fine"><a href="#linear-imputation">선형회귀 대치 예시와 개선안 보기 ↓</a></p>
-</div><figure class="imputation-guide"><figcaption>결측치 보완 방법별 원리</figcaption>
+</div><figure class="imputation-guide"><figcaption>결측치 보정 방법별 원리</figcaption>
 <table id="imputation-methods-table"><thead><tr><th scope="col">방법</th><th scope="col">결측값을 채우는 기준</th></tr></thead><tbody>
 <tr><th scope="row">대표값</th><td>변수의 평균·중앙값·최빈값 등 관측값을 대표하는 값으로 채운다.</td></tr>
 <tr><th scope="row">평균</th><td>대표값 중 평균을 쓰는 방법이다. 변수마다 전체 평균 또는 양품·불량으로 나눈 클래스별 평균을 구한다.</td></tr>
