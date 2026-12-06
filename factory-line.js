@@ -6,22 +6,22 @@
   const duration = [500, 650, 650, 550, 850];
   const speedOptions = [1, 2, 5, 10];
   const lanes = ["양품", "불량"];
-  // 재생용 예시: v9 · 기준 4 · 평균 대체 · 계통 · SMOTE · 랜덤포레스트.
+  // 재생용 예시: v9 · 기준 7 · KNN 대체(k=8) · 계통 · SMOTE · 랜덤포레스트.
   const featureLabels = ["배럴 온도 1","최대 사출 압력","최대 사출 속도","사이클 시간"];
   const units = ["°C","MPa","mm/s","초"];
   const examples = [
     {"fail": false, "truth": 0, "raw": [285.4, 142.4, 128.3, 61.76]},
-    {"fail": false, "truth": 1, "raw": [286.47, 142.4, 128.34, 61.76]},
+    {"fail": false, "truth": 1, "raw": [285.7, 142.5, 128.3, 61.78]},
     {"fail": false, "truth": 0, "raw": [285.8, 142.6, 128.2, 61.78]},
     {"fail": false, "truth": 0, "raw": [286.1, 142.8, 128.0, 61.78]},
     {"fail": false, "truth": 0, "raw": [285.4, 142.4, 128.2, 61.78]},
-    {"fail": false, "truth": 0, "raw": [284.9, 142.5, 128.3, 61.78]},
-    {"fail": false, "truth": 0, "raw": [286.5, 142.6, 128.2, 61.74]},
+    {"fail": false, "truth": 0, "raw": [286.1, 142.7, 128.2, 61.74]},
+    {"fail": false, "truth": 0, "raw": [286.0, 142.8, 128.1, 61.74]},
     {"fail": true, "truth": 1, "raw": [285.46, 142.69, 128.21, 61.74]},
-    {"fail": true, "truth": 0, "raw": [285.8, 142.5, 128.3, 61.78]},
-    {"fail": true, "truth": 1, "raw": [286.0, 142.8, 128.1, 61.78]},
-    {"fail": true, "truth": 1, "raw": [286.12, 142.88, 128.0, 61.78]},
-    {"fail": true, "truth": 1, "raw": [285.7, 142.6, 128.1, 61.74]}
+    {"fail": true, "truth": 0, "raw": [285.3, 142.4, 128.4, 61.78]},
+    {"fail": true, "truth": 1, "raw": [285.47, 142.69, 128.3, 61.74]},
+    {"fail": true, "truth": 1, "raw": [286.31, 142.47, 128.3, 61.78]},
+    {"fail": true, "truth": 1, "raw": [285.39, 142.56, 128.18, 61.76]}
   ];
   const pools = [false,true].map(fail => examples.filter(row => row.fail === fail));
 
@@ -185,8 +185,8 @@
     setup();
     if (!mount) return;
     put("[data-ln-model]", "랜덤포레스트");
-    put("[data-ln-imputer]", "평균 대체 · 계통추출");
-    put("[data-ln-split]", "이상치 기준 4 · SMOTE 적용");
+    put("[data-ln-imputer]", "KNN 대체(k=8) · 계통추출");
+    put("[data-ln-split]", "이상치 기준 7 · SMOTE 적용");
     units.forEach((unit,i) => put('[data-ln-unit="'+i+'"]',unit));
     new IntersectionObserver(entries => {
       if (!entries[0].isIntersecting) pause();

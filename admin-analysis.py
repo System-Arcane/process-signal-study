@@ -100,76 +100,35 @@ def split_data(df, sampling):
     return df.drop(index=test.index), test
 
 
-KNN_INPUTS = [3, 5, 10, 'all']                   # 스피어만 상관 상위 몇 개를 입력으로 쓸지
-
-
-KNN_FITS = ['mean_input', 'complete_input']      # 입력 빈칸을 평균으로 채움 / 입력이 다 있는 행만 사용
-
-
-KNN_KS = [3, 5, 7, 9]
-
-
-def knn_rank(data, col):
-    # 목표 열과 스피어만 상관 절댓값이 큰 순서대로 입력 후보 정렬
-    ranked = data.corr(method='spearman')[col].drop(col).abs().dropna().sort_values(ascending=False)
-    if ranked.empty:    # 상관계수가 정의되지 않으면 값이 변하는 열을 후보로
-        others = data.drop(columns=col)
-        return others.columns[others.nunique() > 1].tolist()
-    return ranked.index.tolist()
-
-
-def knn_fit(data, col, inputs, fit_method, k):
-    x = data[inputs]
-    if fit_method == 'complete_input':
-        x = x.dropna()
-    if len(x) < k or x.mean().isna().any():
-        return None
-    means = x.mean()
-    y = data.loc[x.index, col]
-    scaler = StandardScaler().fit(x.fillna(means).values)
-    knn = KNeighborsRegressor(n_neighbors=k).fit(scaler.transform(x.fillna(means).values), y)
-    return knn, scaler, means, y.mean()
-
-
-def knn_predict(fitted, data, inputs):
-    knn, scaler, means, y_mean = fitted
-    x = data[inputs]
-    pred = knn.predict(scaler.transform(x.fillna(means).values))
-    pred[x.isna().all(axis=1).values] = y_mean    # 선택한 입력이 전부 빈칸이면 목표 열 평균
-    return pred
-
-
-def impute_knn(x):
+def impute_knn(x, y):
+    # 후보 두 열은 학습 60%에서 선택한다. 사례를 채울 때는 원본 관측 행 전체로 적합한다.
+    missing_cols = x.columns[x.isna().any()]
     out = x.copy()
-    for col in x.columns[x.isna().any()]:
-        observed = x[x[col].notna()]
-        if len(observed) < 10:
+    if missing_cols.empty:
+        return out
+    labels = y.map({0: 'Y', 1: 'N'})
+    development, _ = train_test_split(x, test_size=.20, random_state=SEED, stratify=labels)
+    train, _ = train_test_split(development, test_size=.25, random_state=SEED,
+                                stratify=labels.loc[development.index])
+    for col in missing_cols:
+        observed_train = train.loc[train[col].notna()]
+        corr = observed_train.corr()[col].drop(col).abs().dropna()
+        inputs = list(corr.nlargest(2).index)
+        if len(inputs) != 2:
             continue
-        fit_data, val_data = train_test_split(observed, test_size=0.2, random_state=SEED)
-        rank = knn_rank(fit_data, col)
-        best = None     # (검증 MAE, 입력 후보, 학습 방법, k)
-        for n_input in KNN_INPUTS:
-            if n_input != 'all' and n_input > len(rank):
+        missing = x.loc[x[col].isna(), inputs]
+        count = missing.notna().sum(axis=1)
+        groups = [(inputs, count == 2)]
+        groups.extend(([key], (count == 1) & missing[key].notna()) for key in inputs)
+        for cols, mask in groups:
+            target = missing.loc[mask, cols]
+            fit = x.loc[:, [col, *cols]].dropna()
+            if target.empty or len(fit) < 8:
                 continue
-            inputs = rank if n_input == 'all' else rank[:n_input]
-            for fit_method in KNN_FITS:
-                for k in KNN_KS:
-                    fitted = knn_fit(fit_data, col, inputs, fit_method, k) if inputs else None
-                    if fitted is None:
-                        continue
-                    mae = (val_data[col] - knn_predict(fitted, val_data, inputs)).abs().mean()
-                    if best is None or mae < best[0]:
-                        best = (mae, n_input, fit_method, k)
-        if best is None:
-            continue
-        # 고른 조건으로 값이 있는 행 전체에 다시 학습한 뒤 빈칸 예측
-        _, n_input, fit_method, k = best
-        rank = knn_rank(observed, col)
-        inputs = rank if n_input == 'all' else rank[:n_input]
-        fitted = knn_fit(observed, col, inputs, fit_method, k)
-        if fitted is not None:
-            missing = x[col].isna()
-            out.loc[missing, col] = knn_predict(fitted, x[missing], inputs)
+            scaler = StandardScaler().fit(fit[cols])
+            reg = KNeighborsRegressor(n_neighbors=8)
+            reg.fit(scaler.transform(fit[cols]), fit[col])
+            out.loc[target.index, col] = reg.predict(scaler.transform(target))
     return out
 
 
@@ -204,7 +163,7 @@ def impute(method, x, y):
     if method == '선형회귀':
         return impute_linear(x).fillna(mean)
     if method == 'KNN':
-        return impute_knn(x).fillna(mean)
+        return impute_knn(x, y)
 
     # 결정나무: 빈칸이 있는 열을 나머지 공정변수 전부로 예측해서 채움
     # 입력으로 쓰는 다른 열의 빈칸은 NaN 그대로 넣음 (나무가 직접 처리, scikit-learn 1.3 이상 필요)
@@ -274,6 +233,10 @@ def run_analysis(csv_bytes, progress):
         # 통합분석.py와 같이 결측 대체와 표준화는 이상치 제거 후 전체 부분집합으로 적합한다.
         for imp in IMPUTES:
             filled = impute(imp, x, y)
+            if filled.isna().any().any():
+                unresolved = filled.isna().sum()
+                counts = ", ".join(f"{col} {n}칸" for col, n in unresolved.items() if n)
+                raise ValueError(f"이상치 기준 {limit} · {imp} 대체 후 복원할 수 없는 결측값: {counts}")
             scaled = pd.DataFrame(StandardScaler().fit_transform(filled), index=x.index, columns=x.columns)
             for sampling, (tr_index, te_index, tr_y, te_y) in splits.items():
                 tr_x, te_x = scaled.loc[tr_index].values, scaled.loc[te_index].values

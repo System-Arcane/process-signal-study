@@ -12,7 +12,7 @@ function setupRerun(published, displayRows) {
   const summary = get("dataset-summary");
   const sourcePublished = source.textContent;
   const summaryPublished = summary.textContent;
-  const storageKey = "process-signal-study.rerun.v9.20261204";
+  const storageKey = "process-signal-study.rerun.v9.20261206-knn8";
   let worker = null;
 
   function setRunning(running) {
@@ -76,7 +76,7 @@ function setupRerun(published, displayRows) {
     if (worker || !file) return;
     let current;
     try {
-      current = new Worker("./admin-worker.js?v=v9");
+      current = new Worker("./admin-worker.js?v=knn8");
       worker = current;
       setRunning(true);
       status.textContent = "CSV를 읽고 있습니다.";
