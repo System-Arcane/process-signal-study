@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbfbfc"><meta name="description" content="RG3 사출 직후의 센서 경보와 냉각 후의 이미지 검사를 비교하는 v9 제조 데이터 분석.">
 <title>사출성형 외관 검사 결과 사전 예측 | 데이터기반제조 3조</title>
-<link rel="stylesheet" href="style.css?v=limit7"><link rel="stylesheet" href="evaluation.css?v=limit7"><link rel="stylesheet" href="motion-details.css?v=limit7"><link rel="stylesheet" href="admin-detail.css?v=limit7"><link rel="stylesheet" href="v9.css?v=limit7"><link rel="stylesheet" href="common-models.css?v=limit7">
+<link rel="stylesheet" href="style.css?v=limit7"><link rel="stylesheet" href="evaluation.css?v=limit7"><link rel="stylesheet" href="motion-details.css?v=limit7"><link rel="stylesheet" href="admin-detail.css?v=limit7"><link rel="stylesheet" href="v9.css?v=feedback24"><link rel="stylesheet" href="common-models.css?v=limit7">
 <link rel="stylesheet" href="factory-line.css?v=limit7">
 </head>
 <body>
@@ -38,7 +38,7 @@
 <p class="rubric-step" lang="en">Step 1. Problem Definition and Dataset Creation</p>
 <h2 class="rubric-title" lang="en">1.1 Choose a process and a problem area</h2>
 <p class="rubric-ko">제조 공정과 문제 영역 선정</p>
-<h3 class="rubric-item" lang="en">Manufacturing processes</h3><p class="lead">녹인 수지를 금형에 채우고 식혀 자동차 앞유리 우측 몰딩을 만든다.</p>
+<h3 class="rubric-item" lang="en">Manufacturing processes</h3><p class="lead"><strong>사출 성형 :</strong> 녹인 수지를 금형에 채우고 식혀 자동차 앞유리 우측 몰딩을 만든다.</p>
 <h3 class="rubric-item" lang="en">Manufacturing problem areas</h3><p class="lead"><strong>생산성 및 운영.</strong> 팀원 모두 기계공작법과 생산재료공학에서 배운 공정이다. 센서값을 해석하고 경보 후 점검할 조건까지 설명할 수 있어 이 주제를 골랐다.</p>
 <div class="press-media"><button aria-pressed="false" class="cycle-link" data-cycle-preview="" type="button">사출성형 공정 재생</button>
 <button class="press-photo-open" type="button" popovertarget="press-photo"><img src="injection-press.webp" width="72" height="48" alt=""><span>사출기 실물 사진</span></button></div>
@@ -51,25 +51,37 @@
 <section class="product-page deck-page shell" data-title="1.2 문제 정의와 분석 질문" id="question"><div>
 <h2 class="rubric-title" lang="en">1.2 Define the problem and the analysis question</h2>
 <p class="rubric-ko">문제 정의와 분석 질문</p>
-<h3 class="rubric-item" lang="en">Process research</h3><p class="lead">몰딩은 금형에서 나온 뒤에도 수축한다. 표면 검사는 제품이 식은 뒤 작업자가 맡는다.</p><h3 class="rubric-item" lang="en">Problem situation</h3><p class="lead">판정을 기다리는 동안 같은 불량이 더 쌓일 수 있다. 작은 자국은 작업자마다 다르게 볼 여지도 있다.</p>
-
-<h3 class="rubric-item" lang="en">Analysis question</h3><p class="analysis-question">외관검사에서 발견된 불량 중 몇 개를 사출 직후의 센서값으로 찾아낼 수 있을까?</p><p class="fine">공정 조사 참고 자료 · KAMP 「사출성형기 AI 데이터셋」</p></div>
-<figure id="product"><img alt="앞유리 우측 가장자리에 표시한 몰딩 위치" src="product-location.svg"/><figcaption>분석 대상인 RG3 앞유리 우측 몰딩의 위치</figcaption></figure></section>
+<h3 class="rubric-item" lang="en">Process research</h3><p class="lead">사출기는 제품 하나를 만들 때마다 온도와 압력을 기록한다. 작업자는 성형품이 식고 수축한 뒤 외관을 살핀다.</p>
+<h3 class="rubric-item" lang="en">Problem situation</h3><p class="lead">불량을 발견할 때쯤이면 같은 조건으로 다음 제품을 만들고 있을 수 있다. 표면의 작은 흔적은 작업자에 따라 판정이 달라질 수도 있다.</p>
+<h3 class="rubric-item" lang="en">Analysis question</h3><p class="analysis-question">외관 검사를 하기 전에 센서 데이터만으로 결과를 예측할 수 있을까?</p></div>
+<div class="question-media"><figure class="guide-evidence">
+<button type="button" class="guide-zoom" popovertarget="guide-inspection" aria-label="KAMP 가이드북 발췌 이미지 확대"><img src="kamp-inspection.png" width="1500" height="643" alt="KAMP 가이드북 발췌. 냉각과 수축 뒤에 불량을 확인할 수 있고, 육안 선별은 일정한 품질을 유지하기 어렵다고 설명한다."><span>확대 보기</span></button>
+<figcaption><strong>냉각 후에야 드러나는 불량과 육안검사의 한계</strong><a href="https://www.kamp-ai.kr/aidataDetail?DATASET_SEQ=4" target="_blank" rel="noopener">KAMP 「사출성형기 AI 데이터셋」 분석실습 가이드북, 15–16쪽 ↗</a></figcaption></figure>
+<div id="guide-inspection" popover="auto" role="dialog" aria-labelledby="guide-inspection-title"><div class="press-photo-head"><strong id="guide-inspection-title">KAMP 가이드북 발췌 · 15–16쪽</strong><button type="button" popovertarget="guide-inspection" popovertargetaction="hide" aria-label="확대 이미지 닫기">닫기</button></div>
+<img src="kamp-inspection.png" width="1500" height="643" alt="15쪽은 제품이 냉각되고 수축한 뒤에야 불량을 확인할 수 있어 공정을 즉시 제어하기 어렵다고 설명한다. 16쪽은 작업자의 육안 선별로는 판단의 일관성을 확보하기 어렵다고 설명한다."></div>
+<details class="study-notes" id="product"><summary>RG3 앞유리 우측 몰딩 위치</summary><img alt="앞유리 우측 가장자리를 따라 장착되는 몰딩" src="product-location.svg"></details></div></section>
 <section class="chapter shell" data-title="1.3 데이터셋 설계와 구축" id="dataset"><div class="copy">
 <h2 class="rubric-title" lang="en">1.3 Design and create the dataset</h2><p class="rubric-ko">데이터셋 설계와 구축</p>
-<h3 class="rubric-item" lang="en">Define analysis variables</h3><p class="lead">온도·압력·시간·속도를 입력(X), 냉각 후 외관 검사에서 내린 양불 판정을 목표(Y)로 두었다.</p>
+<h3 class="rubric-item" lang="en">Define analysis variables</h3>
+<dl class="xy-definition"><div><dt>X</dt><dd>센서 데이터 <small>온도, 압력, 시간, 속도 등</small></dd></div><div><dt>Y</dt><dd>외관 검사 결과 <small>양품 또는 불량</small></dd></div></dl>
 <h3 class="rubric-item" lang="en">Create the dataset</h3><p class="lead">KAMP 사출성형기 자료에서 출발해 생성형 AI와 수작업으로 수업용 데이터를 만들었다. 센서 간 관계를 보존하면서 불량 사례와 결측·이상값을 추가했다.</p>
 <details class="study-notes"><summary>초기 데이터셋을 네 차례 수정한 이유</summary><ol class="method-steps"><li><strong>V1.</strong> 공정 지식으로 변수를 추가하고, 결측치와 이상치를 넣었다.</li><li><strong>V2.</strong> 특정 원본 변수에 지나치게 종속된 가상 변수를 수정했다. 값의 약 98%가 0인 열에서는 선형회귀로 빈칸을 채우는 방식도 재검토했다.</li><li><strong>V3.</strong> 네 품목을 함께 분석하면 품목 차이가 불량 신호처럼 보일 수 있어 RG3 우측 몰딩 한 품목을 골랐다. 불량은 별도로 보강하되 양품이 더 많은 비율을 유지했다.</li><li><strong>V4.</strong> 보강한 불량이 파일 끝에 몰려 일정 간격으로 뽑는 계통추출에 영향을 줄 수 있었다. 행을 섞고 중복 기록도 추가했다.</li></ol></details>
-<p class="fine">v9 원본은 878행이다. 중복 ID 150행을 정리하면 제품 728개가 남는다.</p>
-</div><figure class="cohort-sheet"><figcaption>제품 ID로 나눈 분석 대상</figcaption><table><thead><tr><th scope="col">제품 집합</th><th scope="col">양품</th><th scope="col">불량</th><th scope="col">계</th></tr></thead><tbody>
-<tr><th scope="row">센서 기록 전체</th><td>601</td><td>127</td><td>728</td></tr>
-<tr><th scope="row">합성 이미지 있음</th><td>601</td><td>27</td><td>628</td></tr><tr><th scope="row">이미지 없음</th><td>0</td><td>100</td><td>100</td></tr></tbody></table>
-<p>이미지가 있는 불량 27개는 가스 19개와 미성형 8개다. 이미지가 없는 100개는 센서 분석에만 들어간다.</p></figure></section>
+</div><div class="variable-sheet"><table><caption>분석에 사용한 CSV 변수</caption>
+<thead><tr><th scope="col">구분</th><th scope="col">변수명</th></tr></thead>
+<tbody aria-label="입력 X · 센서 데이터">
+<tr><th scope="row">X · 시간</th><td><code>Injection_Time</code> <code>Filling_Time</code> <code>Plasticizing_Time</code> <code>Cycle_Time</code> <code>Clamp_Close_Time</code></td></tr>
+<tr><th scope="row">X · 위치</th><td><code>Cushion_Position</code> <code>Switch_Over_Position</code> <code>Plasticizing_Position</code></td></tr>
+<tr><th scope="row">X · 속도<br>· 회전수</th><td><code>Max_Injection_Speed</code> <code>Max_Screw_RPM</code> <code>Average_Screw_RPM</code></td></tr>
+<tr><th scope="row">X · 압력</th><td><code>Max_Injection_Pressure</code> <code>Max_Switch_Over_Pressure</code> <code>Max_Back_Pressure</code> <code>Average_Back_Pressure</code></td></tr>
+<tr><th scope="row">X · 온도</th><td><code>Barrel_Temperature_1</code> <code>Barrel_Temperature_2</code> <code>Barrel_Temperature_3</code> <code>Barrel_Temperature_4</code> <code>Barrel_Temperature_5</code> <code>Barrel_Temperature_6</code> <code>Hopper_Temperature</code> <code>Mold_Temperature_3</code> <code>Mold_Temperature_4</code></td></tr></tbody>
+<tbody aria-label="목표 Y · 외관 검사 결과"><tr><th scope="row">Y · 판정</th><td><code>PassOrFail</code></td></tr></tbody>
+</table></div></section>
 </div>
 <section id="preprocessing" class="baseline-cover shell" data-title="전처리"><div><p class="rubric-step" lang="en">Step 2. Course-Based Baseline Analysis</p><h2>전처리</h2></div><nav aria-label="전처리 세부 항목"><a href="#cleaning">데이터 정리 <span aria-hidden="true">↗</span></a><a href="#overview">이상치 처리 <span aria-hidden="true">↗</span></a><a href="#correlation">상관계수 히트맵 <span aria-hidden="true">↗</span></a><a href="#missing">결측치 처리 <span aria-hidden="true">↗</span></a></nav></section>
 <section class="baseline-page deck-page shell evidence-page" data-title="기본 정리" id="cleaning"><div class="copy"><h2 class="rubric-title" lang="en">2.1 Implement the baseline and identify what to improve</h2><p class="rubric-ko">수업에서 배운 방법으로 기준 분석 수행 및 개선점 확인</p>
-<h3 class="rubric-item" lang="en">Prepare the data</h3><p class="lead">같은 제품이 학습과 시험에 두 번 들어가지 않도록 ID를 정리했다. 사출 직후 확인할 수 있는 공정 변수만 입력으로 골랐다.</p>
-<details class="study-notes"><summary>전처리 순서와 제외한 열 보기</summary><ol class="method-steps"><li>시뮬레이션으로 얻은 추정 전단률·점도, 시나리오 충전율·보압 4개 열을 제외한다.</li><li>36개 센서의 결측 표기를 통일하고 소수 둘째 자리로 반올림한 뒤, 중복 ID 150행을 제거한다.</li><li>서로 다른 관측값이 하나 이하인 센서 12개를 제외한다.</li></ol><p class="fine">남은 24개 센서로 불량(N=1)을 예측한다. 비어 있는 불량 사유(Reason)는 ‘양품’으로 채웠다. ID와 이미지 경로는 제품을 연결할 때 쓰고, 양불 판정은 정답으로 따로 둔다.</p></details>
+<h3 class="rubric-item" lang="en">Prepare the data</h3><p class="lead">본격적으로 전처리를 하기 전, 기본적으로 데이터셋을 정리하였다.</p>
+<details class="study-notes"><summary>중복 제거와 제외한 열 보기</summary><ol class="method-steps"><li>시뮬레이션으로 얻은 추정 전단률·점도, 시나리오 충전율·보압 4개 열을 제외한다.</li><li>36개 센서의 결측 표기를 통일하고 소수 둘째 자리로 반올림한다.</li><li>같은 제품 ID가 여러 번 나오면 첫 기록을 남긴다. 중복된 150행을 제거해 878행에서 고유 제품 728개가 남았다.</li><li>서로 다른 관측값이 하나 이하인 센서 12개를 제외한다.</li></ol></details>
+<p class="fine">남은 24개 센서로 불량(N=1)을 예측한다. 비어 있는 불량 사유(Reason)는 ‘양품’으로 채웠다. ID와 이미지 경로는 제품을 연결할 때 쓰고, 양불 판정은 정답으로 따로 둔다.</p>
 </div><figure class="study-bars"><figcaption>모델 입력으로 남은 기록</figcaption><div class="study-count"><span>제품 기록</span><strong>878행 → 728개 ID</strong><div aria-hidden="true" class="measure"><i style="width:82.92%"></i></div><small>중복 ID 150행 제외</small></div><div class="study-count"><span>센서 변수</span><strong>36열 → 24열</strong><div aria-hidden="true" class="measure"><i style="width:66.67%"></i></div><small>관측값이 없거나 일정한 12열 제외</small></div></figure></section>
 <section class="baseline-page deck-page shell" data-title="이상치 정리" id="overview"><div class="copy">
 <p class="kicker">2.1 <i></i> 기준 분석 · 전처리</p>
@@ -93,13 +105,13 @@
 <label class="heatmap-zoom"><input id="heatmap-zoom" type="checkbox"/> 셀 확대</label>
 <div aria-label="센서 상관계수 히트맵. 확대하면 가로와 세로로 스크롤할 수 있습니다." class="correlation-viewport" role="region" tabindex="0">
 <img alt="v9 상관행렬. 가로와 세로는 같은 25개 변수이며 각 칸은 두 변수의 상관계수다. 대각선은 1이고, 기준 7에서 금형 온도 3과 4의 상관계수는 0.81이다." height="1757" src="v9-sensor-correlations.webp?v=limit7" width="2200"/></div>
-<p class="fine">첫 행과 첫 열은 외관 판정(PassOrFail, 불량=1)이다. 양수는 같은 방향, 음수는 반대 방향으로 변하는 경향을 뜻한다.</p>
+
 </figure></section>
 <section class="baseline-page deck-page shell evidence-page" data-title="결측치 처리" id="missing"><div class="copy">
 <p class="kicker">2.1 <i></i> 기준 분석 · 전처리</p>
-<h2 class="slide-title">센서값 128칸을 다섯 방법으로 채웠다</h2>
-<p class="lead">이상치 기준 7개를 적용한 689개 제품에서 센서 6종에 빈칸이 있었다. 같은 빈칸에 대치 방법만 바꿔 비교했다.</p>
-<p class="lead">전체 평균 · 클래스별 평균 · 선형회귀 · 결정나무 · KNN</p><p class="fine">클래스별 평균은 시험 제품의 실제 양불 정답까지 사용한다.</p><details class="study-notes"><summary>다섯 대치 방법과 주의점</summary><dl class="impute-methods">
+<h2 class="slide-title">결측치 보완 방법</h2>
+<p class="lead">이상치 제외 기준 7개를 적용하고 남은 689개 제품에서 센서 6종의 128칸이 비어 있었다. 같은 빈칸에 대치 방법만 바꿔 비교했다.</p>
+<p class="fine">실험에서는 대표값으로 전체 평균과 클래스별 평균을 각각 사용했다. 클래스별 평균은 시험 제품의 양불 정답까지 참조한다.</p><details class="study-notes"><summary>실험에 적용한 다섯 설정</summary><dl class="impute-methods">
 <div><dt>전체 평균</dt><dd>각 센서에서 관측된 값의 평균을 썼다.</dd></div>
 <div><dt>클래스별 평균</dt><dd>양품과 불량을 나눠 같은 집단의 센서 평균을 썼다. 이 방법은 시험 제품의 양불 정답도 사용한다.</dd></div>
 <div><dt>선형회귀</dt><dd>빈칸이 있는 센서마다 상관이 큰 다른 센서를 최대 세 개 골라 값을 추정했다.</dd></div>
@@ -111,10 +123,17 @@
 <div class="study-table-wrap" role="region" tabindex="0" aria-label="센서 6종의 결측 대체값"><table class="study-table"><caption>방법별 추정값 · 소수 셋째 자리까지 표시</caption>
 <thead><tr><th scope="col">센서 (단위)</th><th scope="col">전체 평균</th><th scope="col">클래스별 평균</th><th scope="col">선형회귀</th><th scope="col">결정나무</th><th scope="col">KNN</th></tr></thead><tbody id="imputation-example-rows"></tbody></table></div></details>
 <details class="study-notes"><summary>선형회귀 대치에서 검토한 개선안</summary><p>발표에서 제안한 방법은 입력 후보에 |r| &gt; 0.6 조건을 더하고, 조건을 충족하지 못한 센서는 중앙값을 쓰는 것이다. 게시한 540건에서는 상관계수 하한을 두지 않았다. 설명변수의 빈칸은 중앙값으로 먼저 채웠고, 회귀로 추정하지 못한 대상 센서값은 해당 열의 평균으로 채웠다.</p></details>
-</div><figure class="study-bars missing-counts"><figcaption>센서별 결측값 수 <small>v9 · 이상치 기준 7개</small></figcaption><dl><div><dt>배럴 온도 4</dt><dd><span aria-hidden="true" class="measure"><i style="width:100.000%"></i></span><b>22칸</b></dd></div><div><dt>가소화 시간</dt><dd><span aria-hidden="true" class="measure"><i style="width:95.455%"></i></span><b>21칸</b></dd></div><div><dt>최대 전환 압력</dt><dd><span aria-hidden="true" class="measure"><i style="width:100.000%"></i></span><b>22칸</b></dd></div><div><dt>평균 배압</dt><dd><span aria-hidden="true" class="measure"><i style="width:95.455%"></i></span><b>21칸</b></dd></div><div><dt>호퍼 온도</dt><dd><span aria-hidden="true" class="measure"><i style="width:95.455%"></i></span><b>21칸</b></dd></div><div><dt>금형 온도 4</dt><dd><span aria-hidden="true" class="measure"><i style="width:95.455%"></i></span><b>21칸</b></dd></div></dl></figure></section>
+</div><figure class="imputation-guide"><figcaption>결측치 보완 방법별 원리</figcaption>
+<table id="imputation-methods-table"><thead><tr><th scope="col">방법</th><th scope="col">결측값을 채우는 기준</th></tr></thead><tbody>
+<tr><th scope="row">대표값</th><td>변수의 평균·중앙값·최빈값 등 관측값을 대표하는 값으로 채운다.</td></tr>
+<tr><th scope="row">평균</th><td>대표값 중 평균을 쓰는 방법이다. 변수마다 전체 평균 또는 양품·불량으로 나눈 클래스별 평균을 구한다.</td></tr>
+<tr><th scope="row">선형회귀</th><td>다른 변수와의 선형 관계를 이용해 결측값을 예측한다.</td></tr>
+<tr><th scope="row">결정나무</th><td>다른 변수의 값으로 데이터를 나눈 뒤, 같은 말단 노드에 모인 관측값의 평균을 쓴다.</td></tr>
+<tr><th scope="row">KNN</th><td>특성이 비슷한 이웃 K개의 관측값을 이용한다. 이번 결측 보정에서는 이웃 8개의 평균을 썼다.</td></tr>
+</tbody></table></figure></section>
 <section class="baseline-page deck-page shell evidence-page" data-title="KNN 결측값 복원" id="knn-imputation"><div class="copy">
 <p class="kicker">2.1 <i></i> 기준 분석 · 결측치 처리</p>
-<h2 class="slide-title">센서 하나가 비어도 이웃을 찾을 수 있을까?</h2>
+<h2 class="slide-title">KNN 결측 보정</h2>
 <p class="lead">가소화 시간이 비었을 때는 평균 배압과 금형 온도 3을 참고했다. 두 값 중 하나만 있으면 그 센서값이 비슷한 제품 8개의 가소화 시간을 평균했다.</p>
 <p class="fine">v9 · 이상치 기준 7개. 결측값 복원에 쓴 이웃은 8개, 양불 분류에 쓴 이웃은 3개다.</p>
 <details class="study-notes"><summary>입력 센서와 이웃 수를 정한 방법</summary>
@@ -143,18 +162,18 @@
 </div></section>
 <section id="model-intro" class="baseline-cover shell" data-title="모델"><div><p class="kicker">2.1 <i></i> 수업 기준 분석</p><h2>모델</h2></div><nav aria-label="모델 세부 항목"><a href="#models">결정나무 <span aria-hidden="true">↗</span></a><a href="#forest">랜덤포레스트 <span aria-hidden="true">↗</span></a><a href="#knn">KNN <span aria-hidden="true">↗</span></a></nav></section>
 <section class="model-sheet deck-page shell" data-title="결정나무" id="models">
-<div><p class="kicker" lang="en">Run the baseline</p><h2 class="slide-title">결정나무의 첫 질문</h2><p class="lead">센서 하나와 경계값 하나로 학습 제품을 나눈다. 이 과정을 반복한 뒤 마지막 잎에서 더 많은 쪽을 예측한다.</p></div>
+<div><p class="kicker" lang="en">Run the baseline</p><h2 class="slide-title">결정나무<br/>: 마지막 잎에서 더 많은 쪽을 예측</h2><p class="lead">센서 하나와 경계값 하나로 학습 제품을 나눈다. 이 과정을 반복한 뒤 마지막 잎에서 더 많은 쪽을 예측한다.</p></div>
 <figure class="tree-figure"><figcaption>결정나무 한 번의 분기 예시</figcaption><strong>센서값이 학습한 경계 이하인가?</strong><div class="tree-branches"><div><small>예</small><b>왼쪽 가지</b></div><div><small>아니요</small><b>오른쪽 가지</b></div></div><p>도달한 잎에서 학습 표본이 더 많았던 범주로 판정한다.</p></figure></section>
 <section class="model-sheet deck-page shell" data-title="랜덤포레스트" id="forest">
-<div><p class="kicker">2.1 <i></i> 기준 분석 · 분류 모델</p><h2 class="slide-title">결정나무 200개의 확률을 평균했다</h2><p class="lead">복원추출로 뽑은 제품과 서로 다른 센서 후보를 사용해 나무를 학습했다. 각 나무가 계산한 불량 확률을 합쳐 최종 판정을 내렸다.</p></div>
+<div><p class="kicker">2.1 <i></i> 기준 분석 · 분류 모델</p><h2 class="slide-title">랜덤포레스트<br/>: 결정나무 200개의 확률 평균</h2><p class="lead">복원추출로 뽑은 제품과 서로 다른 센서 후보를 사용해 나무를 학습했다. 각 나무가 계산한 불량 확률을 합쳐 최종 판정을 내렸다.</p></div>
 <figure class="forest-figure"><figcaption>결정나무 200개의 예측을 결합</figcaption><div aria-hidden="true" class="forest-grid"></div><p>개별 나무의 불량 확률 → 평균 → 최종 판정</p></figure></section>
 <section class="model-sheet deck-page shell" data-title="KNN" id="knn">
-<div><p class="kicker">2.1 <i></i> 기준 분석 · 분류 모델</p><h2 class="slide-title">가장 가까운 제품 3개의 다수결</h2><p class="lead">센서마다 단위가 달라 이상치를 제외하고 결측을 채운 전체 부분집합을 표준화했다. 새 제품에 가장 가까운 학습 제품 세 개의 표를 센다.</p></div>
+<div><p class="kicker">2.1 <i></i> 기준 분석 · 분류 모델</p><h2 class="slide-title">KNN<br/>: 가장 가까운 제품 3개의 다수결</h2><p class="lead">센서마다 단위가 달라 이상치를 제외하고 결측을 채운 전체 부분집합을 표준화했다. 새 제품에 가장 가까운 학습 제품 세 개의 표를 센다.</p></div>
 <figure class="neighbor-figure"><figcaption>이웃 3개의 다수결 예시</figcaption><div class="neighbor-vote"><i>불량</i><i>양품</i><i>불량</i></div><p>불량 2표 · 양품 1표 → <b>불량으로 판정</b></p></figure></section>
 <section class="deck-page shell" data-title="기준 분석의 한계" id="baseline-limits">
-<p class="kicker" lang="en">Identify a limitation</p><h2 class="slide-title">공정 센서로 외관 불량을 예측할 때의 한계</h2>
-<p class="lead">배럴 온도 5는 양불과 상관이 가장 큰 센서였지만, 같은 온도 구간에 양품과 불량이 함께 있었다.</p>
-<details class="study-notes"><summary>다른 생산일과 작업자 판정에 남은 한계</summary><p>불량 사례가 적었고 다른 생산일·온도 조건에서 같은 결과가 나오는지 확인하지 못했다. 육안 검사자의 판정이 달라지면 학습할 정답도 달라진다.</p></details><p class="lead">다음 실험에서는 양품의 센서 패턴과 몰딩 표면의 흔적을 각각 살폈다.</p>
+<p class="kicker" lang="en">Identify a limitation</p><h2 class="slide-title">강의 방법으로 진행한 모델의 한계</h2>
+
+<p class="lead">불량 사례가 적었고 다른 생산일·온도 조건에서 같은 결과가 나오는지 확인하지 못했다. 육안 검사자의 판정이 달라지면 학습할 정답도 달라진다.</p>
 <details class="study-notes" id="signals">
 <summary>양품과 불량의 센서 분포 확인하기</summary>
 <p>이상치 제외 기준 7개를 적용한 689개 제품에서 센서값과 양불 판정 사이의 피어슨 상관계수를 구했다. 불량은 1, 양품은 0으로 두고 상관계수의 절댓값이 가장 큰 세 센서를 골랐다. 양품과 불량은 각각 관측값 전체를 100%로 두고 비교했다.</p>

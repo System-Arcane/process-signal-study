@@ -182,11 +182,13 @@ h2.slide-title,.rubric-title { font-size:clamp(30px,3.5vw,60px); line-height:1.1
 .study-bars .measure i { display:block; height:100%; background:#c8deaa; }
 .study-count small,.study-bars > p { color:#d6e2d8; }
 .study-bars > p { margin:1.4rem 0 0; font-size:.93rem; line-height:1.55; }
-.missing-counts dl { margin:1.35rem 0 0; }
-.missing-counts dl > div { display:grid; grid-template-columns:minmax(5.6rem,auto) 1fr; align-items:center; gap:.9rem; padding:.45rem 0; }
-.missing-counts dd { display:flex; align-items:center; gap:.7rem; margin:0; }
-.missing-counts dd .measure { flex:1; }
-.missing-counts dd b { font-variant-numeric:tabular-nums; font-size:.93rem; }
+.imputation-guide { min-width:0; margin:0; padding:clamp(16px,2.3vw,32px); background:#eff3ef; border-top:3px solid #315e51; }
+.imputation-guide figcaption { font-size:clamp(1.05rem,1.45vw,1.45rem); font-weight:680; margin-bottom:.8rem; }
+#imputation-methods-table { width:100%; border-collapse:collapse; text-align:left; line-height:1.55; }
+#imputation-methods-table :is(th,td) { border-bottom:1px solid #c6d1c8; padding:.6rem .3rem; vertical-align:top; }
+#imputation-methods-table th:first-child { width:5em; white-space:nowrap; }
+#imputation-methods-table thead th { color:#41564e; font-size:.85rem; }
+#imputation-methods-table td { font-size:.94rem; }
 @media(max-width:880px) {
   .evidence-page { grid-template-columns:minmax(0,1fr); }
   .study-count { margin-top:1.05rem; }
@@ -345,3 +347,30 @@ h2.slide-title,.rubric-title { font-size:clamp(30px,3.5vw,60px); line-height:1.1
   background: #eef4fa;
   color: #1e334d;
 }
+
+/* 공정 조사 자료와 분석 변수 */
+#question .question-media { min-width:0; }
+#question .guide-zoom { display:block; width:100%; padding:0; text-align:right; border:1px solid var(--hair); color:var(--ink); background:#fff; cursor:zoom-in; }
+#question .guide-zoom span { display:inline-block; padding:.4rem .7rem; font-size:.83rem; text-decoration:underline; }
+#question .guide-evidence figcaption strong { display:block; color:var(--ink); font-size:1rem; margin-bottom:.3rem; }
+#question .guide-evidence figcaption a { text-decoration:underline; text-underline-offset:.18em; }
+#question #product { margin-top:1rem; }
+#question #product img { max-height:18rem; object-fit:contain; margin-top:.5rem; }
+#guide-inspection { inset:0; margin:auto; width:min(1120px,94vw); max-height:92svh; overflow:auto; padding:clamp(.5rem,1.8vw,1rem); border:1px solid var(--hair); background:white; color:var(--ink); }
+#guide-inspection::backdrop { background:#172328c9; }
+#guide-inspection img { display:block; width:100%; height:auto; }
+#dataset .xy-definition { display:grid; gap:.6rem; margin:.65rem 0 1.3rem; }
+#dataset .xy-definition div { display:flex; align-items:baseline; gap:.85rem; }
+#dataset .xy-definition dt { min-width:1.25em; margin:0; color:var(--accent); font-weight:750; }
+#dataset .xy-definition dd { margin:0; font-size:clamp(1rem,1.35vw,1.28rem); font-weight:650; }
+#dataset .xy-definition small { display:inline-block; color:var(--muted); font-size:.8em; font-weight:450; }
+#dataset .variable-sheet { min-width:0; padding:clamp(.9rem,1.7vw,1.8rem); background:#f1f5f2; border-top:3px solid #32635d; color:#203b38; }
+#dataset .variable-sheet table { width:100%; border-collapse:collapse; text-align:left; }
+#dataset .variable-sheet caption { text-align:left; font-size:clamp(1.05rem,1.55vw,1.5rem); font-weight:700; margin-bottom:.5rem; }
+#dataset .variable-sheet :is(th,td) { padding:.4rem .25rem; border-bottom:1px solid #cedad4; vertical-align:top; }
+#dataset .variable-sheet thead th { color:#46635d; font-size:.78rem; }
+#dataset .variable-sheet tbody th { width:5.1rem; white-space:nowrap; font-size:.85rem; }
+#dataset .variable-sheet td { line-height:1.35; }
+#dataset .variable-sheet code { display:inline-block; max-width:100%; margin-right:.45em; overflow-wrap:anywhere; font-family:Consolas,monospace; font-size:clamp(.78rem,.85vw,.9rem); }
+#dataset .variable-sheet tbody:last-child tr > * { border-top:2px solid #90a9a1; border-bottom:0; }
+@media (max-width:400px) { #dataset .variable-sheet tbody th { width:4.05rem; } }
