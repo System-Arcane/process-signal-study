@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbfbfc"><meta name="description" content="RG3 사출 직후의 센서 경보와 냉각 후의 이미지 검사를 비교하는 v9 제조 데이터 분석.">
 <title>사출성형 외관 검사 결과 사전 예측 | 데이터기반제조 3조</title>
-<link rel="stylesheet" href="style.css?v=limit7"><link rel="stylesheet" href="evaluation.css?v=limit7"><link rel="stylesheet" href="motion-details.css?v=limit7"><link rel="stylesheet" href="admin-detail.css?v=limit7"><link rel="stylesheet" href="v9.css?v=methods17"><link rel="stylesheet" href="common-models.css?v=limit7">
+<link rel="stylesheet" href="style.css?v=limit7"><link rel="stylesheet" href="evaluation.css?v=limit7"><link rel="stylesheet" href="motion-details.css?v=limit7"><link rel="stylesheet" href="admin-detail.css?v=limit7"><link rel="stylesheet" href="v9.css?v=knn-visual"><link rel="stylesheet" href="common-models.css?v=limit7">
 <link rel="stylesheet" href="factory-line.css?v=limit7">
 </head>
 <body>
@@ -153,20 +153,47 @@
 <p>금형 온도는 각각 23.3°C, 22.0°C였다. 이 제품은 평균 배압도 비어 있어 해당 열의 중앙값 60.825를 사용했다.</p>
 <dl class="regression-values"><div><dt>실제 회귀 대치값</dt><dd>12.937초</dd></div><div><dt>개선안의 중앙값</dt><dd>12.920초</dd></div></dl>
 <p class="r-note">이 제품의 가소화 시간은 기록되지 않아 두 값의 실제 오차는 알 수 없다.</p></figure></section>
-<section class="baseline-page deck-page shell evidence-page" data-title="KNN 결측값 복원" id="knn-imputation"><div class="copy">
+<section class="deck-page shell knn-slide" data-title="KNN 결측 보정" id="knn-imputation">
 <p class="kicker">2.1 <i></i> 기준 분석 · 결측치 처리</p>
 <h2 class="slide-title">KNN 결측 보정</h2>
-<p class="lead">가소화 시간이 비었을 때는 평균 배압과 금형 온도 3을 참고했다. 두 값 중 하나만 있으면 그 센서값이 비슷한 제품 8개의 가소화 시간을 평균했다.</p>
-<p class="fine">v9 · 이상치 기준 7개. 결측값 복원에 쓴 이웃은 8개, 양불 분류에 쓴 이웃은 3개다.</p>
-<details class="study-notes"><summary>입력 센서와 이웃 수를 정한 방법</summary>
-<p>양불 비율을 유지해 689개 제품을 학습 413개, 검증 138개, 최종 평가 138개로 나눴다. 학습 자료에서 대상값과 피어슨 상관계수의 절댓값이 가장 큰 센서 두 개를 골랐다. 거리 계산에는 표준화한 센서값을 썼다.</p>
-<p>검증에서는 이웃 3~10개를 비교했다. 이번 통합분석은 팀의 12월 6일 코드에 맞춰 8개를 사용했다. 마지막 평가에서는 학습·검증 자료로 다시 학습한 뒤, 남겨 둔 제품의 관측값을 가려 오차를 쟀다.</p></details>
-<details class="study-notes"><summary>실제 빈칸 128개를 채운 방법</summary><p>대상값이 관측된 전체 자료로 다시 학습해 빈칸에만 예측값을 넣었다. 두 입력이 모두 비거나 학습할 이웃이 부족하면 미복원으로 남긴다. 이번 데이터에서는 128칸 모두 복원했다. 이 단계는 분류용 70:30 분할보다 먼저 수행했다.</p></details></div>
-<figure class="study-bars"><figcaption>센서 6종의 평균 복원 오차 비율<small>최종 평가 · 평균 대치의 오차를 1로 둔 값</small></figcaption>
-<div class="study-count"><span>평균 대치</span><strong>1.0000</strong><div aria-hidden="true" class="measure"><i style="width:100%"></i></div></div>
-<div class="study-count"><span>이웃 3개</span><strong>0.6745</strong><div aria-hidden="true" class="measure"><i style="width:67.45%"></i></div></div>
-<div class="study-count"><span>이웃 8개 · 통합분석 v11</span><strong>0.6384</strong><div aria-hidden="true" class="measure"><i style="width:63.84%"></i></div></div>
-<p>센서 두 개로 125칸, 한 개로 3칸을 채웠다.</p></figure></section>
+<figure class="knn-split"><figcaption>이상치 기준 7을 적용한 689개 제품 <span>양품·불량 비율을 유지해 층화 분할</span></figcaption>
+<div class="knn-split-band"><div><b>학습 60%</b><span>413개</span></div><div><b>검증 20%</b><span>138개</span></div><div><b>최종 평가 20%</b><span>138개</span></div></div></figure>
+
+<div class="knn-demo">
+<div class="knn-demo-head"><h3>가소화 시간이 비어 있는 두 제품</h3>
+<fieldset class="knn-choice"><legend class="knn-sr">사용 가능한 입력 센서 수에 따라 실제 제품 예시 선택</legend>
+<label><input type="radio" name="knn-case" value="two" checked><span>입력 2개</span></label>
+<label><input type="radio" name="knn-case" value="one"><span>입력 1개</span></label></fieldset></div>
+<div class="knn-case" data-input="two">
+<div><h4>피어슨 |r| 상위 두 센서로 거리 계산</h4><dl class="knn-readings"><div><dt>평균 배압</dt><dd>61.09 MPa</dd></div><div><dt>금형 온도 3</dt><dd>22.46 °C</dd></div></dl></div>
+<span class="knn-arrow" aria-hidden="true">→</span>
+<div><h4>가까운 제품 8개의 가소화 시간 (초)</h4><ol class="knn-neighbors"><li>12.92</li><li>12.94</li><li>12.91</li><li>12.95</li><li>12.90</li><li>12.91</li><li>13.00</li><li>12.91</li></ol></div>
+<span class="knn-arrow" aria-hidden="true">→</span>
+<div class="knn-result"><h4>8개 이웃의 평균</h4><strong class="knn-prediction">12.930<small>초</small></strong></div></div>
+<div class="knn-case" data-input="one">
+<div><h4>관측된 금형 온도만으로 거리 계산</h4><dl class="knn-readings"><div><dt>평균 배압</dt><dd><span class="unmeasured">미기록</span></dd></div><div><dt>금형 온도 3</dt><dd>22.00 °C</dd></div></dl></div>
+<span class="knn-arrow" aria-hidden="true">→</span>
+<div><h4>가까운 제품 8개의 가소화 시간 (초)</h4><ol class="knn-neighbors"><li>12.93</li><li>12.95</li><li>12.91</li><li>12.91</li><li>12.95</li><li>12.89</li><li>12.99</li><li>12.95</li></ol></div>
+<span class="knn-arrow" aria-hidden="true">→</span>
+<div class="knn-result"><h4>8개 이웃의 평균</h4><strong class="knn-prediction">12.935<small>초</small></strong></div></div>
+<p class="knn-coverage"><strong>실제 결측 128칸 보완</strong><span>센서 두 개 사용 <b>125칸</b></span><span>한 개 사용 <b>3칸</b></span></p>
+</div>
+
+<p class="knn-key"><b>복원 오차 비율</b> 센서별 KNN 평균 절대 오차(MAE) ÷ 평균 대치 MAE <span>· 6종 평균, 낮을수록 좋음</span></p>
+<div class="knn-evaluations">
+<figure class="knn-validation"><figcaption><span>검증 · 138개</span><h3>이웃 수 k를 3에서 10까지 비교</h3></figcaption>
+<img src="knn-validation-limit7.png" width="1111" height="334" alt="검증 오차 비율. k=3부터 10까지 차례로 0.6540, 0.6276, 0.6019, 0.5832, 0.5817, 0.5754, 0.5716, 0.5705. 강조한 점은 팀이 선택한 k=8이다.">
+<p><strong>k=8 채택.</strong> k=10까지 늘렸을 때의 추가 개선은 0.0049였다.</p></figure>
+<figure class="knn-final"><figcaption><span>최종 평가 · 138개</span><h3>따로 둔 제품의 값을 가려 복원</h3></figcaption>
+<div class="knn-error-bars"><div><span>평균 대치</span><i aria-hidden="true" style="--ratio:100%"></i><b>1.0000</b></div>
+<div><span>k=3</span><i aria-hidden="true" style="--ratio:67.45%"></i><b>0.6745</b></div>
+<div><span>k=8</span><i aria-hidden="true" style="--ratio:63.84%"></i><b>0.6384</b></div></div>
+<p>학습·검증 제품 551개로 다시 학습한 뒤 평가했다.</p></figure></div>
+<details class="study-notes knn-notes"><summary>오차 비율과 이웃을 구한 방법</summary>
+<p>두 그래프에서 작은 값은 복원 오차가 작다는 뜻이다. 이미 관측된 센서값을 가린 뒤 실제값과 예측값 사이의 평균 절대 오차(MAE)를 구했다. 센서별로 KNN의 MAE를 학습 자료의 평균으로 대치했을 때의 MAE로 나눈 뒤, 센서 6종의 비율을 같은 비중으로 평균했다. 검증 최저는 k=10에서 0.5705였다.</p>
+<p>복원하려는 값이 기록된 학습 제품에서 피어슨 상관계수를 구하고, 대상 열을 제외한 나머지 센서 중 |r|이 큰 두 개를 골랐다. 가소화 시간과의 학습 상관계수는 평균 배압 −0.539, 금형 온도 3 −0.502였다. 거리 계산에는 해당 입력이 모두 기록된 제품을 쓰고, 그 제품들로 입력을 표준화했다. 실제 빈칸을 채울 때는 관측값 전체로 다시 학습했다.</p>
+<p>입력 1개 예시에서는 금형 온도가 같은 후보가 63개였다. 같은 거리에서 어느 이웃을 택하느냐에 따라 마지막 자릿수가 달라질 수 있다. 두 사례의 가소화 시간은 원래 기록되지 않아 표시한 값은 추정값이다.</p></details>
+</section>
 <section id="sampling-intro" class="baseline-cover shell" data-title="추출 방식"><div><p class="kicker">2.1 <i></i> 수업 기준 분석</p><h2>추출 방식</h2></div><nav aria-label="추출 방식 세부 항목"><a href="#sampling">학습·시험 분할 <span aria-hidden="true">↗</span></a><a href="#smote">SMOTE 적용 여부 <span aria-hidden="true">↗</span></a></nav></section>
 <section class="baseline-page deck-page shell" data-title="데이터 추출" id="sampling"><div class="copy">
 <p class="kicker">2.1 <i></i> 기준 분석 · 추출 방식</p><h2 class="slide-title">데이터 추출 방식</h2>

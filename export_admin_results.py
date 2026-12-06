@@ -107,7 +107,47 @@ def save_correlation_heatmap(matrix, destination):
             destination, format="WEBP", lossless=True, method=6)
 
 
-def collect(course, heatmap_output=None):
+def save_knn_validation_chart(error_rows, reference_limit, destination):
+    """Plot the equally weighted mean of the six validation sensor error ratios."""
+    from matplotlib import pyplot as plt
+
+    errors = pd.DataFrame(error_rows)
+    validation = errors.loc[errors["이상치 기준"].eq(reference_limit) & errors["분할"].eq("검증")]
+    by_sensor = validation.pivot(index="k", columns="대상 열", values="오차 비율").sort_index()
+    if (list(by_sensor.index) != list(range(3, 11)) or by_sensor.shape[1] != 6
+            or not np.isfinite(by_sensor.to_numpy()).all()):
+        raise ValueError(f"Expected six validation error ratios for each k=3–10 at limit {reference_limit}")
+    ratios = by_sensor.mean(axis=1)
+    ink, accent, muted = "#286052", "#b0461e", "#475e57"
+    with plt.rc_context({"font.family": "DejaVu Sans", "axes.unicode_minus": False}):
+        fig = plt.figure(figsize=(5.05, 1.52), dpi=220, facecolor="white")
+        ax = fig.add_axes([.105, .23, .85, .72])
+        ax.set_xlim(2.8, 10.3)
+        ax.set_ylim(.561, .675)
+        ax.set_xticks(ratios.index)
+        ax.set_yticks([.58, .62, .66])
+        ax.tick_params(axis="both", length=0, pad=3.5, labelsize=11, labelcolor=muted)
+        ax.spines[:].set_visible(False)
+        ax.grid(axis="y", color="#d2ddd7", linewidth=.8)
+        ax.plot(ratios.index, ratios, color=ink, marker="o", markersize=5.5, linewidth=2.4)
+        selected_k = 8
+        ax.vlines(selected_k, ax.get_ylim()[0], ratios.at[selected_k], color=accent,
+                  linewidth=1.1, linestyles="dotted")
+        ax.scatter(selected_k, ratios.at[selected_k], s=88, color=accent, edgecolors="white", zorder=3)
+        for k, offset, align in [(3, (2, 2), "left"), (selected_k, (0, 9), "center"), (10, (1, 5), "right")]:
+            chosen = k == selected_k
+            ax.annotate(f"{ratios.at[k]:.4f}", (k, ratios.at[k]), xytext=offset,
+                        textcoords="offset points", ha=align, va="bottom", color=accent if chosen else ink,
+                        fontsize=12 if chosen else 9, fontweight="bold", zorder=4,
+                        bbox={"facecolor": "white", "edgecolor": "none", "pad": .3})
+        selected_tick = ax.get_xticklabels()[ratios.index.get_loc(selected_k)]
+        selected_tick.set_color(accent)
+        selected_tick.set_weight("bold")
+        fig.savefig(destination, format="png")
+        plt.close(fig)
+
+
+def collect(course, heatmap_output=None, knn_output_dir=None):
     # The course script writes its results beside itself. Run it in a temporary
     # directory so rebuilding the site preserves all original course files.
     with tempfile.TemporaryDirectory() as temp:
@@ -135,11 +175,15 @@ def collect(course, heatmap_output=None):
             "roc": list(zip(fpr.tolist(), tpr.tolist())),
         })
     deck = presentation(run, rows)
+    reference_limit = deck["meta"]["referenceLimit"]
     if heatmap_output:
-        frame = run["df3_by_limit"][deck["meta"]["referenceLimit"]]
+        frame = run["df3_by_limit"][reference_limit]
         sensors = frame[run["target_sensors"]].copy()
         sensors.insert(0, "PassOrFail", frame["PassOrFail"].eq("N").astype(int))
         save_correlation_heatmap(sensors.corr(), heatmap_output)
+    if knn_output_dir is not None:
+        save_knn_validation_chart(run["knn_error_rows"], reference_limit,
+                                  knn_output_dir / f"knn-validation-limit{reference_limit}.png")
     return rows, deck
 
 
@@ -149,7 +193,8 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=Path(__file__).with_name("admin-results.json"))
     args = parser.parse_args()
     common = args.course / RESULT_DIR / "v9_공통ID_모델성능.json"
-    rows, deck = collect(args.course.resolve(), args.output.with_name("v9-sensor-correlations.webp"))
+    rows, deck = collect(args.course.resolve(), args.output.with_name("v9-sensor-correlations.webp"),
+                         args.output.parent)
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=args.output.parent, delete=False) as output:
         temp_path = Path(output.name)
     try:
