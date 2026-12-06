@@ -41,6 +41,12 @@ body > main, footer.shell { width: calc(100% - var(--rail)); margin-left: 0; }
 .head-inner { width: 100%; height: var(--head); display: flex; align-items: center; gap: 12px; padding-inline-start: max(12px, calc((100% - 1780px) / 2 + var(--gutter) - 140px)); }
 .admin-entry { display: inline-flex; align-items: center; justify-content: center; width: 128px; min-height: 38px; flex: none; border: 1px solid var(--hair); border-radius: 6px; color: var(--ink); background: var(--paper); font-size: 14px; font-weight: 650; }
 .admin-entry:hover { border-color: var(--accent); color: var(--accent); }
+.ppt-download { margin-inline-start: auto; flex: none; padding: 9px 2px; color: var(--ink); font-size: 14px; font-weight: 650; text-underline-offset: 3px; }
+.ppt-download:hover, .ppt-download:focus-visible { color: var(--accent); text-decoration: underline; }
+@media (max-width: 400px) {
+  .head-inner { gap: 8px; }
+  .ppt-download { font-size: 12px; }
+}
 .brand { display: inline-flex; gap: 10px; align-items: center; font-size: 20px; line-height: 1; letter-spacing: -.055em; font-weight: 690; }
 .brand small { font-size: .63em; font-weight: 580; color: var(--muted); align-self: center; margin-top: 5px; }
 .school-logo { width: 36px; height: 36px; object-fit: contain; }

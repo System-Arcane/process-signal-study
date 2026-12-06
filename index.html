@@ -4,14 +4,22 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbfbfc"><meta name="description" content="RG3 사출 직후의 센서 경보와 냉각 후의 이미지 검사를 비교하는 v9 제조 데이터 분석.">
 <title>사출성형 외관 검사 결과 사전 예측 | 데이터기반제조 3조</title>
-<link rel="stylesheet" href="style.css?v=limit7"><link rel="stylesheet" href="evaluation.css?v=limit7"><link rel="stylesheet" href="motion-details.css?v=limit7"><link rel="stylesheet" href="admin-detail.css?v=limit7"><link rel="stylesheet" href="v9.css?v=knn-visual"><link rel="stylesheet" href="common-models.css?v=limit7">
+<link rel="stylesheet" href="style.css?v=presentation16x9"><link rel="stylesheet" href="evaluation.css?v=limit7"><link rel="stylesheet" href="motion-details.css?v=limit7"><link rel="stylesheet" href="admin-detail.css?v=limit7"><link rel="stylesheet" href="v9.css?v=knn-visual"><link rel="stylesheet" href="common-models.css?v=limit7">
 <link rel="stylesheet" href="factory-line.css?v=limit7">
+<link rel="stylesheet" href="ppt-layout.css">
+<script>
+if (new URLSearchParams(location.search).get("format") === "ppt") {
+  document.documentElement.dataset.format = "ppt";
+  document.querySelector('meta[name="viewport"]').content = "width=1600";
+}
+</script>
 </head>
 <body>
 <a href="#intro" class="skip">본문으로 이동</a>
 <header class="mast"><div class="head-inner">
 <a class="admin-entry" href="./admin.html">실험 비교표</a>
 <a class="brand" href="#intro"><img class="school-logo" src="school-logo.png" alt="서울과학기술대학교"><span>데이터기반제조</span><small>3조</small></a>
+<a class="ppt-download" href="presentation.pptx" download aria-label="발표 자료 PowerPoint 다운로드">PPT 다운로드</a>
 </div><div class="scroll-line"></div></header>
 <nav class="section-nav" aria-label="발표 목차"><div class="rail-inner">
 <button id="mobile-toc" type="button" aria-controls="section-links" aria-expanded="false">목차</button><div id="section-links"></div>
@@ -33,7 +41,7 @@
 <button aria-pressed="true" class="motion" id="motion"><span aria-hidden="true" class="pause-icon"></span><span id="motion-label">모션 정지</span></button>
 </div>
 </section>
-<section class="agenda deck-page shell" id="agenda" data-title="발표 목차"><h2 class="slide-title">발표 목차</h2><div id="agenda-list"></div></section>
+<section class="agenda deck-page shell" id="agenda" data-title="발표 목차"><h2 class="slide-title">발표 목차</h2><div id="agenda-list"></div><a id="ppt-entry" class="text-link" href="?format=ppt#intro">16:9 발표 보기</a></section>
 <section class="chapter shell" data-title="1.1 공정과 문제 영역 선정" id="process"><div class="copy">
 <p class="rubric-step" lang="en">Step 1. Problem Definition and Dataset Creation</p>
 <h2 class="rubric-title" lang="en">1.1 Choose a process and a problem area</h2>
@@ -354,6 +362,7 @@
 <h2 class="slide-title">감사합니다</h2><p lang="en">Q&amp;A</p>
 </section>
 </main><footer class="shell"><span>데이터기반제조 3조</span><a href="https://docs.google.com/presentation/d/1Enh9hyTy_KueNrRIWxwPwqL7CzOGOI1d4VquYTT_ZQ0/edit?slide=id.h155136edb7fff256_0_55#slide=id.h155136edb7fff256_0_55">발표 슬라이드</a><a href="#intro">처음으로 ↑</a></footer>
-<script src="v9-presentation.js?v=limit7examples"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=limit7"></script><script src="admin-detail.js?v=limit7"></script><script src="app.js?v=methods17"></script><script src="v9-results.js?v=methods17"></script><script src="admin.js?v=limit7"></script>
-<script src="factory-line.js?v=limit7"></script>
+<script src="v9-presentation.js?v=limit7examples"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=presentation16x9"></script><script src="admin-detail.js?v=limit7"></script><script src="app.js?v=methods17"></script><script src="v9-results.js?v=methods17"></script><script src="admin.js?v=limit7"></script>
+<script src="factory-line.js?v=presentation16x9"></script>
+<script src="ppt-layout.js"></script>
 </body></html>

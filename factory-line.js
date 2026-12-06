@@ -192,6 +192,15 @@
       if (!entries[0].isIntersecting) pause();
     }).observe(mount);
     reset();
+    if (document.documentElement.dataset.format === "ppt") {
+      // Use the same ordered records as the live demonstration, stopped at the first alarm.
+      chooseProduct();
+      record.inspected = true;
+      chooseProduct();
+      phase = phases.length - 1;
+      remaining = duration[phase];
+      paint();
+    }
   }
 
   function showStage() {

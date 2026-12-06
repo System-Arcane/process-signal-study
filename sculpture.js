@@ -420,6 +420,15 @@
   let presentation;
   try{presentation=renderer?buildStudio():buildIllustration();}
   catch(error){console.warn("공정 단면 렌더링",error);presentation=buildIllustration();}
+  if (document.documentElement.dataset.format === "ppt") {
+    window.addEventListener("ppt-render-scene", event => {
+      const {output, progress} = event.detail;
+      presentation.resize(output.width, output.height);
+      presentation.draw(progress, 1.5);
+      const source = canvas.parentElement.querySelector("canvas:last-of-type");
+      output.getContext("2d").drawImage(source, 0, 0, output.width, output.height);
+    });
+  }
   let target=0, position=0, seconds=0, clock=0, frame=0, lastPaint=-100, visible=true;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   let running=!reduced.matches;
