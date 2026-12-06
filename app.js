@@ -153,7 +153,7 @@
     alternatives:"오토인코더", "ae-results":"검출 결과",
     intro:"표지", agenda:"발표 순서", process:integrated ? "1.1 공정 선정" : "사출성형", product:"제품 소개", dataset:integrated ? "1.3 데이터셋 구축" : "자료 가공",
     preprocessing:"전처리", "sampling-intro":"추출 방식", "model-intro":"모델",
-    cleaning:"기본 정리", overview:"이상치", correlation:"상관관계 히트맵", "linear-imputation":"선형회귀 결측치 보정", "knn-imputation":"KNN 결측 보정", "knn-validation":"KNN 이웃 수 선택", missing:"결측치", signals:"센서 분포",
+    cleaning:"기본 정리", overview:"이상치", correlation:"상관관계 히트맵", "linear-imputation":"선형회귀 결측치 보정", "knn-imputation":"KNN 기반 회귀 결측 보정", "knn-validation":"K값 선택", missing:"결측치", signals:"센서 분포",
     sampling:integrated ? "데이터 추출 방식" : "추출 방식", smote:integrated ? "SMOTE" : "샘플링", models:"결정나무", forest:"랜덤포레스트", knn:"KNN",
     performance:"혼동행렬", metrics:"네 가지 지표", roc:"ROC · AUC", limits:integrated ? "모델 선정" : "한계"
   };
