@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbfbfc"><meta name="description" content="RG3 사출 직후의 센서 경보와 냉각 후의 이미지 검사를 비교하는 v9 제조 데이터 분석.">
 <title>사출성형 외관 검사 결과 사전 예측 | 데이터기반제조 3조</title>
-<link rel="stylesheet" href="style.css?v=deck28"><link rel="stylesheet" href="evaluation.css?v=limit7"><link rel="stylesheet" href="motion-details.css?v=limit7"><link rel="stylesheet" href="v9.css?v=selection26"><link rel="stylesheet" href="common-models.css?v=limit7">
+<link rel="stylesheet" href="style.css?v=deck28"><link rel="stylesheet" href="evaluation.css?v=limit7"><link rel="stylesheet" href="motion-details.css?v=limit7"><link rel="stylesheet" href="v9.css?v=knn27"><link rel="stylesheet" href="common-models.css?v=limit7">
 <link rel="stylesheet" href="factory-line.css?v=limit7">
 <link rel="stylesheet" href="ppt-layout.css?v=shared12">
 <script>
@@ -19,7 +19,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <header class="mast"><div class="head-inner">
 <a class="admin-entry" href="./admin.html">실험 비교표</a>
 <a class="brand" href="#intro"><img class="school-logo" src="school-logo.png" alt="서울과학기술대학교"><span>데이터기반제조</span><small>3조</small></a>
-<a class="ppt-download" href="presentation.pptx" download aria-label="발표 자료 PowerPoint 다운로드">PPT 다운로드</a>
+<a class="ppt-download" href="presentation.pptx?v=knn29" download aria-label="발표 자료 PowerPoint 다운로드">PPT 다운로드</a>
 </div><div class="scroll-line"></div></header>
 <nav class="section-nav" aria-label="발표 목차"><div class="rail-inner">
 <button id="mobile-toc" type="button" aria-controls="section-links" aria-expanded="false">목차</button><div id="section-links"></div>
@@ -132,7 +132,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <div><dt>클래스별 평균</dt><dd>양품과 불량을 나눠 같은 집단의 센서 평균을 썼다. 이 방법은 시험 제품의 양불 정답도 사용한다.</dd></div>
 <div><dt>선형회귀</dt><dd>빈칸이 있는 센서마다 상관이 큰 다른 센서를 최대 세 개 골라 값을 추정했다.</dd></div>
 <div><dt>결정나무</dt><dd>대상 센서값이 기록된 행에서 나머지 센서로 회귀나무를 학습하고 빈칸을 예측했다.</dd></div>
-<div><dt>KNN</dt><dd>관측값이 비슷한 제품을 찾아 대상 센서의 값을 추정했다. 통합분석 v11은 상관이 큰 두 센서를 골라 이웃 8개로 빈칸을 채운다. 두 센서 중 하나만 기록됐으면 그 값으로 이웃을 찾는다. <a class="text-link" href="#knn-imputation">KNN 복원 결과 보기 ↓</a></dd></div>
+<div><dt>KNN</dt><dd>관측값이 비슷한 제품을 찾아 대상 센서의 값을 추정했다. 통합분석 v11은 상관이 큰 두 센서를 골라 이웃 8개로 빈칸을 채운다. 두 센서 중 하나만 기록됐으면 그 값으로 이웃을 찾는다. <a class="text-link" href="#knn-imputation">KNN 보정 과정 보기 ↓</a></dd></div>
 </dl></details>
 <details class="study-notes" id="imputation-examples"><summary>센서별 실제 빈칸에 들어간 대치값 비교</summary>
 <p>센서마다 기준 7을 적용한 자료에서 처음 비어 있던 칸 하나를 골랐다. 같은 행의 다섯 숫자는 같은 제품·같은 센서에 대한 추정값이다. 해당 칸의 실측값은 기록되지 않았다.</p>
@@ -159,42 +159,69 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <p>두 온도가 모두 기록된 제품 668개로 회귀선을 구했다. 금형 온도 4만 비어 있는 제품은 온도 3의 관측값에서 회귀선까지 따라가 대치값을 읽는다.</p></figure></section>
 <section class="deck-page shell knn-slide" data-title="KNN 결측 보정" id="knn-imputation">
 <p class="kicker">2.1 <i></i> 기준 분석 · 결측치 처리</p>
-<h2 class="slide-title">(5) KNN을 이용한 대체</h2>
-<figure class="knn-split"><figcaption>K-Nearest Neighbors(KNN) 회귀에 사용한 제품 689개 <span>이상치 기준 7 · 양불 비율을 유지한 층화 분할</span></figcaption>
-<div class="knn-split-band"><div><strong>학습 60%</strong><span>413개 · 입력 선택과 학습</span></div><div><strong>검증 20%</strong><span>138개 · k 선택</span></div><div><strong>최종 평가 20%</strong><span>138개 · 복원 오차</span></div></div></figure>
-<div class="knn-flow">
-<article><h3>함께 변하는 입력 센서 2개</h3><p>대상값이 있는 학습 행에서 피어슨 |r|이 가장 큰 두 열을 골랐다.</p>
-<dl class="knn-input-r"><div><dt>가소화 시간 ↔ 평균 배압</dt><dd>0.539</dd></div><div><dt>가소화 시간 ↔ 금형 온도 3</dt><dd>0.502</dd></div></dl></article>
-<article><h3>관측된 입력으로 거리 계산</h3><p>학습 행에서 구한 평균과 표준편차로 입력을 표준화했다.</p>
-<dl class="knn-paths"><div><dt>입력 2개 관측</dt><dd>두 센서로 거리 계산</dd></div><div><dt>입력 1개 관측</dt><dd>남은 센서로 거리 계산</dd></div></dl></article>
-<article><h3>가까운 이웃의 평균으로 대치</h3><p>표준화한 공간에서 거리가 짧은 제품부터 골라 그 제품들의 관측값을 평균냈다.</p>
-<div class="knn-neighbor-count"><div class="knn-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong>이웃 8개</strong></div></article>
+<h2 class="slide-title">비슷한 제품의 값으로 결측 보정</h2>
+<p class="knn-lead">KNN(K-Nearest Neighbors, K-최근접 이웃) 회귀에서 보정 대상 센서마다 거리를 계산할 입력을 골랐다.</p>
+<div class="knn-method-layout">
+  <article class="knn-target">
+    <p class="knn-label">보정 대상</p>
+    <h3>가소화 시간</h3>
+    <code>Plasticizing_Time</code>
+    <p>학습 데이터에서 보정 대상과 피어슨 상관계수의 절댓값이 가장 큰 두 열을 골랐다.</p>
+    <dl class="knn-correlations" aria-label="선택한 센서와 가소화 시간 사이의 피어슨 상관계수 절댓값">
+      <div><dt>평균 배압 <code>Average_Back_Pressure</code></dt><dd>0.539</dd></div>
+      <div><dt>금형 온도 3 <code>Mold_Temperature_3</code></dt><dd>0.502</dd></div>
+    </dl>
+  </article>
+  <div class="knn-steps">
+    <h3>빈칸을 채우는 순서</h3>
+    <ol>
+      <li>학습 데이터 기준으로 입력값을 표준화한다.</li>
+      <li>표준화한 입력에서 거리가 가까운 제품을 찾는다.</li>
+      <li>이웃 제품의 가소화 시간을 평균해 빈칸을 채운다.</li>
+    </ol>
+    <p>입력값 하나가 비어 있으면 관측된 한 열로 거리를 계산한다.</p>
+  </div>
 </div>
-<div class="knn-evaluations">
-<figure class="knn-validation"><figcaption>검증 · 팀의 Spyder 실험</figcaption><h3>k=3~10을 비교해 8 선택</h3>
-<dl class="knn-k-trend"><div><dt>k=3 → 8</dt><dd>오차 감소</dd></div><div><dt>k=8 → 9</dt><dd>약 0.02%p 감소</dd></div><div><dt>k=9 → 10</dt><dd>다시 증가</dd></div></dl>
-<p>아홉 번째 이웃부터 추가 개선 폭이 작아 가까운 여덟 개를 사용했다.</p></figure>
-<figure class="knn-final"><figcaption>독립 평가 · 팀의 Spyder 실험</figcaption><h3>평균 대치 오차를 100%로 놓으면</h3>
-<div class="knn-error-bars"><div><span>평균 대치</span><i aria-hidden="true" style="--ratio:100%"></i><b>100%</b></div><div><span>KNN 회귀</span><i aria-hidden="true" style="--ratio:63.41%"></i><b>63.41%</b></div></div>
-<p>551개로 다시 학습하고 따로 둔 138개에서 평가한 센서 6종의 평균 오차 비율이다.</p></figure>
+</section>
+<section class="deck-page shell knn-slide" data-title="KNN 이웃 수 선택" id="knn-validation">
+<p class="kicker">2.1 <i></i> 기준 분석 · 결측치 처리</p>
+<h2 class="slide-title">검증 오차를 비교해 이웃 8개 선택</h2>
+<p class="knn-lead">수업 예제의 이웃 3개부터 10개까지, 관측값이 있는 같은 검증 칸에서 복원 오차를 비교했다.</p>
+<div class="knn-validation-layout">
+  <figure class="knn-chart">
+    <figcaption class="knn-label">열 평균 대치 대비 검증 오차 비율 · 팀 Spyder 실험</figcaption>
+    <svg viewBox="0 0 908 274" role="img" aria-labelledby="knn-chart-title knn-chart-desc">
+      <title id="knn-chart-title">이웃 수에 따른 검증 오차 비율</title>
+      <desc id="knn-chart-desc">검증 대상 센서 6종 각각에서 KNN의 평균 절대 오차를 열 평균 대치의 평균 절대 오차로 나누고, 여섯 비율을 같은 비중으로 평균해 백분율로 표시했다. 이웃 수 3개부터 10개까지의 비율은 각각 60.479%, 60.007%, 58.750%, 57.684%, 57.100%, 56.512%, 56.497%, 56.736%다. 선택한 이웃 수는 8개다.</desc>
+      <g class="knn-chart-grid"><path d="M87 69H882 M87 138H882 M87 207H882"/></g>
+      <g class="knn-y-labels"><text x="76" y="77">60%</text><text x="76" y="146">58%</text><text x="76" y="215">56%</text></g>
+      <g class="knn-x-labels"><text x="116.0" y="239">3</text><text x="221.2" y="239">4</text><text x="326.4" y="239">5</text><text x="431.6" y="239">6</text><text x="536.8" y="239">7</text><text x="642.0" y="239">8</text><text x="747.2" y="239">9</text><text x="852.4" y="239">10</text></g>
+      <polyline class="knn-chart-line" points="116.0,52.47 221.2,68.76 326.4,112.13 431.6,148.90 536.8,169.05 642.0,189.34 747.2,189.85 852.4,181.61"/>
+      <g class="knn-chart-points">
+        <circle cx="116.0" cy="52.47" r="5.2"><title>k=3, 60.479%</title></circle>
+        <circle cx="221.2" cy="68.76" r="5.2"><title>k=4, 60.007%</title></circle>
+        <circle cx="326.4" cy="112.13" r="5.2"><title>k=5, 58.750%</title></circle>
+        <circle cx="431.6" cy="148.90" r="5.2"><title>k=6, 57.684%</title></circle>
+        <circle cx="536.8" cy="169.05" r="5.2"><title>k=7, 57.100%</title></circle>
+        <circle class="knn-selected" cx="642.0" cy="189.34" r="8.5"><title>k=8, 56.512%</title></circle>
+        <circle cx="747.2" cy="189.85" r="5.2"><title>k=9, 56.497%</title></circle>
+        <circle cx="852.4" cy="181.61" r="5.2"><title>k=10, 56.736%</title></circle>
+      </g>
+      <text class="knn-k-label" x="642.0" y="171.34">k=8</text>
+    </svg>
+    <p>9개에서 추가 개선 폭이 작고, 10개에서 오차가 다시 올라 <strong>가까운 8개</strong>를 사용했다.</p>
+  </figure>
+  <div class="knn-partition">
+    <h3>689개 제품의 층화 분할</h3>
+    <p>양품과 불량의 비율을 유지했다.</p>
+    <dl>
+      <div><dt>학습 <b>60%</b></dt><dd>413개 · 입력 선택과 학습</dd></div>
+      <div><dt>검증 <b>20%</b></dt><dd>138개 · 이웃 수 선택</dd></div>
+      <div><dt>최종 평가 <b>20%</b></dt><dd>138개 · 복원 오차 확인</dd></div>
+    </dl>
+  </div>
 </div>
-<div class="knn-restored"><strong>실제 결측 <b>128칸 → 0칸</b></strong><span>입력 2개로 <b>125칸</b> · 입력 1개로 <b>3칸</b> 보완</span><span>제품 <b>689개</b> 유지</span></div>
-<details class="study-notes knn-notes"><summary>변수 선택, 오차 계산과 통합분석 재실행 수치</summary>
-<p>가소화 시간(<code>Plasticizing_Time</code>)에 선택된 입력은 <code>Average_Back_Pressure</code>와 <code>Mold_Temperature_3</code>다. 대상 센서별로 관측된 값만 거리 계산에 썼다. 실제 결측 128칸은 모두 입력이 하나 이상 있었다.</p>
-<div class="study-table-wrap" role="region" tabindex="0" aria-label="보정 대상 6개 센서별 입력 변수와 피어슨 상관계수 절댓값">
-<table class="study-table"><caption>v9 · 이상치 기준 7 · 학습 413개 중 대상 센서가 관측된 행에서 재계산한 |r|</caption>
-<thead><tr><th scope="col">보정 대상</th><th scope="col">입력 1</th><th scope="col">|r|</th><th scope="col">입력 2</th><th scope="col">|r|</th></tr></thead><tbody>
-<tr><th scope="row">Plasticizing_Time</th><td>Average_Back_Pressure</td><td>0.539</td><td>Mold_Temperature_3</td><td>0.502</td></tr>
-<tr><th scope="row">Max_Switch_Over_Pressure</th><td>Max_Injection_Speed</td><td>0.745</td><td>Max_Injection_Pressure</td><td>0.686</td></tr>
-<tr><th scope="row">Average_Back_Pressure</th><td>Max_Back_Pressure</td><td>0.815</td><td>Max_Switch_Over_Pressure</td><td>0.669</td></tr>
-<tr><th scope="row">Barrel_Temperature_4</th><td>Average_Back_Pressure</td><td>0.563</td><td>Max_Back_Pressure</td><td>0.430</td></tr>
-<tr><th scope="row">Hopper_Temperature</th><td>Max_Injection_Speed</td><td>0.500</td><td>Max_Back_Pressure</td><td>0.425</td></tr>
-<tr><th scope="row">Mold_Temperature_4</th><td>Mold_Temperature_3</td><td>0.866</td><td>Plasticizing_Time</td><td>0.461</td></tr>
-</tbody></table></div>
-<p>검증에서는 실제 값을 알고 있는 칸을 가리고 같은 칸에서 KNN의 평균 절대 오차(MAE)와 학습 열 평균으로 대치한 MAE를 비교했다. 센서별로 두 오차의 비율(KNN MAE ÷ 평균 대치 MAE × 100)을 구한 뒤 여섯 센서에 같은 비중을 줬다.</p>
-<p>최종 평가에서는 입력과 k를 고정하고 학습·검증 551개에서 모델과 평균 대치 기준선을 다시 구했다. 평가가 끝난 뒤 실제 빈칸을 채울 때는 관측된 전체 행으로 다시 적합했다.</p>
-<p>위의 63.41%와 검증 경향은 팀이 Spyder에서 보고한 값이다. v9 데이터로 통합분석 v11을 재실행한 결과, 독립 평가 k=8은 <strong>63.84%</strong>였다. 이 실행의 검증 오차는 k=8에서 57.54%, k=9에서 57.16%, k=10에서 57.05%로 조금 더 낮아졌다.</p>
-</details></section>
+</section>
 <section id="sampling-intro" class="baseline-cover shell" data-title="추출 방식"><div><p class="kicker">2.1 <i></i> 수업 기준 분석</p><h2>추출 방식</h2></div><nav aria-label="추출 방식 세부 항목"><a href="#sampling">학습·시험 분할 <span aria-hidden="true">↗</span></a><a href="#smote">SMOTE 적용 여부 <span aria-hidden="true">↗</span></a></nav></section>
 <section class="baseline-page deck-page shell" data-title="데이터 추출" id="sampling"><div class="copy">
 <p class="kicker">2.1 <i></i> 기준 분석 · 추출 방식</p><h2 class="slide-title">데이터 추출 방식</h2>
@@ -344,7 +371,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <h2 class="slide-title">감사합니다</h2><p lang="en">Q&amp;A</p>
 </section>
 </main><footer class="shell"><span>데이터기반제조 3조</span><a href="https://docs.google.com/presentation/d/1Enh9hyTy_KueNrRIWxwPwqL7CzOGOI1d4VquYTT_ZQ0/edit?slide=id.h155136edb7fff256_0_55#slide=id.h155136edb7fff256_0_55">발표 슬라이드</a><a href="#intro">처음으로 ↑</a></footer>
-<script src="v9-presentation.js?v=selection15"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=presentation16x9"></script><script src="app.js?v=deck28"></script><script src="v9-results.js?v=selection15"></script><script src="admin.js?v=deck28"></script>
+<script src="v9-presentation.js?v=selection15"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=presentation16x9"></script><script src="app.js?v=knn29"></script><script src="v9-results.js?v=selection15"></script><script src="admin.js?v=deck28"></script>
 <script src="factory-line.js?v=continuous"></script>
 <script src="ppt-layout.js?v=continuous"></script>
 </body></html>

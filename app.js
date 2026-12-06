@@ -132,7 +132,7 @@
   });
   const groups = integrated ? [
     {name:"문제 정의 및 데이터셋 구축", short:"문제 정의", outline:"1.1 공정과 문제 영역 선정 · 1.2 문제와 분석 질문 정의 · 1.3 데이터셋 설계와 구축", pages:["process","question","dataset"]},
-    {name:"수업에서 배운 방법을 적용한 기준 분석", short:"기준 분석", outline:"2.1 전처리 · 추출 방식 · 모델 · 기준 분석의 한계", pages:["preprocessing","cleaning","overview","correlation","missing","linear-imputation","knn-imputation","sampling-intro","sampling","smote","model-intro","models","forest","knn","baseline-limits"]},
+    {name:"수업에서 배운 방법을 적용한 기준 분석", short:"기준 분석", outline:"2.1 전처리 · 추출 방식 · 모델 · 기준 분석의 한계", pages:["preprocessing","cleaning","overview","correlation","missing","linear-imputation","knn-imputation","knn-validation","sampling-intro","sampling","smote","model-intro","models","forest","knn","baseline-limits"]},
     {name:"생성형 AI를 활용한 대안 개발", short:"대안 개발", outline:"3.1 두 가지 이상의 대안 설계와 구현", pages:["sensor-ae","autoencoder-model","image-models"]},
     {name:"비교 및 최종 방법 선정", short:"비교·선정", outline:"4.1 센서 실험 비교 · 결측 대체와 SMOTE · 최종 모델 선정", pages:["common-models","imputation-smote","limits"]},
     {name:"실제 제조 현장 적용 및 활용 사례 전시", short:"현장 활용", pages:["factory"]},
@@ -153,7 +153,7 @@
     alternatives:"오토인코더", "ae-results":"검출 결과",
     intro:"표지", agenda:"발표 순서", process:integrated ? "1.1 공정 선정" : "사출성형", product:"제품 소개", dataset:integrated ? "1.3 데이터셋 구축" : "자료 가공",
     preprocessing:"전처리", "sampling-intro":"추출 방식", "model-intro":"모델",
-    cleaning:"기본 정리", overview:"이상치", correlation:"상관관계 히트맵", "linear-imputation":"선형회귀 결측 보정", "knn-imputation":"KNN 결측 보정", missing:"결측치", signals:"센서 분포",
+    cleaning:"기본 정리", overview:"이상치", correlation:"상관관계 히트맵", "linear-imputation":"선형회귀 결측 보정", "knn-imputation":"KNN 결측 보정", "knn-validation":"KNN 이웃 수 선택", missing:"결측치", signals:"센서 분포",
     sampling:integrated ? "데이터 추출 방식" : "추출 방식", smote:integrated ? "SMOTE" : "샘플링", models:"결정나무", forest:"랜덤포레스트", knn:"KNN",
     performance:"혼동행렬", metrics:"네 가지 지표", roc:"ROC · AUC", limits:integrated ? "모델 선정" : "한계"
   };

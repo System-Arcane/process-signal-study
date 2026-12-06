@@ -350,56 +350,80 @@ h2.slide-title,.rubric-title { font-size:clamp(30px,3.5vw,60px); line-height:1.1
   color: #1e334d;
 }
 
-/* KNN 회귀의 학습, 검증, 실제 결측 보정 */
-.knn-slide { gap:0; padding-block:clamp(30px,4.5vh,68px); }
-.knn-slide > .kicker { margin:0 0 .4rem; }
-.knn-slide > h2 { margin:0 0 .85rem; }
-.knn-slide figure { margin:0; min-width:0; }
-.knn-slide h3 { margin:0; font-size:clamp(1.03rem,1.45vw,1.42rem); line-height:1.25; letter-spacing:-.035em; }
-.knn-slide :is(dl,dd) { margin:0; }
-.knn-slide :is(dd,b,strong) { font-variant-numeric:tabular-nums; }
-.knn-split figcaption { display:flex; flex-wrap:wrap; align-items:baseline; gap:.2rem .7rem; margin-bottom:.45rem; font-size:.91rem; font-weight:650; }
-.knn-split figcaption span { font-size:.84rem; color:var(--muted); font-weight:450; }
-.knn-split-band { display:grid; grid-template-columns:3fr 1fr 1fr; }
-.knn-split-band > div { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:0 .4rem; padding:.5rem .72rem; background:#234a42; color:white; }
-.knn-split-band > div:nth-child(2) { background:#547465; }
-.knn-split-band > div:nth-child(3) { background:#d1dfd6; color:#193c35; }
-.knn-split-band span { font-size:.82rem; }
-.knn-flow { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.7rem; margin:1rem 0; }
-.knn-flow article { min-width:0; padding:clamp(.75rem,1.25vw,1.2rem); background:#f1f5f0; border-top:3px solid #688c79; }
-.knn-flow p,.knn-evaluations p { margin:.4rem 0 .7rem; color:#42564d; line-height:1.45; font-size:clamp(.84rem,.94vw,1rem); }
-.knn-input-r > div,.knn-paths > div { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:.05rem .4rem; padding:.23rem 0; border-top:1px solid #d0dcd3; font-size:.85rem; }
-.knn-input-r dd,.knn-paths dd { color:#1f4f3d; font-weight:650; }
-.knn-neighbor-count { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .8rem; color:#1d4b38; }
-.knn-dots { display:grid; grid-template-columns:repeat(8,.75rem); gap:.28rem; }
-.knn-dots i { width:.75rem; height:.75rem; border-radius:50%; background:#4d7e66; }
-.knn-evaluations { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(1rem,3vw,3rem); }
-.knn-evaluations figure { padding-top:.6rem; border-top:2px solid #a9bdaf; }
-.knn-evaluations figcaption { color:#476454; font-size:.8rem; font-weight:650; }
-.knn-evaluations h3 { margin:.23rem 0 .65rem; }
-.knn-k-trend { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.25rem; }
-.knn-k-trend > div { padding:.45rem; background:#edf3ed; }
-.knn-k-trend dt { font-size:.76rem; color:#4d6456; }
-.knn-k-trend dd { margin:.12rem 0 0; font-size:.94rem; font-weight:650; }
-.knn-error-bars { display:grid; gap:.4rem; }
-.knn-error-bars > div { display:grid; grid-template-columns:4.8rem 1fr 4rem; align-items:center; gap:.55rem; font-size:.85rem; }
-.knn-error-bars b { text-align:right; }
-.knn-error-bars i { height:.8rem; background:#e1e9e2; }
-.knn-error-bars i::after { content:""; display:block; width:var(--ratio); height:100%; background:#96a69a; }
-.knn-error-bars > div:last-child i::after { background:#ae4c28; }
-.knn-error-bars > div:last-child b { color:#933d20; }
-.knn-restored { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:.5rem 1rem; margin-top:.65rem; padding:.75rem 1rem; background:#203e35; color:#f8faf4; }
-.knn-restored > strong b { display:inline-block; padding-left:.35rem; font-size:clamp(1.2rem,1.65vw,1.7rem); }
-.knn-restored > span { color:#e0e9df; font-size:.9rem; }
-.knn-slide .knn-notes { margin:.65rem 0 0; padding:.45rem 0 0; font-size:.86rem; }
-@media(max-width:760px) {
-  .knn-flow { grid-template-columns:1fr; }
-  .knn-evaluations { grid-template-columns:1fr; gap:.8rem; }
-  .knn-split-band > div { display:block; padding:.4rem .3rem; }
-  .knn-split-band :is(span,strong) { display:block; }
-  .knn-split-band span { font-size:.73rem; }
-  .knn-split-band strong { font-size:.85rem; }
-  .knn-restored { align-items:flex-start; }
+/* KNN 결측 보정과 이웃 수 검증 */
+.knn-slide {
+  --knn-green:#224940;
+  --knn-rule:#d2dbd5;
+  --knn-body:clamp(1rem,1.375vw,1.375rem);
+  gap:0;
+  background:white;
+}
+.knn-slide > .kicker { margin:0 0 .45rem; }
+.knn-slide > h2.slide-title { margin:0; font-size:clamp(2rem,3.25vw,3.25rem); line-height:1.09; }
+.knn-slide > .knn-lead {
+  margin:.75rem 0 clamp(1.6rem,2.45vw,2.45rem);
+  color:var(--muted);
+  font-size:var(--knn-body);
+  line-height:1.45;
+}
+.knn-method-layout,.knn-validation-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
+  gap:clamp(1.5rem,4vw,4rem);
+  align-items:center;
+  font-size:var(--knn-body);
+  line-height:1.5;
+}
+.knn-slide h3 { margin:0; font-size:clamp(1.5rem,2.25vw,2.25rem); line-height:1.18; letter-spacing:-.04em; }
+.knn-slide :is(dl,dd,figure) { margin:0; }
+.knn-slide .knn-label { margin:0 0 .42rem; color:var(--knn-green); font-size:clamp(.95rem,1.1vw,1.1rem); font-weight:700; }
+.knn-target { padding:clamp(1.25rem,2.55vw,2.55rem); border-top:3px solid #6c8a79; background:#edf3ef; }
+.knn-target > h3 { margin:0 0 .28rem; }
+.knn-target code { color:var(--knn-green); font-family:"Courier New",Courier,monospace; overflow-wrap:anywhere; }
+.knn-target > code { font-size:1.16em; line-height:1.25; }
+.knn-target > p:not(.knn-label) { margin:.5rem 0 1.15rem; }
+.knn-correlations > div,.knn-partition dl > div {
+  display:flex; justify-content:space-between; align-items:baseline; gap:.8rem;
+  border-top:1px solid var(--knn-rule);
+}
+.knn-correlations,.knn-partition dl { border-bottom:1px solid var(--knn-rule); }
+.knn-correlations > div { padding:.6rem 0 .6rem; }
+.knn-correlations dt,.knn-partition dt { font-weight:680; }
+.knn-correlations dt code { display:block; margin-top:.18rem; color:var(--muted); font-size:.765em; font-weight:400; }
+.knn-correlations dd,.knn-partition dt b { color:var(--knn-green); font-weight:720; font-variant-numeric:tabular-nums; }
+.knn-steps ol { padding:0 0 0 1.75em; margin:.75rem 0 1.15rem; }
+.knn-steps li { padding-left:.2em; }
+.knn-steps li + li { margin-top:.9rem; }
+.knn-steps li::marker { color:var(--knn-green); font-weight:720; }
+.knn-steps > p,.knn-partition > p,.knn-partition dd { font-size:.86em; color:var(--muted); }
+.knn-steps > p { margin:0; }
+.knn-validation-layout { grid-template-columns:minmax(0,1.895fr) minmax(0,1fr); }
+.knn-chart { min-width:0; container-type:inline-size; }
+.knn-chart .knn-label { margin:0 0 .8rem; }
+.knn-chart svg { width:100%; height:auto; display:block; background:#fafbf9; font-family:inherit; }
+.knn-chart-grid { stroke:var(--knn-rule); stroke-width:1.5; fill:none; }
+.knn-y-labels,.knn-x-labels { fill:#465e55; font-size:23px; font-variant-numeric:tabular-nums; }
+.knn-y-labels { text-anchor:end; }
+.knn-x-labels,.knn-k-label { text-anchor:middle; }
+.knn-chart-line { fill:none; stroke:#295d50; stroke-width:4.5; stroke-linejoin:round; }
+.knn-chart-points { fill:#295d50; }
+.knn-chart-points .knn-selected { fill:#af4a25; stroke:white; stroke-width:2.5; }
+.knn-k-label { fill:#924021; font-size:24px; font-weight:750; }
+.knn-chart > p { margin:.78rem 0 0; }
+.knn-partition > p { margin:.65rem 0 1rem; }
+.knn-partition dl > div { padding:.61rem 0; }
+.knn-partition dd { text-align:right; }
+[data-format="ppt"] .ppt-frame > section.knn-slide[data-title] { justify-content:flex-start; padding:100px 74px 42px; }
+@container (max-width:520px) {
+  .knn-chart :is(.knn-y-labels,.knn-x-labels,.knn-k-label) { font-size:32px; }
+}
+@media(max-width:880px) {
+  html:not([data-format="ppt"]) :is(.knn-method-layout,.knn-validation-layout) { grid-template-columns:1fr; }
+}
+@media(max-width:560px) {
+  html:not([data-format="ppt"]) .knn-slide > .knn-lead { margin-bottom:1.5rem; }
+  html:not([data-format="ppt"]) .knn-slide h3 { font-size:1.45rem; }
+  .knn-partition dl > div { flex-wrap:wrap; gap:.15rem .75rem; }
 }
 
 /* 공정 조사 자료와 분석 변수 */
