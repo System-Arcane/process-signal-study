@@ -1,4 +1,4 @@
-"""브라우저에서 실행하는 통합분석.py의 계산 부분. 양성 클래스는 불량(N)이다."""
+"""브라우저에서 실행하는 통합분석 v15의 센서 실험. 양성 클래스는 불량(N)이다."""
 import csv
 import io
 import json
@@ -63,19 +63,19 @@ def read_input(csv_bytes):
         raise ValueError('PassOrFail에는 Y(양품) 또는 N(불량)만 사용할 수 있습니다.')
     for col in SENSORS:
         try:
-            values = df[col].replace(['', '?', '--', 'NA', 'nan', 'Nan', 'NaN'], np.nan).astype(float)
+            values = df[col].replace(['?', '--'], np.nan).replace(r'^ERR.*$', np.nan, regex=True).astype(float)
         except (TypeError, ValueError) as exc:
             raise ValueError(f'{col} 열에 숫자로 변환할 수 없는 값이 있습니다.') from exc
         if np.isinf(values).any():
             raise ValueError(f'{col} 열에 무한대가 있습니다.')
-        df[col] = values.round(2)
+        df[col] = values
     input_rows = len(df)
     df = df.drop_duplicates('_id', keep='first').reset_index(drop=True)
     if df['PassOrFail'].nunique() != 2:
         raise ValueError('중복 제거 후 양품(Y)과 불량(N)이 모두 있어야 합니다.')
-    features = [col for col in SENSORS if df[col].nunique() > 1]
+    features = [col for col in SENSORS if not (df[col].min() == 0 and df[col].max() == 0)]
     if len(features) < 2:
-        raise ValueError('결측치 회귀에 사용할 서로 다른 값이 있는 공정변수가 2개 이상 필요합니다.')
+        raise ValueError('결측치 회귀에 사용할 공정변수가 2개 이상 필요합니다.')
     return df, features, input_rows
 
 

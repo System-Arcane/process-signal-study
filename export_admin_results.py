@@ -1,10 +1,12 @@
 """Export the aggregate v9 dashboard data from a local copy of the course experiment.
 
-Example: python export_admin_results.py ../03_과제 --selection-dir ../결과_v15_261206/v4.3
+Example: python export_admin_results.py C:/Users/samuel/Desktop
 Requires the same Python packages as the course experiment.
 """
 import argparse
 import json
+import hashlib
+import platform
 import os
 import re
 from html import escape
@@ -17,12 +19,14 @@ from io import BytesIO
 import matplotlib
 import numpy as np
 import pandas as pd
+from sklearn.metrics import auc as integrate_roc, roc_auc_score
 from PIL import Image
 
 matplotlib.use("Agg")
 
-ANALYSIS_FILE = "통합분석_v12_261206.py"
-RESULT_DIR = "결과_v12_261206"
+ANALYSIS_FILE = "통합분석_v15_261206.py"
+RESULT_DIR = Path("결과_v15_261206") / "v4.3"
+IMAGE_DATA = Path("사출성형_v9_이미지_878장") / "labeled_data_v9_261204.csv"
 
 KEYS = ["이상치 기준", "결측치", "추출", "SMOTE", "모델"]
 METRICS = {"accuracy": "정확도", "precision": "정밀도", "recall": "재현율", "f1": "F1", "auc": "AUC"}
@@ -60,13 +64,15 @@ def presentation(run, rows):
         train, test = run["split_data"](frame, method)
         samples[key] = dict(good=int(train.PassOrFail.eq("Y").sum()), fail=int(train.PassOrFail.eq("N").sum()),
                             testGood=int(test.PassOrFail.eq("Y").sum()), testFail=int(test.PassOrFail.eq("N").sum()))
+    reference = next(r for r in rows if (r["limit"], r["impute"], r["sampling"], r["smote"], r["model"]) ==
+                     (reference_limit, "결정나무", "계통", "적용", "랜덤포레스트"))
     candidates = [r for r in rows if r["limit"] == reference_limit and r["impute"] != "클래스"
                   and r["recall"] >= .8 and r["auc"] >= .95]
     best = max(candidates, key=lambda r: (r["f1"], r["auc"]))
     return dict(meta=dict(referenceLimit=reference_limit, profiles=profiles, signals=signals, samples=samples, sampleSize=len(train),
                           example=dict(predictions=predictions), imputationExamples=examples,
                           cohorts=run["outlier_summary"].reset_index().to_dict("records"),
-                          conditions={k: best[k] for k in KEYS_WEB}),
+                          conditions={k: reference[k] for k in KEYS_WEB}),
                 runs=[{k: v for k,v in best.items() if k != "roc"}])
 
 
@@ -149,25 +155,30 @@ def save_knn_validation_chart(error_rows, reference_limit, destination):
         plt.close(fig)
 
 
-def collect(course, heatmap_output=None, knn_output_dir=None):
+def collect(course, data_path, result_dir, heatmap_output=None, knn_output_dir=None):
     # The course script writes its results beside itself. Run it in a temporary
     # directory so rebuilding the site preserves all original course files.
     with tempfile.TemporaryDirectory() as temp:
         stage = Path(temp)
-        dataset = Path("데이터셋/labeled_data_v9_261204.csv")
+        dataset = IMAGE_DATA
         (stage / dataset.parent).mkdir()
-        shutil.copyfile(course / dataset, stage / dataset)
+        shutil.copyfile(data_path, stage / dataset)
         script = stage / ANALYSIS_FILE
         shutil.copyfile(course / script.name, script)
         run = runpy.run_path(str(script), run_name="sensor_export")  # 센서 540개 실험만 게시
 
     actual = run["result_df"].set_index(KEYS, verify_integrity=True).sort_index()
-    expected = pd.read_csv(course / RESULT_DIR / "통합_성능비교.csv").set_index(KEYS, verify_integrity=True).sort_index()
+    expected = pd.read_csv(result_dir / "통합_성능비교.csv").set_index(KEYS, verify_integrity=True).sort_index()
+    # CSV serializes empty reason strings as empty fields.
+    actual["사유"] = actual["사유"].fillna("").astype("string")
+    expected["사유"] = expected["사유"].fillna("").astype("string")
     pd.testing.assert_frame_equal(actual, expected, rtol=1e-10, atol=1e-12)
+    if len(expected) != 540 or not expected["상태"].eq("완료").all():
+        raise ValueError("v15 발표 CSV에는 완료된 540개 조건이 있어야 합니다.")
     rows = []
     for key, values in expected.iterrows():
         fpr, tpr, auc = run["roc_curves"][key]
-        if not np.isclose(auc, values["AUC"], rtol=1e-10, atol=1e-12):
+        if not np.allclose([auc, integrate_roc(fpr, tpr)], values["AUC"], rtol=1e-10, atol=1e-12):
             raise ValueError(f"ROC AUC mismatch for {key}")
         limit, impute, sampling, smote, model = key
         rows.append({
@@ -177,6 +188,8 @@ def collect(course, heatmap_output=None, knn_output_dir=None):
             "roc": list(zip(fpr.tolist(), tpr.tolist())),
         })
     deck = presentation(run, rows)
+    deck["meta"]["source"] = dict(analysis="v15_261206", dataset="v9", python=platform.python_version(),
+                                  dataSHA256=hashlib.sha256(data_path.read_bytes()).hexdigest())
     reference_limit = deck["meta"]["referenceLimit"]
     if heatmap_output:
         frame = run["df3_by_limit"][reference_limit]
@@ -189,7 +202,7 @@ def collect(course, heatmap_output=None, knn_output_dir=None):
     return rows, deck
 
 
-def matched_comparison(result_dir):
+def matched_comparison(result_dir, data_path):
     """Read the v15 model selection on the systematic split of the limit-7 cohort."""
     manifest = pd.read_csv(result_dir / "기준7_계통추출_제품ID.csv", index_col="_id")
     images = pd.read_csv(result_dir / "v9_정렬이미지_제품별예측.csv", index_col="_id")
@@ -225,6 +238,9 @@ def matched_comparison(result_dir):
         for metric, label, flag in (("TN", "Y", 0), ("FP", "Y", 1), ("FN", "N", 0), ("TP", "N", 1)):
             if row[metric] != (truth.eq(label) & pred.eq(flag)).sum():
                 raise ValueError(f"선정표와 제품별 예측이 다릅니다: {prefix}, {metric}")
+        score = test_scores[prefix + "_점수"]
+        if not np.isclose(roc_auc_score(truth.eq("N"), score), row["AUC"]):
+            raise ValueError(f"선정표와 제품별 AUC가 다릅니다: {prefix}")
         models.append(dict(name=name, imputation=method, input=row["입력"],
                            tn=row["TN"], fp=row["FP"], fn=row["FN"], tp=row["TP"],
                            recall=row["재현율"], f1=row["F1"], roc_auc=row["AUC"]))
@@ -235,8 +251,25 @@ def matched_comparison(result_dir):
     order = ["평균", "선형회귀", "결정나무", "KNN"]
     models.sort(key=lambda row: order.index(row["imputation"]) if row["name"] == "랜덤포레스트"
                 else 4 if row["name"] == "오토인코더" else 5)
+    source = pd.read_csv(data_path, dtype={"_id": str})
+    if source.image_path.isna().any() or source.image_path.str.strip().eq("").any():
+        raise ValueError("최초 v9 CSV의 모든 행에 이미지 경로가 있어야 합니다.")
+    raw = source.drop_duplicates("_id").set_index("_id", verify_integrity=True).loc[truth.index]
+    if not raw.PassOrFail.equals(truth):
+        raise ValueError("시연 제품의 실제 양불이 센서 원본과 다릅니다.")
+    cols = ["Barrel_Temperature_1", "Max_Injection_Pressure", "Max_Injection_Speed", "Cycle_Time"]
+    # 시연은 실제 시험 예측 중에서 고른다. 정상 통과와 미검출을 모두 제시한다.
+    alerts = test_scores["선정_RF_KNN_경보"].eq(1)
+    passed = list(truth.index[~alerts & truth.eq("Y")][:5])
+    missed = list(truth.index[~alerts & truth.eq("N")][:1])
+    warned = list(truth.index[alerts][:6])
+    if not passed or not warned:
+        raise ValueError("공장 시연에 사용할 통과 제품 및 경보 제품이 모두 필요합니다.")
+    examples = [dict(fail=bool(alerts.at[uid]), truth=int(truth.at[uid] == "N"),
+                     raw=[float(v) if pd.notna(v) else None for v in raw.loc[uid, cols]])
+                for uid in passed + missed + warned]
     held_out = images.loc[splits.eq("학습") & images.PassOrFail.eq("N"), "CNN_448x64_경보"]
-    return dict(version="v15", cohort=cohort, models=models,
+    return dict(version="v15", cohort=cohort, models=models, factoryExamples=examples,
                 ae={k: ae[k] for k in ("normal_fit", "normal_calibration", "sensor_count", "threshold")},
                 cnn=dict(oof_fail=len(held_out), oof_detected=int(held_out.sum())))
 
@@ -272,13 +305,16 @@ def write_deck(path, deck, comparison):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("course", type=Path, help="Course directory with the v12 sensor grid")
+    parser.add_argument("course", type=Path, help="v15 통합분석 코드와 결과 폴더가 있는 경로")
+    parser.add_argument("--data", type=Path, help="878행 모두 이미지가 연결된 v9 CSV")
     parser.add_argument("--output", type=Path, default=Path(__file__).with_name("admin-results.json"))
     parser.add_argument("--comparison-only", action="store_true", help="Update the shared-ID results in an existing deck")
     parser.add_argument("--selection-dir", type=Path, help="Directory containing v15 기준7_모델선정표.csv")
     args = parser.parse_args()
     deck_file = args.output.with_name("v9-presentation.js")
-    comparison = matched_comparison(args.selection_dir or args.course / "결과_v15_261206" / "v4.3")
+    data_path = (args.data or args.course / IMAGE_DATA).resolve()
+    result_dir = (args.selection_dir or args.course / RESULT_DIR).resolve()
+    comparison = matched_comparison(result_dir, data_path)
     if args.comparison_only:
         existing = deck_file.read_text(encoding="utf-8-sig").strip()
         if not existing.startswith(DECK_PREFIX) or not existing.endswith(";"):
@@ -287,7 +323,7 @@ if __name__ == "__main__":
         print(f"6 model selection rows -> {deck_file}")
         raise SystemExit(0)
 
-    rows, deck = collect(args.course.resolve(), args.output.with_name("v9-sensor-correlations.webp"),
+    rows, deck = collect(args.course.resolve(), data_path, result_dir, args.output.with_name("v9-sensor-correlations.webp"),
                          args.output.parent)
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=args.output.parent, delete=False) as output:
         temp_path = Path(output.name)
@@ -297,5 +333,6 @@ if __name__ == "__main__":
         os.replace(temp_path, args.output)
     finally:
         temp_path.unlink(missing_ok=True)
+    shutil.copyfile(result_dir / "통합_성능비교.csv", args.output.with_name("v15-sensor-results.csv"))
     write_deck(deck_file, deck, comparison)
     print(f"{len(rows)} experiments -> {args.output}")

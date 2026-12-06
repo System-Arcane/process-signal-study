@@ -10,20 +10,7 @@
   // 재생용 예시: v9 · 기준 7 · KNN 대체(k=8) · 계통 · SMOTE · 랜덤포레스트.
   const featureLabels = ["배럴 온도 1","최대 사출 압력","최대 사출 속도","사이클 시간"];
   const units = ["°C","MPa","mm/s","초"];
-  const examples = [
-    {"fail": false, "truth": 0, "raw": [285.4, 142.4, 128.3, 61.76]},
-    {"fail": false, "truth": 1, "raw": [285.7, 142.5, 128.3, 61.78]},
-    {"fail": false, "truth": 0, "raw": [285.8, 142.6, 128.2, 61.78]},
-    {"fail": false, "truth": 0, "raw": [286.1, 142.8, 128.0, 61.78]},
-    {"fail": false, "truth": 0, "raw": [285.4, 142.4, 128.2, 61.78]},
-    {"fail": false, "truth": 0, "raw": [286.1, 142.7, 128.2, 61.74]},
-    {"fail": false, "truth": 0, "raw": [286.0, 142.8, 128.1, 61.74]},
-    {"fail": true, "truth": 1, "raw": [285.46, 142.69, 128.21, 61.74]},
-    {"fail": true, "truth": 0, "raw": [285.3, 142.4, 128.4, 61.78]},
-    {"fail": true, "truth": 1, "raw": [285.47, 142.69, 128.3, 61.74]},
-    {"fail": true, "truth": 1, "raw": [286.31, 142.47, 128.3, 61.78]},
-    {"fail": true, "truth": 1, "raw": [285.39, 142.56, 128.18, 61.76]}
-  ];
+  const examples = window.INTEGRATED.meta.matchedComparison.factoryExamples;
   const pools = [false,true].map(fail => examples.filter(row => row.fail === fail));
 
   // Parallel projection keeps every unit and the traveling molding on the same drawing plane.

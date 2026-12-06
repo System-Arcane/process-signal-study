@@ -34,10 +34,6 @@ function showRecallGrid(selected, runs) {
   function renderSmoteAnalysis(rows) {
     const runs = rows.filter(run => Number(run.limit) === 7);
     const topRuns = runs.filter(run => Number.isFinite(run.f1)).sort((a, b) => b.f1 - a.f1 || b.auc - a.auc).slice(0, 6);
-    const combined = topRuns.filter(run => run.sampling === "계통"
-      && run.smote === "적용" && run.model === "랜덤포레스트");
-    const forestWithSmote = topRuns.filter(run => run.smote === "적용" && run.model === "랜덤포레스트");
-    const methods = new Set(combined.map(run => run.impute));
     const topRows = byId("smote-top-rows");
     topRows.replaceChildren();
     topRuns.forEach((run, index) => {
@@ -51,19 +47,12 @@ function showRecallGrid(selected, runs) {
       }
     });
 
-    const observations = [];
-    if (topRuns.length) {
-      observations.push(forestWithSmote.length === topRuns.length
-        ? "F1 상위 " + topRuns.length + "개 조합 모두 SMOTE 적용 랜덤포레스트"
-        : "F1 상위 " + topRuns.length + "개 중 " + forestWithSmote.length + "개가 SMOTE 적용 랜덤포레스트");
-      observations.push("그중 " + combined.length + "개에서 계통추출 적용");
-      if (methods.size > 1) {
-        observations.push("계통추출과 SMOTE를 적용한 랜덤포레스트는 서로 다른 결측치 대체 방법 " + methods.size + "가지에서 상위권 기록");
-      }
-    }
-    const qualifyingTop = topRuns.filter(run => run.recall >= 0.8 && run.auc >= 0.95);
-    observations.push("상위 " + topRuns.length + "개 중 재현율·AUC 기준 충족 " + qualifyingTop.length + "개");
-    byId("smote-ranking-summary").textContent = observations.join(" · ");
+    const tiedFirst = topRuns.length ? runs.filter(run => run.f1 === topRuns[0].f1).length : 0;
+    const qualifyingTop = topRuns.filter(run => run.recall >= 0.8 && run.auc >= 0.95).length;
+    byId("smote-ranking-summary").textContent = topRuns.length
+      ? "최고 F1 " + topRuns[0].f1.toFixed(4) + " · 공동 1위 " + tiedFirst + "개 · 표시된 "
+        + topRuns.length + "개 중 재현율·AUC 기준 충족 " + qualifyingTop + "개"
+      : "";
     byId("smote-top-runs").hidden = !topRuns.length;
     byId("smote-results-status").textContent = topRuns.length ? "" : "이상치 기준 7개 실험 결과 없음";
     byId("smote-results-status").hidden = Boolean(topRuns.length);
