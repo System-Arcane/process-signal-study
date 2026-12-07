@@ -3,6 +3,7 @@
 function setupRerun(published, displayRows) {
   const get = id => document.getElementById(id);
   const input = get("rerun-file");
+  const mode = get("rerun-mode");
   const runButton = get("rerun-start");
   const cancelButton = get("rerun-cancel");
   const restore = get("restore-published");
@@ -12,11 +13,12 @@ function setupRerun(published, displayRows) {
   const summary = get("dataset-summary");
   const sourcePublished = source.textContent;
   const summaryPublished = summary.textContent;
-  const storageKey = "process-signal-study.rerun.v15.20261206";
+  const storageKey = "process-signal-study.rerun.v15.round2.20261208";
   let worker = null;
 
   function setRunning(running) {
     input.disabled = running;
+    mode.disabled = running;
     runButton.disabled = running || !input.files.length;
     cancelButton.hidden = !running;
     restore.disabled = running;
@@ -37,10 +39,12 @@ function setupRerun(published, displayRows) {
       throw new Error("540개 실험 결과를 확인하지 못했습니다.");
     }
     displayRows(rows, false);
-    source.textContent = name + " · 재실행 " + new Date(time).toLocaleString("ko-KR");
+    window.showAdminOrigins?.(rows);
+    const isEvaluation = record.mode === "pc-evaluation";
+    source.textContent = name + (isEvaluation ? " · PC 시험 예측 재평가 · " : " · 브라우저 재학습 · ") + new Date(time).toLocaleString("ko-KR");
     summary.textContent = "입력 " + inputRows + "행에서 중복 ID " + (inputRows - uniqueRows) +
       "행을 제외했습니다. 고유 제품 " + uniqueRows + "개, 공정 변수 " + features + "개를 사용했습니다.";
-    get("rerun-method").hidden = false;
+    get("rerun-method").hidden = isEvaluation;
     restore.hidden = !published.length;
   }
 
@@ -58,6 +62,7 @@ function setupRerun(published, displayRows) {
   cancelButton.addEventListener("click", () => finish("실행을 취소했습니다."));
   restore.addEventListener("click", () => {
     displayRows(published, true);
+    window.showAdminOrigins?.(null);
     source.textContent = sourcePublished;
     summary.textContent = summaryPublished;
     get("rerun-method").hidden = true;
@@ -73,10 +78,11 @@ function setupRerun(published, displayRows) {
   get("rerun-form").addEventListener("submit", async event => {
     event.preventDefault();
     const file = input.files[0];
+    const runMode = mode.value;
     if (worker || !file) return;
     let current;
     try {
-      current = new Worker("./admin-worker.js?v=v15");
+      current = new Worker("./admin-worker.js?v=v15-round2");
       worker = current;
       setRunning(true);
       status.textContent = "CSV를 읽고 있습니다.";
@@ -109,7 +115,7 @@ function setupRerun(published, displayRows) {
         }
       };
       const buffer = await file.arrayBuffer();
-      if (worker === current) current.postMessage({buffer}, [buffer]);
+      if (worker === current) current.postMessage({buffer, mode:runMode}, [buffer]);
     } catch (error) {
       if (worker === current || !current) finish("분석을 시작하지 못했습니다. " + error.message);
     }

@@ -1,5 +1,6 @@
 """브라우저에서 실행하는 통합분석 v15의 센서 실험. 양성 클래스는 불량(N)이다."""
 import csv
+import hashlib
 import io
 import json
 
@@ -68,7 +69,7 @@ def read_input(csv_bytes):
             raise ValueError(f'{col} 열에 숫자로 변환할 수 없는 값이 있습니다.') from exc
         if np.isinf(values).any():
             raise ValueError(f'{col} 열에 무한대가 있습니다.')
-        df[col] = values
+        df[col] = values.round(2)
     input_rows = len(df)
     df = df.drop_duplicates('_id', keep='first').reset_index(drop=True)
     if df['PassOrFail'].nunique() != 2:
@@ -186,25 +187,75 @@ def make_model(name):
     return KNeighborsClassifier(n_neighbors=3)
 
 
-def evaluate(limit, imp, sampling, smote, name, fit_x, fit_y, te_x, te_y):
+def evaluate(limit, imp, sampling, smote, name, fit_x, fit_y, te_x, te_y, added_mask=None):
     model = make_model(name).fit(fit_x, fit_y)
     pred = model.predict(te_x)
     prob = model.predict_proba(te_x)[:, 1]
+    return score_predictions(limit, imp, sampling, smote, name, len(fit_y), te_y, pred, prob, added_mask)
+
+
+def score_predictions(limit, imp, sampling, smote, name, train_count, te_y, pred, prob, added_mask):
     tn, fp, fn, tp = confusion_matrix(te_y, pred, labels=[0, 1]).ravel()
     fpr, tpr, _ = roc_curve(te_y, prob)
-    return {
+    result = {
         'limit': limit, 'impute': imp, 'sampling': sampling, 'smote': smote, 'model': name,
         'accuracy': float(accuracy_score(te_y, pred)),
         'precision': float(precision_score(te_y, pred, zero_division=0)),
         'recall': float(recall_score(te_y, pred, zero_division=0)),
         'f1': float(f1_score(te_y, pred, zero_division=0)), 'auc': float(roc_auc_score(te_y, prob)),
         'tn': int(tn), 'fp': int(fp), 'fn': int(fn), 'tp': int(tp),
-        'train': len(fit_y), 'test': len(te_y), 'roc': list(zip(fpr.tolist(), tpr.tolist())),
+        'train': train_count, 'test': len(te_y), 'roc': list(zip(fpr.tolist(), tpr.tolist())),
     }
+    if added_mask is not None:
+        defective = te_y.to_numpy() == 1
+        detected = defective & (pred == 1)
+        result['origins'] = {
+            'originalTotal': int((defective & ~added_mask).sum()),
+            'originalDetected': int((detected & ~added_mask).sum()),
+            'addedTotal': int((defective & added_mask).sum()),
+            'addedDetected': int((detected & added_mask).sum()),
+        }
+    return result
 
 
-def run_analysis(csv_bytes, progress):
+def added_product_ids(df, reference):
+    if reference:
+        ids = sorted(df['_id'])
+        serialized = json.dumps(ids, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+        if hashlib.sha256(serialized).hexdigest() == reference['idsSHA256']:
+            return {ids[i] for i in reference['addedRanks']}
+    return None
+
+
+def reevaluate_v9(csv_bytes, progress, origin_reference, bundle):
+    if bundle.get('version') != 1 or len(bundle['runs']) != 540:
+        raise ValueError('v9 제품별 예측 자료의 버전을 확인하세요.')
+    if hashlib.sha256(csv_bytes).hexdigest() not in bundle['inputSHA256']:
+        raise ValueError('PC 시험 예측과 일치하는 v9 원본 CSV를 선택하세요. 다른 CSV는 브라우저에서 새로 학습할 수 있습니다.')
     df, features, input_rows = read_input(csv_bytes)
+    added_ids = added_product_ids(df, origin_reference)
+    rows = []
+    for run in bundle['runs']:
+        limit, method, sampling, smote, model = (run[k] for k in ('limit', 'impute', 'sampling', 'smote', 'model'))
+        test = df.iloc[bundle['splits'][f'{limit}:{sampling}']]
+        truth = test['PassOrFail'].eq('N').astype(int)
+        scores = np.asarray(run['scores'])
+        predictions = (scores > .5).astype(int)
+        if run.get('flips'):
+            predictions[run['flips']] ^= 1
+        mask = None
+        if added_ids is not None and (limit, sampling, smote, model) == (7, '계통', '적용', '랜덤포레스트'):
+            mask = test['_id'].isin(added_ids).to_numpy()
+        rows.append(score_predictions(limit, method, sampling, smote, model, run['train'],
+                                      truth, predictions, scores, mask))
+        progress(len(rows), len(bundle['runs']))
+    return json.dumps({'rows': rows, 'inputRows': input_rows, 'uniqueRows': len(df),
+                       'features': len(features)}, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+
+
+def run_analysis(csv_bytes, progress, origin_reference=None):
+    df, features, input_rows = read_input(csv_bytes)
+    added_ids = added_product_ids(df, origin_reference)
     outliers = df[features].apply(outlier_test).sum(axis=1)
     rows = []
     total = len(OUTLIER_LIMITS) * len(SAMPLINGS) * len(IMPUTES) * 2 * len(MODELS)
@@ -243,7 +294,12 @@ def run_analysis(csv_bytes, progress):
                 sm_x, sm_y = SMOTE(random_state=SEED).fit_resample(tr_x, tr_y)
                 for smote, fit_x, fit_y in (('미적용', tr_x, tr_y), ('적용', sm_x, sm_y)):
                     for name in MODELS:
-                        rows.append(evaluate(limit, imp, sampling, smote, name, fit_x, fit_y, te_x, te_y))
+                        added_mask = None
+                        if (added_ids is not None and limit == 7 and sampling == '계통'
+                                and smote == '적용' and name == '랜덤포레스트'):
+                            added_mask = df.loc[te_index, '_id'].isin(added_ids).to_numpy()
+                        rows.append(evaluate(limit, imp, sampling, smote, name, fit_x, fit_y, te_x, te_y,
+                                             added_mask=added_mask))
                         progress(len(rows), total)
     return json.dumps({'rows': rows, 'inputRows': input_rows, 'uniqueRows': len(df),
                        'features': len(features)}, ensure_ascii=False, separators=(',', ':'), allow_nan=False)

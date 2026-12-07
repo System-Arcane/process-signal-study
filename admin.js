@@ -25,19 +25,13 @@ const filterInputs = Object.fromEntries(
   Array.from(document.querySelectorAll("select[data-factor]"), input => [input.dataset.factor, input])
 );
 
-// The presentation and the CSV rerun show only the sensor classification grid.
-function additionalResults() {
-  const {models, cohort, ae} = window.INTEGRATED.meta.matchedComparison;
-  return models.filter(m => m.name === "오토인코더" || m.name === "CNN").map(m => ({
-    additional:true, model:m.name, input:m.name === "CNN" ? "합성 이미지 448×64" : "공정 센서",
-    limit:window.INTEGRATED.meta.referenceLimit, impute:m.imputation, sampling:"계통", smote:"미적용",
-    train:m.name === "CNN" ? cohort.train.n : ae.normal_fit, test:cohort.test.n,
-    tn:m.tn, fp:m.fp, fn:m.fn, tp:m.tp, accuracy:m.accuracy, precision:m.precision,
-    recall:m.recall, f1:m.f1, auc:m.roc_auc, roc:m.roc, threshold:m.threshold
-  }));
+async function additionalResults() {
+  const response = await fetch("./admin-additional.json?v=v15-round2");
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  return response.json();
 }
 
-function prepareDownload(rows) {
+function prepareDownload(rows, isPublished) {
   const link = byId("download-published");
   const fields = {...conditionNames, input:"입력", train:"학습 행", test:"시험 제품",
     tn:"TN", fp:"FP", fn:"FN", tp:"TP", ...metricNames};
@@ -46,7 +40,10 @@ function prepareDownload(rows) {
     records.push(Object.keys(fields).map(key => key === "input" ? (row.input || "공정 센서") : row[key]));
   }
   const csv = records.map(record => record.join(",")).join("\r\n");
+  if (link.href.startsWith("blob:")) URL.revokeObjectURL(link.href);
   link.href = URL.createObjectURL(new Blob(["\uFEFF", csv], {type:"text/csv;charset=utf-8"}));
+  link.textContent = (isPublished ? "게시 결과 " : "재실행 결과 ") + rows.length + "건 CSV 다운로드";
+  link.download = "v15-반올림-" + (isPublished ? "게시" : "재실행") + "-" + rows.length + "건.csv";
   link.hidden = false;
 }
 
@@ -209,19 +206,19 @@ async function start() {
   function displayRows(rows, isPublished) {
     experiments = isPublished ? rows.concat(additions) : rows;
     if (additionalButton) {
+      prepareDownload(experiments, isPublished);
       additionalButton.disabled = !isPublished;
       for (const opt of document.querySelectorAll("option[data-additional]")) opt.disabled = !isPublished;
     }
     showReferenceResults();
   }
   try {
-    const response = await fetch("./admin-results.json?v=v15");
+    const response = await fetch("./admin-results.json?v=v15-round2");
     if (!response.ok) throw new Error("HTTP " + response.status);
     published = await response.json();
     if (!Array.isArray(published) || !published.length) throw new Error("Empty dataset");
     if (additionalButton) {
-      additions = additionalResults();
-      prepareDownload(published.concat(additions));
+      additions = await additionalResults();
     }
     displayRows(published, true);
     byId("status").hidden = true;
