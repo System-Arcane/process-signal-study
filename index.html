@@ -19,7 +19,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <header class="mast"><div class="head-inner">
 <a class="admin-entry" href="./admin.html">실험 비교표</a>
 <a class="brand" href="#intro"><img class="school-logo" src="school-logo.png" alt="서울과학기술대학교"><span>데이터기반제조</span><small>3조</small></a>
-<a class="ppt-download" href="presentation.pptx?v=v15-top-six" download aria-label="발표 자료 PowerPoint 다운로드">PPT 다운로드</a>
+<a class="ppt-download" href="presentation.pptx?v=v15-final-table" download aria-label="발표 자료 PowerPoint 다운로드">PPT 다운로드</a>
 </div><div class="scroll-line"></div></header>
 <nav class="section-nav" aria-label="발표 목차"><div class="rail-inner">
 <button id="mobile-toc" type="button" aria-controls="section-links" aria-expanded="false">목차</button><div id="section-links"></div>
@@ -352,21 +352,18 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 </ul>
 </section>
 <section class="conclusion shell" data-title="최종 선정 · 랜덤포레스트" id="limits">
-<p class="kicker" lang="en">Select a method</p><h2 class="slide-title">사출 직후 경보 모델 선정</h2>
-<p class="lead"><strong>사출 직후 경보</strong>　평균 대체·계통추출·SMOTE 적용 랜덤포레스트를 선정했다. 불량 37개 중 33개를 검출했고 양품 170개는 모두 통과했다.</p>
+<p class="kicker" lang="en">Select a method</p><h2 class="slide-title" id="selected-model-title">사출 직후 경보 모델 선정</h2>
 <div aria-label="랜덤포레스트, 오토인코더, CNN의 시험 결과" class="study-table-wrap" role="region" tabindex="0">
-<table class="study-table" id="method-reference-seven"><caption>최종 실험 비교표 · 공통 시험 제품 207개 · 불량을 양성으로 계산</caption>
+<table class="study-table" id="method-reference-seven" aria-labelledby="selected-model-title">
 <thead><tr><th scope="col">모델 · 입력</th><th scope="col">결측 대체</th><th scope="col">시험 제품</th><th scope="col">불량 검출</th><th scope="col">양품 오경보</th><th scope="col">재현율</th><th scope="col">불량 F1</th><th scope="col">AUC</th></tr></thead><tbody>
-<tr><th scope="row">랜덤포레스트<small>공정 센서</small></th><td>평균</td><td>207개</td><td>33 / 37<small>기존 2/6 · 보강 31/31</small></td><td>0 / 170</td><td>89.2%</td><td>0.9429</td><td>0.9628</td></tr>
-<tr><th scope="row">랜덤포레스트<small>공정 센서</small></th><td>선형회귀</td><td>207개</td><td>32 / 37<small>기존 2/6 · 보강 30/31</small></td><td>1 / 170</td><td>86.5%</td><td>0.9143</td><td>0.9609</td></tr>
-<tr><th scope="row">랜덤포레스트<small>공정 센서</small></th><td>결정나무</td><td>207개</td><td>33 / 37<small>기존 2/6 · 보강 31/31</small></td><td>1 / 170</td><td>89.2%</td><td>0.9296</td><td>0.9595</td></tr>
-<tr><th scope="row">랜덤포레스트<small>공정 센서</small></th><td>KNN</td><td>207개</td><td>32 / 37<small>기존 2/6 · 보강 30/31</small></td><td>1 / 170</td><td>86.5%</td><td>0.9143</td><td>0.9647</td></tr>
-<tr><th scope="row">오토인코더<small>공정 센서</small></th><td>결정나무</td><td>207개</td><td>2 / 37<small>기존 0/6 · 보강 2/31</small></td><td>22 / 170</td><td>5.4%</td><td>0.0656</td><td>0.3302</td></tr>
-<tr><th scope="row">CNN<small>합성 이미지 448×64</small></th><td>해당 없음</td><td>207개</td><td>35 / 37<small>기존 5/6 · 보강 30/31</small></td><td>0 / 170</td><td>94.6%</td><td>0.9722</td><td>0.9997</td></tr>
+<tr><th scope="row">랜덤포레스트<small>공정 센서</small></th><td>평균</td><td>207개</td><td>33 / 37</td><td>0 / 170</td><td>89.2%</td><td>0.9429</td><td>0.9628</td></tr>
+<tr><th scope="row">랜덤포레스트<small>공정 센서</small></th><td>선형회귀</td><td>207개</td><td>32 / 37</td><td>1 / 170</td><td>86.5%</td><td>0.9143</td><td>0.9609</td></tr>
+<tr><th scope="row">랜덤포레스트<small>공정 센서</small></th><td>결정나무</td><td>207개</td><td>33 / 37</td><td>1 / 170</td><td>89.2%</td><td>0.9296</td><td>0.9595</td></tr>
+<tr><th scope="row">랜덤포레스트<small>공정 센서</small></th><td>KNN</td><td>207개</td><td>32 / 37</td><td>1 / 170</td><td>86.5%</td><td>0.9143</td><td>0.9647</td></tr>
+<tr><th scope="row">오토인코더<small>공정 센서</small></th><td>결정나무</td><td>207개</td><td>2 / 37</td><td>22 / 170</td><td>5.4%</td><td>0.0656</td><td>0.3302</td></tr>
+<tr><th scope="row">CNN<small>합성 이미지 448×64</small></th><td>해당 없음</td><td>207개</td><td>35 / 37</td><td>0 / 170</td><td>94.6%</td><td>0.9722</td><td>0.9997</td></tr>
 </tbody></table></div>
-<p class="fine"><strong>비교 범위</strong>　v15에서 여섯 조건 모두 같은 제품 207개(불량 37개, 양품 170개)로 시험했다. CNN은 냉각 후 외관을 확인하는 용도로 합성 이미지에서 평가했다. 표의 ‘기존’은 v3.1에 있던 제품, ‘보강’은 이후 추가된 제품이다. 실제 촬영품 성능은 별도 검증이 필요하다.</p>
-<p class="fine"><strong>평가 한계</strong>　이상치 기준은 분할 전에 적용했다. 랜덤포레스트는 결측 대체와 표준화도 분할 전에 수행해 시험 자료의 영향을 받을 수 있다. 시험 정답이 필요한 클래스별 대체는 현장 후보에서 제외했다.</p>
-<div class="end-actions"><a class="text-link" href="#common-models">센서 실험 540건 다시 보기 ↑</a> · <a class="text-link" href="v15-sensor-results.csv" download="v15-sensor-results.csv">540건 CSV 다운로드</a> · <a class="text-link" href="v6.html">이전 v6 발표와 오토인코더 실험 ↗</a></div></section>
+</section>
 <section class="deck-page shell" data-title="실제 제조 분야 적용" id="factory">
 <p class="kicker">현장 활용 <i></i> 실제 제조 현장 적용 및 활용 사례 전시</p>
 <div class="factory-heading"><h2 class="slide-title">실제 제조 분야 적용</h2></div>

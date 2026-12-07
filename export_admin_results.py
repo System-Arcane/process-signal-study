@@ -316,13 +316,10 @@ def write_deck(path, deck, comparison):
             name = model["name"]
             source = "합성 이미지 448×64" if name == "CNN" else "공정 센서"
             tp, fp, fn, tn = (model[k] for k in ("tp", "fp", "fn", "tn"))
-            origins = model["origins"]
-            breakdown = (f"기존 {origins['originalDetected']}/{origins['originalTotal']} · "
-                         f"보강 {origins['addedDetected']}/{origins['addedTotal']}")
             models_html.append(
                 f'<tr><th scope="row">{escape(name)}<small>{source}</small></th>'
                 f'<td>{escape(model["imputation"])}</td><td>{tp+fp+fn+tn}개</td>'
-                f'<td>{tp} / {tp+fn}<small>{breakdown}</small></td><td>{fp} / {tn+fp}</td>'
+                f'<td>{tp} / {tp+fn}</td><td>{fp} / {tn+fp}</td>'
                 f'<td>{model["recall"]:.1%}</td><td>{model["f1"]:.4f}</td><td>{model["roc_auc"]:.4f}</td></tr>'
             )
         html = page.read_text(encoding="utf-8")
