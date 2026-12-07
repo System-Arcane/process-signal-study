@@ -125,8 +125,10 @@ function filter(preferred) {
     return ascending ? order : -order;
   });
   byId("count").textContent = matches.length + " / " + experiments.length + "건";
-  byId("class-note").hidden = !matches.some(row => row.impute === "클래스");
-  byId("split-note").hidden = Boolean(filterInputs.limit.value && filterInputs.sampling.value);
+  if (detailPanel) {
+    byId("class-note").hidden = !matches.some(row => row.impute === "클래스");
+    byId("split-note").hidden = Boolean(filterInputs.limit.value && filterInputs.sampling.value);
+  }
   renderRows(preferred);
 }
 

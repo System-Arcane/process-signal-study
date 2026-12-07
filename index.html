@@ -19,7 +19,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <header class="mast"><div class="head-inner">
 <a class="admin-entry" href="./admin.html">실험 비교표</a>
 <a class="brand" href="#intro"><img class="school-logo" src="school-logo.png" alt="서울과학기술대학교"><span>데이터기반제조</span><small>3조</small></a>
-<a class="ppt-download" href="presentation.pptx?v=v15-outlier-copy" download aria-label="발표 자료 PowerPoint 다운로드">PPT 다운로드</a>
+<a class="ppt-download" href="presentation.pptx?v=v15-top-six" download aria-label="발표 자료 PowerPoint 다운로드">PPT 다운로드</a>
 </div><div class="scroll-line"></div></header>
 <nav class="section-nav" aria-label="발표 목차"><div class="rail-inner">
 <button id="mobile-toc" type="button" aria-controls="section-links" aria-expanded="false">목차</button><div id="section-links"></div>
@@ -282,7 +282,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <div class="section-line"><h2 id="compare-title">조건별 센서 성능 <small id="count" role="status"></small></h2>
 <p class="sort-help">열 제목 클릭으로 정렬</p></div>
 <p id="status" role="status">실험 결과 불러오는 중</p>
-<p class="notice" hidden="" id="class-note">클래스 대체는 테스트 제품의 실제 양불을 참조합니다. 해당 점수는 정답을 모르는 현장 예측보다 높을 수 있습니다.</p><p class="note" hidden="" id="split-note">이상치 기준이나 추출 방식이 다르면 평가에 쓰인 제품도 달라질 수 있습니다.</p><div aria-label="모델별 성능 비교표" class="table-wrap" id="sensor-table-scroll" style="box-sizing:border-box;overflow:auto" tabindex="0"><table>
+<div aria-label="모델별 성능 비교표" class="table-wrap" id="sensor-table-scroll" style="box-sizing:border-box;overflow:auto" tabindex="0"><table>
 <thead><tr id="column-heads"></tr></thead>
 <tbody id="rows"></tbody>
 </table></div>
@@ -291,10 +291,10 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <section class="deck-page shell" data-title="결측치 처리 방법별 F1과 SMOTE 적용 효과" id="imputation-smote">
 <p class="kicker">4.1 <i></i> 비교 및 최종 방법 선정</p>
 <h2 class="slide-title">결측치 처리 방법별 F1과 SMOTE 적용 효과</h2>
-<h3>v15 센서 실험 · 이상치 기준 7개에서 불량 F1 상위 6조건</h3>
+<h3 id="top-six-title">이상치 기준 7개 · F1(불량기준) 상위 6개 조건</h3>
 <p id="smote-results-status" role="status">실험 결과 불러오는 중</p>
 <div hidden="" id="smote-top-runs">
-<div aria-label="이상치 기준 7개에서 F1 상위 조건" class="study-table-wrap" role="region" tabindex="0">
+<div aria-labelledby="top-six-title" class="study-table-wrap" role="region" tabindex="0">
 <table class="study-table"><thead><tr><th scope="col">순위</th><th scope="col">결측치 대체</th><th scope="col">추출 방식</th><th scope="col">SMOTE</th><th scope="col">모델</th><th scope="col">F1(불량기준)</th><th scope="col">AUC</th></tr></thead><tbody id="smote-top-rows"></tbody></table>
 </div>
 <p class="lead" id="smote-ranking-summary">F1 상위 6개 중 AUC 기준 미달을 제외하면, 결측치 보정 방식에 관계없이 [계통추출 + SMOTE + 랜덤포레스트] 조합이 가장 안정적인 분류 성능을 기록</p>
@@ -378,7 +378,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <h2 class="slide-title">감사합니다</h2><p lang="en">Q&amp;A</p>
 </section>
 </main><footer class="shell"><span>데이터기반제조 3조</span><a href="https://docs.google.com/presentation/d/1Enh9hyTy_KueNrRIWxwPwqL7CzOGOI1d4VquYTT_ZQ0/edit?slide=id.h155136edb7fff256_0_55#slide=id.h155136edb7fff256_0_55">발표 슬라이드</a><a href="#intro">처음으로 ↑</a></footer>
-<script src="v9-presentation.js?v=v15-round2-final"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=presentation16x9"></script><script src="app.js?v=v15-round2-final"></script><script src="v9-results.js?v=v15-recall-cleanup"></script><script src="admin.js?v=v15-recall-cleanup"></script>
+<script src="v9-presentation.js?v=v15-round2-final"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=presentation16x9"></script><script src="app.js?v=v15-round2-final"></script><script src="v9-results.js?v=v15-recall-cleanup"></script><script src="admin.js?v=v15-top-six"></script>
 <script src="factory-line.js?v=v15-round2-final"></script>
 <script src="ppt-layout.js?v=v15-round2-final"></script>
 </body></html>
