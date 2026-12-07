@@ -5,7 +5,7 @@
 
   const width = 1600, height = 900;
   const slides = Array.from(document.querySelectorAll("main section[data-title]"));
-  const resultSlides = new Set(["common-models", "imputation-smote"]);
+  const resultSlides = new Set(["common-models", "imputation-smote", "outlier-selection"]);
   let active;
   let assetsReady = false;
   const frames = slides.map(slide => {

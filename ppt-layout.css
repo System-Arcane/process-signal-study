@@ -105,6 +105,15 @@ html[data-format="ppt"], html[data-format="ppt"] body { margin:0; height:100%; o
 [data-format="ppt"] #smote-recall-charts :is(.smote-axis,.smote-pair) { height:6.4rem; }
 [data-format="ppt"] #smote-recall-charts .smote-plot { padding-top:1.35rem; }
 [data-format="ppt"] #smote-recall-charts figure { padding:.55rem .75rem; }
+[data-format="ppt"] #outlier-selection { display:flex; flex-direction:column; justify-content:center; }
+[data-format="ppt"] #outlier-selection .outlier-tables {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:48px;
+}
+[data-format="ppt"] #outlier-selection .study-table-wrap { margin:10px 0; }
+[data-format="ppt"] #outlier-selection .study-table :is(th,td) { padding:7px 12px; font-size:20px; }
+[data-format="ppt"] #outlier-selection .study-table caption { font-size:18px; }
+[data-format="ppt"] #outlier-selection .outlier-goals { margin:12px 0; }
+[data-format="ppt"] #outlier-selection :is(.outlier-result,p:last-child) { margin:.5rem 0; font-size:20px; }
 @page study-ppt { size:1600px 900px; margin:0; }
 @media print {
   html[data-format="ppt"], html[data-format="ppt"] body {

@@ -7,7 +7,7 @@
   const speedOptions = [1, 2, 5, 10];
   const alarmReviewMs = 3000;
   const lanes = ["양품", "불량"];
-  // 재생용 예시: v9 · 기준 7 · KNN 대체(k=8) · 계통 · SMOTE · 랜덤포레스트.
+  // 재생용 예시: v9 · 기준 7 · 평균 대체 · 계통 · SMOTE · 랜덤포레스트.
   const featureLabels = ["배럴 온도 1","최대 사출 압력","최대 사출 속도","사이클 시간"];
   const units = ["°C","MPa","mm/s","초"];
   const examples = window.INTEGRATED.meta.matchedComparison.factoryExamples;
@@ -178,7 +178,7 @@
     setup();
     if (!mount) return;
     put("[data-ln-model]", "랜덤포레스트");
-    put("[data-ln-imputer]", "KNN 대체(k=8) · 계통추출");
+    put("[data-ln-imputer]", "평균 대체 · 계통추출");
     put("[data-ln-split]", "이상치 기준 7 · SMOTE 적용");
     units.forEach((unit,i) => put('[data-ln-unit="'+i+'"]',unit));
     new IntersectionObserver(entries => {

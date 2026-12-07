@@ -25,6 +25,7 @@ from PIL import Image
 matplotlib.use("Agg")
 
 ANALYSIS_FILE = "통합분석_v15_261206.py"
+SELECTED_RF_IMPUTATION = "평균"
 RESULT_DIR = Path("결과_v15_261206") / "v4.3"
 IMAGE_DATA = Path("사출성형_v9_이미지_878장") / "labeled_data_v9_261204.csv"
 
@@ -65,13 +66,17 @@ def presentation(run, rows):
         samples[key] = dict(good=int(train.PassOrFail.eq("Y").sum()), fail=int(train.PassOrFail.eq("N").sum()),
                             testGood=int(test.PassOrFail.eq("Y").sum()), testFail=int(test.PassOrFail.eq("N").sum()))
     reference = next(r for r in rows if (r["limit"], r["impute"], r["sampling"], r["smote"], r["model"]) ==
-                     (reference_limit, "결정나무", "계통", "적용", "랜덤포레스트"))
+                     (reference_limit, SELECTED_RF_IMPUTATION, "계통", "적용", "랜덤포레스트"))
     candidates = [r for r in rows if r["limit"] == reference_limit and r["impute"] != "클래스"
                   and r["recall"] >= .8 and r["auc"] >= .95]
     best = max(candidates, key=lambda r: (r["f1"], r["auc"]))
+    cohorts = run["outlier_summary"].reset_index().copy()
+    totals = run["df1"]["PassOrFail"].value_counts()
+    cohorts["양품 제외"] = totals["Y"] - cohorts["양품"]
+    cohorts["불량 제외"] = totals["N"] - cohorts["불량"]
     return dict(meta=dict(referenceLimit=reference_limit, profiles=profiles, signals=signals, samples=samples, sampleSize=len(train),
                           example=dict(predictions=predictions), imputationExamples=examples,
-                          cohorts=run["outlier_summary"].reset_index().to_dict("records"),
+                          cohorts=cohorts.to_dict("records"),
                           conditions={k: reference[k] for k in KEYS_WEB}),
                 runs=[{k: v for k,v in best.items() if k != "roc"}])
 
@@ -229,6 +234,15 @@ def matched_comparison(result_dir, data_path):
     test_scores = test_scores.loc[truth.index]
     if not truth.equals(test_scores.PassOrFail):
         raise ValueError("시험 예측의 양불 라벨이 다릅니다.")
+    source = pd.read_csv(data_path, dtype={"_id": str})
+    origin_reference = json.loads(Path(__file__).with_name("admin-origins.json").read_text(encoding="utf-8"))
+    ids = sorted(source["_id"].unique())
+    encoded = json.dumps(ids, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    if hashlib.sha256(encoded).hexdigest() != origin_reference["idsSHA256"]:
+        raise ValueError("기존·보강 출처 명단이 입력 v9 제품과 일치하지 않습니다.")
+    added = truth.index.isin([ids[i] for i in origin_reference["addedRanks"]])
+    is_defect = truth.eq("N")
+    original_defects, added_defects = is_defect & ~added, is_defect & added
     models = []
     for row in selected.to_dict("records"):
         name, method = row["모델"], row["결측대체"]
@@ -245,19 +259,21 @@ def matched_comparison(result_dir, data_path):
         model = dict(name=name, imputation=method, input=row["입력"],
                      tn=row["TN"], fp=row["FP"], fn=row["FN"], tp=row["TP"],
                      recall=row["재현율"], f1=row["F1"], roc_auc=row["AUC"])
-        if name in ("오토인코더", "CNN"):
-            threshold = float(common_results.at[name, "임계값"])
-            alert = score.gt(threshold) if name == "오토인코더" else score.ge(threshold)
-            if not alert.equals(pred.eq(1)):
-                raise ValueError(f"판정 임계값과 시험 경보가 다릅니다: {name}")
-            is_defect = truth.eq("N")
-            accuracy = float(alert.eq(is_defect).mean())
-            precision = float(is_defect[alert].mean()) if alert.any() else 0.0
-            if not np.allclose([accuracy, precision], [row["정확도"], row["정밀도"]]):
-                raise ValueError(f"선정표와 제품별 정확도·정밀도가 다릅니다: {name}")
-            fpr, tpr, _ = roc_curve(is_defect, score)
-            model.update(roc=np.column_stack((fpr, tpr)).tolist(), threshold=threshold,
-                         accuracy=accuracy, precision=precision)
+        threshold = 0.5 if name == "랜덤포레스트" else float(common_results.at[name, "임계값"])
+        alert = score.ge(threshold) if name == "CNN" else score.gt(threshold)
+        if not alert.equals(pred.eq(1)):
+            raise ValueError(f"판정 임계값과 시험 경보가 다릅니다: {prefix}")
+        model["origins"] = dict(originalTotal=int(original_defects.sum()),
+                                originalDetected=int((original_defects & alert).sum()),
+                                addedTotal=int(added_defects.sum()),
+                                addedDetected=int((added_defects & alert).sum()))
+        accuracy = float(alert.eq(is_defect).mean())
+        precision = float(is_defect[alert].mean()) if alert.any() else 0.0
+        if not np.allclose([accuracy, precision], [row["정확도"], row["정밀도"]]):
+            raise ValueError(f"선정표와 제품별 정확도·정밀도가 다릅니다: {prefix}")
+        fpr, tpr, _ = roc_curve(is_defect, score)
+        model.update(roc=np.column_stack((fpr, tpr)).tolist(), threshold=threshold,
+                     accuracy=accuracy, precision=precision)
         models.append(model)
     expected = {("랜덤포레스트", m) for m in ("평균", "선형회귀", "결정나무", "KNN")}
     expected.update({("오토인코더", "결정나무"), ("CNN", "해당 없음")})
@@ -266,7 +282,6 @@ def matched_comparison(result_dir, data_path):
     order = ["평균", "선형회귀", "결정나무", "KNN"]
     models.sort(key=lambda row: order.index(row["imputation"]) if row["name"] == "랜덤포레스트"
                 else 4 if row["name"] == "오토인코더" else 5)
-    source = pd.read_csv(data_path, dtype={"_id": str})
     if source.image_path.isna().any() or source.image_path.str.strip().eq("").any():
         raise ValueError("최초 v9 CSV의 모든 행에 이미지 경로가 있어야 합니다.")
     raw = source.drop_duplicates("_id").set_index("_id", verify_integrity=True).loc[truth.index]
@@ -274,7 +289,7 @@ def matched_comparison(result_dir, data_path):
         raise ValueError("시연 제품의 실제 양불이 센서 원본과 다릅니다.")
     cols = ["Barrel_Temperature_1", "Max_Injection_Pressure", "Max_Injection_Speed", "Cycle_Time"]
     # 시연은 실제 시험 예측 중에서 고른다. 정상 통과와 미검출을 모두 제시한다.
-    alerts = test_scores["선정_RF_KNN_경보"].eq(1)
+    alerts = test_scores[f"선정_RF_{SELECTED_RF_IMPUTATION}_경보"].eq(1)
     passed = list(truth.index[~alerts & truth.eq("Y")][:5])
     missed = list(truth.index[~alerts & truth.eq("N")][:1])
     warned = list(truth.index[alerts][:6])
@@ -301,10 +316,15 @@ def write_deck(path, deck, comparison):
             name = model["name"]
             source = "합성 이미지 448×64" if name == "CNN" else "공정 센서"
             tp, fp, fn, tn = (model[k] for k in ("tp", "fp", "fn", "tn"))
-            cells = (model["imputation"], f"{tp+fp+fn+tn}개", f"{tp} / {tp+fn}", f"{fp} / {tn+fp}",
-                     f"{model['recall']:.1%}", f"{model['f1']:.3f}", f"{model['roc_auc']:.4f}")
-            models_html.append(f'<tr><th scope="row">{escape(name)}<small>{source}</small></th>' +
-                               "".join(f"<td>{escape(cell)}</td>" for cell in cells) + "</tr>")
+            origins = model["origins"]
+            breakdown = (f"기존 {origins['originalDetected']}/{origins['originalTotal']} · "
+                         f"보강 {origins['addedDetected']}/{origins['addedTotal']}")
+            models_html.append(
+                f'<tr><th scope="row">{escape(name)}<small>{source}</small></th>'
+                f'<td>{escape(model["imputation"])}</td><td>{tp+fp+fn+tn}개</td>'
+                f'<td>{tp} / {tp+fn}<small>{breakdown}</small></td><td>{fp} / {tn+fp}</td>'
+                f'<td>{model["recall"]:.1%}</td><td>{model["f1"]:.4f}</td><td>{model["roc_auc"]:.4f}</td></tr>'
+            )
         html = page.read_text(encoding="utf-8")
         pattern = r'(<table\b[^>]*\bid="method-reference-seven"[^>]*>(?:(?!</table>).)*?<tbody>).*?(</tbody>)'
         updated, count = re.subn(pattern, lambda m: m[1] + "\n" + "\n".join(models_html) + "\n" + m[2],

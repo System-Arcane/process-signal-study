@@ -47,11 +47,11 @@ function showRecallGrid(selected, runs) {
       }
     });
 
-    const tiedFirst = topRuns.length ? runs.filter(run => run.f1 === topRuns[0].f1).length : 0;
-    const qualifyingTop = topRuns.filter(run => run.recall >= 0.8 && run.auc >= 0.95).length;
+    const qualifyingTop = topRuns.filter(run => run.recall >= 0.8 && run.auc >= 0.95);
+    const candidates = qualifyingTop.filter(run => run.impute !== "클래스");
     byId("smote-ranking-summary").textContent = topRuns.length
-      ? "최고 F1 " + topRuns[0].f1.toFixed(4) + " · 공동 1위 " + tiedFirst + "개 · 표시된 "
-        + topRuns.length + "개 중 재현율·AUC 기준 충족 " + qualifyingTop + "개"
+      ? "F1 상위 " + topRuns.length + "개 중 " + qualifyingTop.length + "개가 재현율·AUC 기준을 충족했다. "
+        + "이 중 시험 정답을 쓰는 클래스 대체를 제외하면 현장 후보는 " + candidates.length + "개다. F1이 같으면 AUC가 높은 조건을 먼저 표시했다."
       : "";
     byId("smote-top-runs").hidden = !topRuns.length;
     byId("smote-results-status").textContent = topRuns.length ? "" : "이상치 기준 7개 실험 결과 없음";
@@ -67,7 +67,7 @@ function showRecallGrid(selected, runs) {
     for (const model of ["랜덤포레스트", "KNN", "결정나무"]) {
       const figure = document.createElement("figure");
       const caption = document.createElement("figcaption");
-      caption.textContent = model;
+      caption.textContent = model === "KNN" ? "KNN (k=3)" : model;
       const plot = document.createElement("div");
       plot.className = "smote-plot";
       const axis = document.createElement("div");
@@ -155,6 +155,33 @@ function showRecallGrid(selected, runs) {
 
   renderMatchedModelDetails(window.INTEGRATED.meta.matchedComparison);
 
+  function addTableRow(body, heading, values) {
+    const row = body.insertRow();
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = heading;
+    row.append(th);
+    for (const value of values) row.insertCell().textContent = value;
+  }
+
+  function renderOutlierComparison(runs) {
+    const cohortRows = byId("outlier-cohort-rows");
+    const scoreRows = byId("outlier-score-rows");
+    cohortRows.replaceChildren();
+    scoreRows.replaceChildren();
+    const cohorts = window.INTEGRATED.meta.cohorts;
+    for (const limit of [7, 6, 5, 4]) {
+      const cohort = cohorts.find(item => item["이상치 기준"] === limit);
+      addTableRow(cohortRows, limit + "개 이상",
+        [cohort["양품 제외"], cohort["불량 제외"], cohort["남은 행"]]);
+    }
+    const selected = runs.filter(run => run.model === "랜덤포레스트" && run.sampling === "계통" && run.smote === "적용");
+    for (const method of ["평균", "선형회귀", "결정나무", "KNN"]) {
+      const scores = [7, 4].map(limit => selected.find(run => run.limit === limit && run.impute === method));
+      addTableRow(scoreRows, method, scores.map(run => run ? run.f1.toFixed(3) : "—"));
+    }
+  }
+
   function fitSensorTable() {
     const wrapper = byId("sensor-table-scroll");
     const tenth = byId("rows").rows[9];
@@ -174,6 +201,7 @@ function showRecallGrid(selected, runs) {
     const runs = event.detail.runs;
     if (runs !== lastRuns) {
       renderSmoteAnalysis(runs);
+      renderOutlierComparison(runs);
       lastRuns = runs;
     }
   });
