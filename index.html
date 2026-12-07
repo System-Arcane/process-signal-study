@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbfbfc"><meta name="description" content="RG3 사출 직후의 센서 경보와 냉각 후의 이미지 검사를 비교하는 v9 제조 데이터 분석.">
 <title>사출성형 외관 검사 결과 사전 예측 | 데이터기반제조 3조</title>
-<link rel="stylesheet" href="style.css?v=deck28"><link rel="stylesheet" href="evaluation.css?v=limit7"><link rel="stylesheet" href="motion-details.css?v=limit7"><link rel="stylesheet" href="v9.css?v=v15-round2-final"><link rel="stylesheet" href="common-models.css?v=limit7">
+<link rel="stylesheet" href="style.css?v=deck28"><link rel="stylesheet" href="evaluation.css?v=limit7"><link rel="stylesheet" href="motion-details.css?v=limit7"><link rel="stylesheet" href="v9.css?v=v15-recall-cleanup"><link rel="stylesheet" href="common-models.css?v=limit7">
 <link rel="stylesheet" href="factory-line.css?v=limit7">
 <link rel="stylesheet" href="ppt-layout.css?v=v15-round2-final">
 <script>
@@ -19,7 +19,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <header class="mast"><div class="head-inner">
 <a class="admin-entry" href="./admin.html">실험 비교표</a>
 <a class="brand" href="#intro"><img class="school-logo" src="school-logo.png" alt="서울과학기술대학교"><span>데이터기반제조</span><small>3조</small></a>
-<a class="ppt-download" href="presentation.pptx?v=v15-selection-copy" download aria-label="발표 자료 PowerPoint 다운로드">PPT 다운로드</a>
+<a class="ppt-download" href="presentation.pptx?v=v15-outlier-copy" download aria-label="발표 자료 PowerPoint 다운로드">PPT 다운로드</a>
 </div><div class="scroll-line"></div></header>
 <nav class="section-nav" aria-label="발표 목차"><div class="rail-inner">
 <button id="mobile-toc" type="button" aria-controls="section-links" aria-expanded="false">목차</button><div id="section-links"></div>
@@ -267,9 +267,9 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <section class="deck-page shell" data-title="센서 실험 540건 비교" id="common-models">
 <p class="rubric-step" lang="en">Step 4. Comparison and Final Selection</p><h2 class="rubric-title" lang="en">4.1 Compare the results and choose a final approach</h2><p class="rubric-ko">센서 실험 비교 및 최종 방법 선정</p>
 <h3 class="rubric-item" lang="en">Set up the comparison</h3><p class="lead"><strong>비교 목적</strong>　불량 누락과 양품 오경보를 함께 고려한 경보 모델 선정<br/><strong>평가 지표</strong>　재현율(불량 검출 비율) · AUC(양품과 불량품의 점수 구분 성능) · F1(불량 정밀도와 재현율의 균형)</p>
-<p class="lead"><strong>재현율 ≥ 0.8　·　AUC ≥ 0.95　→　두 조건을 충족한 센서 조합 중 불량 F1이 가장 높은 후보 선택</strong><br/><small>시험 정답을 사용하는 클래스 대체는 후보에서 제외했다. 이상치 기준 7에서 평균 대체·계통추출·SMOTE 적용 랜덤포레스트가 재현율 89.2%, AUC 0.9628로 두 기준을 충족했고 F1이 0.9429로 가장 높았다.</small></p>
+<p class="lead"><strong>재현율 ≥ 0.8　·　AUC ≥ 0.95　→　두 조건을 충족한 센서 조합 중 불량 F1이 가장 높은 후보 선택</strong></p>
 <h3 class="rubric-item" lang="en">Compare results</h3>
-<p class="lead">이상치 기준 6가지 × 결측치 대체 5가지 × 추출 방식 3가지 × SMOTE 2가지 × 모델 3종으로 총 540건을 비교했다. 표는 이상치 기준 7의 90건부터 보여준다.</p>
+<p class="lead">이상치 기준 6가지 × 결측치 대체 5가지 × 추출 방식 3가지 × SMOTE 2가지 × 모델 3종으로 총 540건을 비교했다.</p>
 <div class="sensor-picker">
 <div class="section-line"><h2 id="filter-title">센서 실험 조건</h2><button id="show-all" type="button">전체 조건 보기</button></div>
 <div class="fields">
@@ -287,14 +287,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <tbody id="rows"></tbody>
 </table></div>
 </div>
-<details class="study-notes"><summary>선택한 결측 대체법의 재현율 비교표</summary><div id="recall-by-method">
-<h3>결측 대체 방법별 불량 재현율</h3>
-<p>선택한 실행과 같은 이상치 기준·결측 대체법을 고정했다. 열은 추출 방식과 SMOTE 조건, 행은 분류 모델이다. 강조한 칸은 현재 선택한 실행이다.</p>
-<p class="fine">대표값 대체를 전체 평균과 클래스별 평균으로 나눠, 회귀·결정나무·KNN과 함께 다섯 설정을 시험했다. 추출 방식이 달라지면 시험 제품도 달라진다.</p>
-<div aria-label="모델 세 종과 추출·SMOTE 여섯 조건의 불량 재현율" class="study-table-wrap" role="region" tabindex="0">
-<table class="study-table"><caption></caption>
-<thead><tr><th rowspan="2" scope="col">모델</th><th colspan="2" scope="colgroup">단순임의추출</th><th colspan="2" scope="colgroup">계통추출</th><th colspan="2" scope="colgroup">층화추출</th></tr>
-<tr><th scope="col">SMOTE 미적용</th><th scope="col">적용</th><th scope="col">SMOTE 미적용</th><th scope="col">적용</th><th scope="col">SMOTE 미적용</th><th scope="col">적용</th></tr></thead><tbody></tbody></table></div></div></details></section>
+</section>
 <section class="deck-page shell" data-title="결측치 처리 방법별 F1과 SMOTE 적용 효과" id="imputation-smote">
 <p class="kicker">4.1 <i></i> 비교 및 최종 방법 선정</p>
 <h2 class="slide-title">결측치 처리 방법별 F1과 SMOTE 적용 효과</h2>
@@ -340,16 +333,23 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <section class="deck-page shell" data-title="이상치 제거 기준 선정" id="outlier-selection">
 <p class="kicker">4.1 <i></i> 비교 및 최종 방법 선정</p>
 <h2 class="slide-title">이상치 제거 기준 선정</h2>
-<dl class="outlier-goals"><div><dt>검증 목적</dt><dd>이상치 센서가 7개 이상인 제품을 제외할 때와 4개 이상인 제품을 제외할 때의 성능을 비교했다.</dd></div><div><dt>초기 가설</dt><dd>여러 센서가 동시에 이탈한 양품을 더 제외하면 불량을 구분하기 쉬워질 것으로 예상했다.</dd></div></dl>
+<ul class="outlier-goals">
+<li><strong>검증 목적</strong>　이상치 제외 기준 강화(7개 이상 → 4개 이상)에 따른 분류 성능 변화 확인</li>
+<li><strong>초기 가설</strong>　다중 이상치 양품 추가 제거 시 불량 판별 경계 개선 예상</li>
+</ul>
 <div class="outlier-tables">
 <div class="study-table-wrap"><table class="study-table"><caption>기준별 제외 제품 수 · 고유 제품 728개 기준</caption><thead><tr><th scope="col">제외 기준</th><th scope="col">양품 제외</th><th scope="col">불량 제외</th><th scope="col">남은 제품</th></tr></thead><tbody id="outlier-cohort-rows"></tbody></table></div>
-<div class="study-table-wrap"><table class="study-table"><caption>랜덤포레스트 · 계통추출 · SMOTE 적용 시 불량 F1</caption><thead><tr><th scope="col">결측 대체</th><th scope="col">기준 7</th><th scope="col">기준 4</th></tr></thead><tbody id="outlier-score-rows"></tbody></table></div>
+<div class="study-table-wrap"><table class="study-table"><caption>랜덤포레스트 · 계통추출 · SMOTE 적용 시 F1(불량기준)</caption><thead><tr><th scope="col">결측 대체</th><th scope="col">기준 7</th><th scope="col">기준 4</th></tr></thead><tbody id="outlier-score-rows"></tbody></table></div>
 </div>
-<p class="outlier-result"><strong>검증 결과</strong>　기준 4로 바꾸자 네 대체법 모두 F1이 하락했다. 필터를 통과한 제품이 달라져 기준마다 시험 명단도 달랐다.</p>
-<div class="study-table-wrap"><table class="study-table"><caption>이상치가 2개여도 센서 이탈 방향이 다른 경우 · 설명용 예시</caption><thead><tr><th scope="col">제품</th><th scope="col">사출 시간</th><th scope="col">충전 시간</th><th scope="col">사출 압력</th><th scope="col">배럴 온도</th><th scope="col">이상치 수</th></tr></thead><tbody>
+<p class="outlier-result">→ <strong>검증 결과</strong>　기준 강화 시 평균 대체를 포함한 4개 기법에서 F1 소폭 하락 (강화 효과 제한적)</p>
+<h3 id="outlier-direction-title">이상치가 2개로 같아도 기준을 벗어난 방향이 다른 예</h3>
+<div class="study-table-wrap"><table class="study-table" aria-labelledby="outlier-direction-title"><thead><tr><th scope="col">제품</th><th scope="col">사출 시간</th><th scope="col">충전 시간</th><th scope="col">사출 압력</th><th scope="col">배럴 온도</th><th scope="col">이상치 개수</th></tr></thead><tbody>
 <tr><th scope="row">A</th><td>↑ 높음</td><td>↑ 높음</td><td>범위 내</td><td>범위 내</td><td>2개</td></tr>
 <tr><th scope="row">B</th><td>범위 내</td><td>범위 내</td><td>↓ 낮음</td><td>↑ 높음</td><td>2개</td></tr></tbody></table></div>
-<p><strong>최종 결론</strong>　이상치 개수가 같아도 이탈한 센서와 방향에 따라 공정 상태는 다를 수 있다. 대표 실험은 기준 7을 유지했다.</p>
+<ul>
+<li><strong>원인 분석</strong>　동일한 이상치 개수(2개)라도 이탈 센서 종류와 방향에 따라 공정 상태 상이</li>
+<li><strong>최종 결론</strong>　단순 개수 기반 기준 강화 시 보정 방법별 성능 편차 → 기존 기준(7개 이상) 유지</li>
+</ul>
 </section>
 <section class="conclusion shell" data-title="최종 선정 · 랜덤포레스트" id="limits">
 <p class="kicker" lang="en">Select a method</p><h2 class="slide-title">사출 직후 경보 모델 선정</h2>
@@ -378,7 +378,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <h2 class="slide-title">감사합니다</h2><p lang="en">Q&amp;A</p>
 </section>
 </main><footer class="shell"><span>데이터기반제조 3조</span><a href="https://docs.google.com/presentation/d/1Enh9hyTy_KueNrRIWxwPwqL7CzOGOI1d4VquYTT_ZQ0/edit?slide=id.h155136edb7fff256_0_55#slide=id.h155136edb7fff256_0_55">발표 슬라이드</a><a href="#intro">처음으로 ↑</a></footer>
-<script src="v9-presentation.js?v=v15-round2-final"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=presentation16x9"></script><script src="app.js?v=v15-round2-final"></script><script src="v9-results.js?v=v15-selection-copy"></script><script src="admin.js?v=v15-round2-final"></script>
+<script src="v9-presentation.js?v=v15-round2-final"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=presentation16x9"></script><script src="app.js?v=v15-round2-final"></script><script src="v9-results.js?v=v15-recall-cleanup"></script><script src="admin.js?v=v15-recall-cleanup"></script>
 <script src="factory-line.js?v=v15-round2-final"></script>
 <script src="ppt-layout.js?v=v15-round2-final"></script>
 </body></html>

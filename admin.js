@@ -2,7 +2,6 @@
 
 const byId = id => document.getElementById(id);
 const detailPanel = byId("detail");
-const recallGrid = byId("recall-by-method");
 const additionalButton = byId("show-additional");
 const dimensions = {
   limit: [2, 3, 4, 5, 6, 7],
@@ -137,22 +136,26 @@ function renderRows(preferred) {
   for (const item of matches) {
     const row = tbody.insertRow();
     const cell = row.insertCell();
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "model-button";
-    button.textContent = optionLabel("model", item.model) + " ↘";
-    const condition = "이상치 " + item.limit + "개 · " + item.impute + " 대체 · " + item.sampling + " · SMOTE " + item.smote;
-    button.setAttribute("aria-label", button.textContent + " " + condition + (detailPanel ? " 상세 보기" : " 재현율 비교표 보기"));
-    button.setAttribute("aria-controls", (detailPanel || recallGrid).id);
-    button.addEventListener("click", () => {
-      select(item, row);
-      if (!detailPanel) recallGrid.closest("details").open = true;
-      const heading = detailPanel ? byId("detail-title") : recallGrid.querySelector("h3");
-      heading.setAttribute("tabindex", "-1");
-      heading.focus({preventScroll:true});
-      (detailPanel || recallGrid).scrollIntoView({block:"start"});
-    });
-    cell.append(button);
+    const modelLabel = optionLabel("model", item.model);
+    if (detailPanel) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "model-button";
+      button.textContent = modelLabel + " ↘";
+      const condition = "이상치 " + item.limit + "개 · " + item.impute + " 대체 · " + item.sampling + " · SMOTE " + item.smote;
+      button.setAttribute("aria-label", modelLabel + " " + condition + " 상세 보기");
+      button.setAttribute("aria-controls", detailPanel.id);
+      button.addEventListener("click", () => {
+        select(item, row);
+        const heading = byId("detail-title");
+        heading.setAttribute("tabindex", "-1");
+        heading.focus({preventScroll:true});
+        detailPanel.scrollIntoView({block:"start"});
+      });
+      cell.append(button);
+    } else {
+      cell.textContent = modelLabel;
+    }
     if (item.additional) {
       const input = document.createElement("small");
       input.className = "model-input";
@@ -184,11 +187,11 @@ function renderRows(preferred) {
 function select(item, row) {
   if (selected) {
     selected.classList.remove("selected");
-    selected.querySelector("button").setAttribute("aria-pressed","false");
+    selected.querySelector("button")?.setAttribute("aria-pressed","false");
   }
   selected = row;
   row.classList.add("selected");
-  row.querySelector("button").setAttribute("aria-pressed","true");
+  row.querySelector("button")?.setAttribute("aria-pressed","true");
   if (detailPanel) {
     const peers = item.additional ? experiments.filter(other => other.additional)
       : experiments.filter(other => !other.additional && other.limit === item.limit && other.impute === item.impute
