@@ -19,7 +19,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <header class="mast"><div class="head-inner">
 <a class="admin-entry" href="./admin.html">실험 비교표</a>
 <a class="brand" href="#intro"><img class="school-logo" src="school-logo.png" alt="서울과학기술대학교"><span>데이터기반제조</span><small>3조</small></a>
-<a class="ppt-download" href="presentation.pptx?v=v15-round2-final" download aria-label="발표 자료 PowerPoint 다운로드">PPT 다운로드</a>
+<a class="ppt-download" href="presentation.pptx?v=v15-selection-copy" download aria-label="발표 자료 PowerPoint 다운로드">PPT 다운로드</a>
 </div><div class="scroll-line"></div></header>
 <nav class="section-nav" aria-label="발표 목차"><div class="rail-inner">
 <button id="mobile-toc" type="button" aria-controls="section-links" aria-expanded="false">목차</button><div id="section-links"></div>
@@ -304,13 +304,31 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <div aria-label="이상치 기준 7개에서 F1 상위 조건" class="study-table-wrap" role="region" tabindex="0">
 <table class="study-table"><thead><tr><th scope="col">순위</th><th scope="col">결측치 대체</th><th scope="col">추출 방식</th><th scope="col">SMOTE</th><th scope="col">모델</th><th scope="col">F1(불량기준)</th><th scope="col">AUC</th></tr></thead><tbody id="smote-top-rows"></tbody></table>
 </div>
-<p class="lead" id="smote-ranking-summary"></p>
+<p class="lead" id="smote-ranking-summary">F1 상위 6개 중 AUC 기준 미달을 제외하면, 결측치 보정 방식에 관계없이 [계통추출 + SMOTE + 랜덤포레스트] 조합이 가장 안정적인 분류 성능을 기록</p>
 <div class="selection-reasons">
-<article><h4>① 대표 표본 확보 · 계통추출</h4><ul><li>기록 순서에서 무작위로 시작점을 정하고 일정한 간격으로 시험 제품을 뽑았다.</li><li>학습과 시험에 생산 기록의 여러 구간을 포함했다.</li></ul></article>
-<article><h4>② 불량 판정 경계 보강 · SMOTE</h4><ul><li>학습 집합에서 불량 표본을 합성해 양품과 불량의 수를 맞췄다.</li><li>대치법마다 완성된 센서값으로 불량 사례를 보강했다.</li></ul></article>
-<article><h4>③ 복합 센서 조건 판별 · 랜덤포레스트</h4><ul><li>같은 온도 구간에도 양품과 불량품이 함께 나타났다.</li><li>여러 결정나무가 온도·압력 등 센서 조합을 살펴 결과를 종합했다.</li></ul></article>
+<article>
+<h4>① 대표 표본 확보 (계통추출)</h4>
+<ul>
+<li>무작위로 순서를 섞은 뒤 전체 데이터에서 일정한 간격으로 표본 추출</li>
+<li>특정 구간에 치우치지 않도록 학습·평가 데이터 구성</li>
+</ul>
+</article>
+<article>
+<h4>② 불량 판정 경계 보강 (SMOTE)</h4>
+<ul>
+<li>학습 데이터에 부족한 불량 표본을 합성해 양품·불량 간 불균형 완화</li>
+<li>결측치 보정 방식별로 불량의 센서 패턴을 학습할 사례 확보</li>
+</ul>
+</article>
+<article>
+<h4>③ 복합 센서 조건 판별 (랜덤포레스트)</h4>
+<ul>
+<li>같은 온도 구간에도 양품과 불량품이 섞여 있어 온도만으로는 구별이 어려움</li>
+<li>여러 결정나무가 온도·압력 등 센서값의 조합을 살피고 판단을 종합</li>
+</ul>
+</article>
 </div>
-<p class="selection-takeaway"><strong>종합 분석</strong>　계통추출·SMOTE·랜덤포레스트 조합에서는 네 가지 대체법이 모두 재현율·AUC 기준을 충족했다. 평균 대체의 F1이 가장 높았다.</p>
+<p class="selection-takeaway"><strong>종합 분석</strong>　전 구간 표본 확보 · 불량 표본 보강 · 복합 센서 판별 → 양품·불량 혼재 구간의 분류 성능 개선 가능성</p>
 </div>
 <h3>SMOTE 적용 전후 불량 재현율</h3>
 <p><strong>SMOTE 적용 전후 실제 불량 검출률 비교</strong><br/>
@@ -360,7 +378,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <h2 class="slide-title">감사합니다</h2><p lang="en">Q&amp;A</p>
 </section>
 </main><footer class="shell"><span>데이터기반제조 3조</span><a href="https://docs.google.com/presentation/d/1Enh9hyTy_KueNrRIWxwPwqL7CzOGOI1d4VquYTT_ZQ0/edit?slide=id.h155136edb7fff256_0_55#slide=id.h155136edb7fff256_0_55">발표 슬라이드</a><a href="#intro">처음으로 ↑</a></footer>
-<script src="v9-presentation.js?v=v15-round2-final"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=presentation16x9"></script><script src="app.js?v=v15-round2-final"></script><script src="v9-results.js?v=v15-round2-final"></script><script src="admin.js?v=v15-round2-final"></script>
+<script src="v9-presentation.js?v=v15-round2-final"></script><script src="process-signals.js"></script><script src="three.min.js"></script><script src="sculpture.js?v=presentation16x9"></script><script src="app.js?v=v15-round2-final"></script><script src="v9-results.js?v=v15-selection-copy"></script><script src="admin.js?v=v15-round2-final"></script>
 <script src="factory-line.js?v=v15-round2-final"></script>
 <script src="ppt-layout.js?v=v15-round2-final"></script>
 </body></html>

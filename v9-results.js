@@ -47,12 +47,6 @@ function showRecallGrid(selected, runs) {
       }
     });
 
-    const qualifyingTop = topRuns.filter(run => run.recall >= 0.8 && run.auc >= 0.95);
-    const candidates = qualifyingTop.filter(run => run.impute !== "클래스");
-    byId("smote-ranking-summary").textContent = topRuns.length
-      ? "F1 상위 " + topRuns.length + "개 중 " + qualifyingTop.length + "개가 재현율·AUC 기준을 충족했다. "
-        + "이 중 시험 정답을 쓰는 클래스 대체를 제외하면 현장 후보는 " + candidates.length + "개다. F1이 같으면 AUC가 높은 조건을 먼저 표시했다."
-      : "";
     byId("smote-top-runs").hidden = !topRuns.length;
     byId("smote-results-status").textContent = topRuns.length ? "" : "이상치 기준 7개 실험 결과 없음";
     byId("smote-results-status").hidden = Boolean(topRuns.length);
