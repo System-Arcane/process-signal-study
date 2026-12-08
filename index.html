@@ -19,7 +19,7 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <header class="mast"><div class="head-inner">
 <a class="admin-entry" href="./admin.html">실험 비교표</a>
 <a class="brand" href="#intro"><img class="school-logo" src="school-logo.png" alt="서울과학기술대학교"><span>데이터기반제조</span><small>3조</small></a>
-<a class="ppt-download" href="presentation.pptx?v=v15-final-table" download aria-label="발표 자료 PowerPoint 다운로드">PPT 다운로드</a>
+<a class="ppt-download" href="presentation.pptx?v=v15-cleaning-list" download aria-label="발표 자료 PowerPoint 다운로드">PPT 다운로드</a>
 </div><div class="scroll-line"></div></header>
 <nav class="section-nav" aria-label="발표 목차"><div class="rail-inner">
 <button id="mobile-toc" type="button" aria-controls="section-links" aria-expanded="false">목차</button><div id="section-links"></div>
@@ -91,7 +91,6 @@ if (new URLSearchParams(location.search).get("format") === "ppt") {
 <details class="study-notes"><summary>상세 보기</summary><ol class="method-steps">
 <li>같은 제품 ID가 여러 번 나오면 첫 기록만 남겼다. 중복된 150행을 제외해 878행에서 제품 728개가 남았다.</li>
 <li>시뮬레이션으로 만든 추정 전단률·점도, 시나리오 충전율·보압 4개 열을 제외했다.</li>
-<li>센서 36개에서 빈칸과 오류 표기를 결측값으로 통일했다. 센서값을 소수점 둘째 자리로 반올림한 뒤 이상치를 판정했다.</li>
 <li><code>PassOrFail</code>에서 <code>NONE</code>을 양품(<code>Y</code>)으로 바꿀 대상은 0건이었다. v9 원본 878행에는 양품 730건과 불량 148건만 있었다.</li>
 <li>최솟값과 최댓값이 모두 0인 센서 열을 골랐다. 이 조건에 해당한 온도 센서는 11개였다.</li>
 <li>금형 열림 위치는 4.63으로 일정하지만 0이 아니어서 남겼다. 최종 공정 센서는 25개다.</li>
